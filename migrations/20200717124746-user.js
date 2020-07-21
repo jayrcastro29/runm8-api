@@ -1,13 +1,9 @@
 'use strict';
 
-var dbm;
-var type;
-var seed;
+let dbm;
+let type;
+let seed;
 
-/**
-  * We receive the dbmigrate dependency from dbmigrate initially.
-  * This enables us to not have to rely on NODE_PATH.
-  */
 exports.setup = function(options, seedLink) {
   dbm = options.dbmigrate;
   type = dbm.dataType;
@@ -17,41 +13,41 @@ exports.setup = function(options, seedLink) {
 exports.up = function(db) {
   return db.createTable('user', {
     id:{
-      type: 'int',
+      type: 'string',
       primaryKey:true,
-      notNull: true,
-      autoIncrement: true
+      notNull: true
     },
     email: {
-      type:'string',
+      type: 'string',
       notNull: true,
       unique: true
     },
     password: {
-      type:'string',
+      type: 'string',
       notNull: true,
       length: 255
     },
-    // username: {
-    //   type:'string',
-    //   notNull: true,
-    //   unique: true
-    // },
+    username: {
+      type: 'int',
+      notNull: true,
+      unique: true,
+      autoIncrement: true
+    },
     last_login_date: {
       type:'string',
       length: 255
     },
     last_password_change_date: {
-      type:'string',
+      type: 'string',
       length: 255
     },
     created_at:{
-      type:'string',
+      type: 'string',
       length: 255,
       defaultValue: new Date().toISOString()
     },
     updated_at:{
-      type:'string',
+      type: 'string',
       length: 255,
       defaultValue: new Date().toISOString()
     }
