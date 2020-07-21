@@ -1,11 +1,10 @@
 const express = require('express');
 const routers = express.Router();
+const users = require('../controller/user')
 
 module.exports = (() => {
 
-  routers.get('/', async function(req, res){
-    res.status(200).send('success')
-  })
+  routers.post('/register', users.create )
 
   return routers;
 })();
