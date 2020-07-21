@@ -1,9 +1,11 @@
 const pool = require('../config/db')
 const bcrypt = require('bcrypt');
 const customValidator = require('../helper/customValidator')
+const { v4: uuidv4 } = require('uuid');
 const validator = require('validator');
 
 const User = function (user){
+  this.id = uuidv4()
   this.email = user.email || ''
   this.password = user.password || ''
   this.errors = validate(this)
