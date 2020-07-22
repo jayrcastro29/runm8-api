@@ -1,9 +1,9 @@
 const express = require('express');
 const app = express();
-const routers = require('./routes/routes');
+const auth = require('./routes/auth');
 const bodyParser = require('body-parser')
 const PORT = process.env.PORT || 3000;
 
 app.use(bodyParser.json())
-app.use('/api', routers);
+app.use('/auth', auth);
 app.listen(PORT, () => console.log(`Running on port ${PORT}`));
