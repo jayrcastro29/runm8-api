@@ -9,5 +9,9 @@ module.exports = (field = '') => Object.freeze({
     message: 'Password should be atleast 8 characters long, has atleast one uppercase and lowercase letter, a number and a special character (@$!%*?&#).'
   },
   USER_NOT_EXIST: 'User does not exist!',
-  INVALID_LOGIN: 'Invalid login credentials'
+  INVALID_LOGIN: 'Invalid login credentials',
+  INVALID_BIRTHDATE: { field, message: 'Invalid birthdate or user is not 18 above.' },
+  INVALID_GENDER: { field, message: 'Invalid gender or is not yet define to the current options.' },
+  INVALID_AVATAR_URL: { field, message: 'Invalid url or url is not secured (https).' },
+  INVALID_ZIPCODE: { field, message: 'Invalid zip code.' }
 })

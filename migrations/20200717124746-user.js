@@ -24,8 +24,7 @@ exports.up = function(db) {
     },
     password: {
       type: 'string',
-      notNull: true,
-      length: 255
+      notNull: true
     },
     username: {
       type: 'int',
@@ -35,20 +34,20 @@ exports.up = function(db) {
     },
     last_login_date: {
       type:'string',
-      length: 255
+      length: 30
     },
     last_password_change_date: {
       type: 'string',
-      length: 255
+      length: 30
     },
     created_at:{
       type: 'string',
-      length: 255,
+      length: 30,
       defaultValue: new Date().toISOString()
     },
     updated_at:{
       type: 'string',
-      length: 255,
+      length: 30,
       defaultValue: new Date().toISOString()
     }
   });

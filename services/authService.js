@@ -5,14 +5,21 @@ const dotenv = require('dotenv');
 const { JWT_SECRET_KEY } = dotenv.config().parsed;
 const responseMsg = require('../helper/customMessages')
 
-exports.signUp = async (newUser) => {
-  newUser.password = hashPassword(newUser.password)
-  let { error, ...userParams } = newUser;
+exports.signUp = async ({ user, person, address }) => {
+  user.password = hashPassword(user.password)
+  delete person.error
+	delete user.error
+  delete address.error
   try {
-    await pool.query('INSERT INTO user SET ?', userParams )
-    let {password, email, ...user} = userParams;
-    let token = generateToken(user)
+    const query1 = 'INSERT INTO user SET ?'
+    await pool.query(query1, user)
+    const query2 = 'INSERT INTO person SET ?'
+    await pool.query(query2, person)
+    const query3 = 'INSERT INTO address SET ?'
+    await pool.query(query3, address)
 
+    let {password, email, ...userParams} = user;
+    let token = generateToken(userParams)
     return { token }
   } catch (error) {
     return { error: error.sqlMessage }
@@ -40,9 +47,7 @@ exports.signIn = async (req) => {
 const updateUserLastLogin = async (id) => {
   const now = new Date().toISOString()
   try {
-    let a = await pool.query('UPDATE user SET last_login_date = ?', [now])
-    console.log(a)
-    return now;
+    return await pool.query('UPDATE user SET last_login_date = ?', [now])
   } catch (error) {
     return { error: error.sqlMessage }
   }
