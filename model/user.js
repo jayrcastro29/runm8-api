@@ -10,17 +10,17 @@ const User = function (user){
   this.error = validate(this)
 }
 
-validate = function (self) {
+const validate = (self) => {
   let error = []
   if(self.email === null){
-    error.push(responseMsg('Email').FIELD_REQUIRE)
+    error.push(responseMsg('email').FIELD_REQUIRE)
   } else if (!validator.isEmail(self.email)){
-    error.push(responseMsg('Email').INVALID_EMAIL)
+    error.push(responseMsg('email').INVALID_EMAIL)
   }
   if(self.password === null){
-    error.push(responseMsg('Password').FIELD_REQUIRE)
+    error.push(responseMsg('password').FIELD_REQUIRE)
   } else if (!helper.isPassword(self.password)) {
-    error.push(responseMsg('Password').INVALID_PASSWORD)
+    error.push(responseMsg('password').INVALID_PASSWORD)
   }
   return error
 }
