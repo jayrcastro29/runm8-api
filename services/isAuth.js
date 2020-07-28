@@ -23,6 +23,8 @@ const currentUser = async (id) => {
     const user = await pool.query(query, [id])
     if(user.length == 0) return { error: responseMsg('User').NOT_EXIST }
     delete user[0].password;
+    delete user[0].created_at;
+    delete user[0].updated_at;
     return { data: user[0] }
   } catch (error) {
     return { error: error.sqlMessage }
