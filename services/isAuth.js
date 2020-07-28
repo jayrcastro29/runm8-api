@@ -1,0 +1,40 @@
+
+const jwt = require('jsonwebtoken');
+const pool = require('../config/db');
+const dotenv = require('dotenv');
+const responseMsg = require('../helper/customMessages')
+const { JWT_SECRET_KEY } = dotenv.config().parsed;
+
+exports.authorize = async (req, res, next) => {
+  const token = getTokenFromHeader(req)
+  if(!token) return res.status(401).send({ error: responseMsg().ACCESS_DENIED })
+  const decoded = jwt.verify(token, JWT_SECRET_KEY);
+  if(!decoded || !decoded.id) return res.status(401).send({ error: responseMsg().ACCESS_DENIED })
+
+  const user = await currentUser(decoded.id)
+  if(user.error) return res.status(400).send({ error: user.error })
+  req.currentUser = user.data;
+  return next()
+}
+
+const currentUser = async (id) => {
+  try {
+    const query = 'SELECT * FROM user WHERE id = ?'
+    const user = await pool.query(query, [id])
+    if(user.length == 0) return { error: responseMsg('User').NOT_EXIST }
+    delete user[0].password;
+    return { data: user[0] }
+  } catch (error) {
+    return { error: error.sqlMessage }
+  }
+}
+
+const getTokenFromHeader = (req) => {
+  if (
+    (req.headers.authorization && req.headers.authorization.split(' ')[0] === 'Token') ||
+    (req.headers.authorization && req.headers.authorization.split(' ')[0] === 'Bearer')
+  ) {
+    return req.headers.authorization.split(' ')[1]
+  }
+  return null;
+}
