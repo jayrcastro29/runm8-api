@@ -6,7 +6,6 @@ module.exports = {
     return regex.test(password)
   },
   isValidBirthdate: function (date) {
-    console.log(date)
     if(!validator.isDate(date)) return false
     const now = new Date()
     const minDate = `${now.getFullYear() - 18}/${now.getMonth() + 1}/${now.getDate()}`

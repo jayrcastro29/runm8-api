@@ -4,7 +4,6 @@ const responseMsg = require('../helper/customMessages')
 
 const Person = function (person){
   this.id = uuidv4()
-  console.log(this)
   this.user_id = person.user_id
   this.first_name = person.first_name || null
   this.last_name = person.last_name || null
@@ -21,7 +20,6 @@ const validate = (self) => {
   if(self.birthdate === null){
     error.push(responseMsg('birthdate').FIELD_REQUIRE)
   }else if(!helper.isValidBirthdate(self.birthdate)){
-    console.log(helper.isValidBirthdate(self.birthdate))
     error.push(responseMsg('birthdate').INVALID_BIRTHDATE)
   }
   if(self.gender === null){
@@ -35,11 +33,9 @@ const genderEnum = (gender) => {
   if(!gender) return null
   const defGender = ['male', 'female']
   if(typeof gender == 'number'){
-    console.log(gender, 'number')
     return gender
   }
   let index = defGender.findIndex((sex) => sex == gender.toLowerCase() )
-  console.log(index)
   if(index == -1) return null
   return index
 }
