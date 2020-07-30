@@ -26,7 +26,7 @@ exports.up = function(db) {
       type: 'string',
       notNull: true
     },
-    username: {
+    bib_number: {
       type: 'int',
       notNull: true,
       unique: true,
@@ -38,7 +38,8 @@ exports.up = function(db) {
     },
     last_password_change_date: {
       type: 'string',
-      length: 30
+      length: 30,
+      defaultValue: new Date().toISOString()
     },
     created_at:{
       type: 'string',

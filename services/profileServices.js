@@ -11,3 +11,24 @@ exports.getProfile = async (userId) => {
     return { error: error.sqlMessage }
   }
 }
+
+exports.editProfile = async (person, address, userId) => {
+  try {
+    delete person.error;
+    delete address.error;
+    let personUpdate, addressUpdate;
+    if(Object.keys(person).length > 0){
+      const query = 'UPDATE person SET ? WHERE user_id = ?'
+      personUpdate = pool.query(query, [person, userId])
+    }
+    if(Object.keys(address).length > 0){
+      const query = 'UPDATE address SET ? WHERE user_id = ?'
+      addressUpdate = pool.query(query, [address, userId])
+    }
+    return Promise.all([personUpdate, addressUpdate]).then((data) => {
+      return { data }
+    })
+  } catch (error) {
+    return { error: error.sqlMessage }
+  }
+}

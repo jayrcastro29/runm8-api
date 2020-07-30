@@ -1,43 +1,40 @@
 const { v4: uuidv4 } = require('uuid');
+const Validation = require('../helper/validation')
 const helper = require('../helper')
-const responseMsg = require('../helper/customMessages')
 
 const Person = function (person){
   this.id = uuidv4()
   this.user_id = person.user_id
-  this.first_name = person.first_name || null
-  this.last_name = person.last_name || null
-  this.birthdate = person.birthdate || null
-  this.avatar_url = person.avatar_url || null
-  this.gender = genderEnum(person.gender)
-  this.error = validate(this)
+  this.first_name = person.first_name
+  this.last_name = person.last_name
+  this.birthdate = person.birthdate
+  this.avatar_url = person.avatar_url
+  this.gender = person.gender
+  this.error = []
+  this.validateBeforeSave = () => {
+    validateInsertParams(this)
+    return this
+  }
+  this.validateBeforeUpdate = () => {
+    validateUpdateParams(this)
+    return {...this.error, ...helper.updateParams(this)}
+  }
 }
 
-const validate = (self) => {
-  let error  = []
-  if(self.first_name === null) error.push(responseMsg('first_name').FIELD_REQUIRE)
-  if(self.last_name === null) error.push(responseMsg('last_name').FIELD_REQUIRE)
-  if(self.birthdate === null){
-    error.push(responseMsg('birthdate').FIELD_REQUIRE)
-  }else if(!helper.isValidBirthdate(self.birthdate)){
-    error.push(responseMsg('birthdate').INVALID_BIRTHDATE)
-  }
-  if(self.gender === null){
-    error.push(responseMsg('gender').INVALID_GENDER)
-  }
-  if(self.avatar_url && !helper.isUrl(self.avatar_url)) error.push(responseMsg('avatar_url').INVALID_AVATAR_URL)
-  return error
+const validateInsertParams = (self) => {
+  new Validation(self.first_name, self.error, 'first_name' ).required().notEmpty()
+  new Validation(self.last_name, self.error, 'last_name' ).required().notEmpty()
+  new Validation(self.birthdate, self.error, 'birthdate' ).date().required().legalAge()
+  new Validation(self.avatar_url, self.error, 'avatar_url' ).URL()
+  new Validation(self.gender, self.error, 'gender').gender().required()
 }
 
-const genderEnum = (gender) => {
-  if(!gender) return null
-  const defGender = ['male', 'female']
-  if(typeof gender == 'number'){
-    return gender
-  }
-  let index = defGender.findIndex((sex) => sex == gender.toLowerCase() )
-  if(index == -1) return null
-  return index
+const validateUpdateParams = (self) => {
+  new Validation(self.first_name, self.error, 'first_name' ).notEmpty()
+  new Validation(self.last_name, self.error, 'last_name' ).notEmpty()
+  new Validation(self.birthdate, self.error, 'birthdate' ).date().legalAge()
+  new Validation(self.avatar_url, self.error, 'avatar_url' ).URL()
+  new Validation(self.gender, self.error, 'gender').gender()
 }
 
 module.exports = Person

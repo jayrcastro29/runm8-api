@@ -1,4 +1,5 @@
 const validator = require('validator');
+const defGender = ['male', 'female']
 
 module.exports = {
   isPassword: function (password) {
@@ -6,15 +7,39 @@ module.exports = {
     return regex.test(password)
   },
   isValidBirthdate: function (date) {
-    if(!validator.isDate(date)) return false
     const now = new Date()
     const minDate = `${now.getFullYear() - 18}/${now.getMonth() + 1}/${now.getDate()}`
     return validator.isBefore(date, minDate)
   },
   isGender: function (gender) {
-    return result = ['male', 'female'].includes(gender.toLowerCase()) 
+    if(gender === null) return false
+    return defGender.includes(gender.toString().toLowerCase())
   },
   isUrl: function (url) {
-    return validator.isURL(url, { protocols: ['https'] })
+    return validator.isURL(url.toString(), { protocols: ['https'] })
+  },
+  isZipcode: function (code) {
+    if(code === null) return false
+    return validator.isPostalCode(code.toString(), 'any')
+  },
+  isEmpty: function (string) {
+    if(string === null || typeof string !== 'string') return true
+    return validator.isEmpty(string.toString())
+  },
+  isEmail: function (email) {
+    if(email === null) return false
+    return validator.isEmail(email)
+  },
+  updateParams: function (model) {
+    delete model.validateBeforeSave;
+    delete model.validateBeforeUpdate;
+    delete model.id;
+    const data = Object.entries(model)
+    let params = {}
+    data.map((val) => {
+      let key = val[0], value = val[1]
+      if(value !== undefined) params = {...params, [key]: value }
+    })
+    return params
   }
 }
