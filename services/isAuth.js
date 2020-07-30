@@ -6,22 +6,26 @@ const responseMsg = require('../helper/customMessages')
 const { JWT_SECRET_KEY } = dotenv.config().parsed;
 
 exports.authorize = async (req, res, next) => {
-  const token = getTokenFromHeader(req)
-  if(!token) return res.status(401).send({ error: responseMsg().ACCESS_DENIED })
-  const decoded = jwt.verify(token, JWT_SECRET_KEY);
-  if(!decoded || !decoded.id) return res.status(401).send({ error: responseMsg().ACCESS_DENIED })
+  try {
+    const token = getTokenFromHeader(req)
+    if(!token) return res.status(401).send({ error: responseMsg().ACCESS_DENIED })
+    const decoded = jwt.verify(token, JWT_SECRET_KEY);
+    if(!decoded || !decoded.id) return res.status(401).send({ error: responseMsg().ACCESS_DENIED })
 
-  const user = await currentUser(decoded.id)
-  if(user.error) return res.status(400).send({ error: user.error })
-  req.currentUser = user.data;
-  return next()
+    const user = await currentUser(decoded.id)
+    if(user.error) return res.status(400).send({ error: responseMsg().ACCESS_DENIED })
+    req.currentUser = user.data;
+    return next()
+  } catch (error) {
+    return res.status(401).send({ error: responseMsg().TOKEN_EXPIRED })
+  }
 }
 
 const currentUser = async (id) => {
   try {
     const query = 'SELECT * FROM user WHERE id = ?'
     const user = await pool.query(query, [id])
-    if(user.length == 0) return { error: responseMsg('User').NOT_EXIST }
+    if(user.length == 0) return { error: responseMsg().INVALID_LOGIN }
     delete user[0].password;
     delete user[0].created_at;
     delete user[0].updated_at;

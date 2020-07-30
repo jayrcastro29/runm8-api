@@ -7,5 +7,7 @@ module.exports = (() => {
 
   route.get('/profile', isAuth.authorize, profile.getProfile )
 
+  route.put('/profile', isAuth.authorize, profile.editProfile )
+
   return route;
 })();

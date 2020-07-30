@@ -1,0 +1,44 @@
+const helper = require('../helper')
+const validator = require('validator');
+const responseMsg = require('../helper/customMessages')
+
+const Validation = function (data, error, field) {
+  this.required = () => { // return error if data is undefined
+    if(data === undefined) error.push(responseMsg(field).FIELD_REQUIRE)
+    return this;
+  }
+  this.notEmpty = () => { // return error if data is present but not a string
+    if(data !== undefined && helper.isEmpty(data) ) error.push(responseMsg(field).INVALID_STRING)
+    return this;
+  }
+  this.email = () => { // return error if data is null or is not email
+    if(data !== undefined && !helper.isEmail(data) ) error.push(responseMsg(field).INVALID_EMAIL)
+    return this;
+  }
+  this.password = () => {
+    if(data !== undefined && !helper.isPassword(data)) error.push(responseMsg(field).INVALID_PASSWORD)
+    return this;
+  }
+  this.URL = () => {
+    if(data && !helper.isUrl(data)) error.push(responseMsg(field).INVALID_AVATAR_URL)
+    return this;
+  }
+  this.date = () => {
+    if(data !== undefined && !validator.isDate(data)) error.push(responseMsg(field).INVALID_BIRTHDATE)
+    return this;
+  }
+  this.legalAge = () => {
+    if(data !== undefined && validator.isDate(data) && !helper.isValidBirthdate(data)) error.push(responseMsg('birthdate').BELOW_LEGAL_AGE)
+    return this;
+  }
+  this.gender = () => {
+    if(data !== undefined && !helper.isGender(data)) error.push(responseMsg(field).INVALID_GENDER)
+    return this;
+  }
+  this.zipcode = () => {
+    if(data !== undefined && !helper.isZipcode(data)) error.push(responseMsg('zipcode').INVALID_ZIPCODE)
+    return this;
+  }
+}
+
+module.exports = Validation

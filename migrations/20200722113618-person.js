@@ -46,7 +46,7 @@ exports.up = function(db) {
       length: 4000
     },
     gender: {
-      type: 'int',
+      type: 'string',
       notNull: true
     },
     created_at:{

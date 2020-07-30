@@ -34,7 +34,7 @@ exports.signIn = async (req) => {
     return { error: error.sqlMessage }
   }
 
-  if(user.length == 0) return { error: responseMsg('User').NOT_EXIST }
+  if(user.length == 0) return { error: responseMsg().INVALID_LOGIN }
   const match = await bcrypt.compare(req.password, user[0].password);
   if(!match) return { error:  responseMsg().INVALID_LOGIN }
 
