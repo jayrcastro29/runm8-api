@@ -1,7 +1,9 @@
 const User = require('../model/user')
 const Person = require('../model/person')
 const Address = require('../model/address')
+const ProfilePresenter = require('../presenter/profile')
 const authService = require('../services/authService')
+const codeService = require('../services/codeService')
 
 exports.signUp = async (req, res) => {
 	const user = new User(req.body).validateBeforeSave()
@@ -11,9 +13,11 @@ exports.signUp = async (req, res) => {
 	if(errors.length > 0){
 		return res.status(400).send({ error: errors })
 	}
-	let response = await authService.signUp({ user, person, address })
-	let statusCode = response.error ? 400 : 200
-	res.status(statusCode).send(response)
+	let userRes = await authService.signUp({ user, person, address })
+	if(userRes.error) return res.status(userRes.status).send({ error: userRes.error })
+	let sendMail = await codeService.sendRegistrationCode(userRes)
+	if(sendMail.error) return res.status(sendMail.status).send({ error: sendMail.error })
+	res.status(200).send( new ProfilePresenter({...user, ...person, ...address }) )
 }
 
 exports.signIn = async (req, res) => {

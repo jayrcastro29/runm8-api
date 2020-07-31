@@ -17,5 +17,7 @@ module.exports = (field = '') => Object.freeze({
   ACCESS_DENIED: 'Access Denied: You do not have correct privilege to perform this operation.',
   TOKEN_EXPIRED: 'Access Denied: Your token has already expired.',
   BELOW_LEGAL_AGE: { field, message: 'User is not 18 above.' },
-  INVALID_STRING: { field, message: `${field} should be a string and not empty.` }
+  INVALID_STRING: { field, message: `${field} should be a string and not empty.` },
+  VERIFICATION_CODE_SAVING_ERROR: 'A problem occured while saving the verification code in our database. Please try again later.',
+  VERIFICATION_CODE_SENDING_ERROR: 'A problem occured while sending the verification code to user email. Please try again later.'
 })
