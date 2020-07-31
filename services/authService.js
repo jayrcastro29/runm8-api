@@ -14,15 +14,15 @@ exports.signUp = async ({ user, person, address }) => {
     const query1 = 'INSERT INTO user SET ?'
     await pool.query(query1, user)
     const query2 = 'INSERT INTO person SET ?'
-    await pool.query(query2, person)
+    const personRes = pool.query(query2, person)
     const query3 = 'INSERT INTO address SET ?'
-    await pool.query(query3, address)
+    const addressRes = pool.query(query3, address)
 
-    let {password, email, ...userParams} = user;
-    let token = generateToken(userParams)
-    return { token }
+    Promise.all([ personRes, addressRes ])
+    let {password, ...withoutPw} = user;
+    return withoutPw
   } catch (error) {
-    return { error: error.sqlMessage }
+    return { error: error.sqlMessage, status: 400 }
   }
 }
 
