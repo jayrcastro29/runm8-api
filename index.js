@@ -7,5 +7,5 @@ const PORT = process.env.PORT || 3000;
 
 app.use(bodyParser.json())
 app.use('/auth', auth);
-app.use('/users', profile);
+app.use('/profile', profile);
 app.listen(PORT, () => console.log(`Running on port ${PORT}`));

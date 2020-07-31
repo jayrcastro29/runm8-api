@@ -5,9 +5,9 @@ const isAuth = require('../services/isAuth')
 
 module.exports = (() => {
 
-  route.get('/profile', isAuth.authorize, profile.getProfile )
+  route.get('/me', isAuth.authenticated, profile.getProfile )
 
-  route.put('/profile', isAuth.authorize, profile.editProfile )
+  route.put('/me', isAuth.authenticated, profile.editProfile )
 
   return route;
 })();

@@ -32,6 +32,11 @@ exports.up = function(db) {
       unique: true,
       autoIncrement: true
     },
+    active: {
+      type: 'int',
+      notNull: true,
+      defaultValue: 0
+    },
     last_login_date: {
       type:'string',
       length: 30

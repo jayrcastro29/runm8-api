@@ -21,8 +21,15 @@ exports.signUp = async (req, res) => {
 }
 
 exports.signIn = async (req, res) => {
-  if(Object.keys(req.body).length === 0) return res.status(500).send()
+  if(Object.keys(req.body).length === 0) return res.status(400).send()
 	const authenticate = await authService.signIn(req.body)
-	let statusCode = authenticate.error ? 400 : 200
-	res.status(statusCode).send(authenticate)
+	if(authenticate.error) return res.status(authenticate.status).send({ error: authenticate.error })
+	res.status(200).send(authenticate)
+}
+
+exports.verifyAccount = async(req, res) => {
+	if(Object.keys(req.body).length === 0) return res.status(400).send()
+	const verify = await authService.verifyAccount(req.body)
+	if(verify.error) return res.status(verify.status).send({ error: verify.error })
+	res.status(200).send(verify)
 }
