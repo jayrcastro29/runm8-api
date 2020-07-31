@@ -19,5 +19,10 @@ module.exports = (field = '') => Object.freeze({
   BELOW_LEGAL_AGE: { field, message: 'User is not 18 above.' },
   INVALID_STRING: { field, message: `${field} should be a string and not empty.` },
   VERIFICATION_CODE_SAVING_ERROR: 'A problem occured while saving the verification code in our database. Please try again later.',
-  VERIFICATION_CODE_SENDING_ERROR: 'A problem occured while sending the verification code to user email. Please try again later.'
+  VERIFICATION_CODE_SENDING_ERROR: 'A problem occured while sending the verification code to user email. Please try again later.',
+  INVALID_EXPIRED_CODE: 'Invalid verification code or is already expired.',
+  VERIFICATION_ERROR: 'A problem occured while verifying user account. Please try again later.',
+  VERIFICATION_SUCCESSFUL: 'User account is verified successfuly.',
+  PROFILE_UPDATE_ERROR: 'A problem occured while updating user profile. Please try again later.',
+  PROFILE_UPDATE_SUCCESSFUL: 'User profile is updated successfully.'
 })

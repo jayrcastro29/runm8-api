@@ -2,6 +2,7 @@ const gender = ['Male', 'Female']
 
 const ProfilePresenter = function (data)  {
   this.user_id = data.user_id
+  this.active = data.active
   this.email = data.email
   this.bib_number = data.bib_number
   this.first_name = data.first_name

@@ -5,7 +5,7 @@ const dotenv = require('dotenv');
 const responseMsg = require('../helper/customMessages')
 const { JWT_SECRET_KEY } = dotenv.config().parsed;
 
-exports.authorize = async (req, res, next) => {
+exports.authenticated = async (req, res, next) => {
   try {
     const token = getTokenFromHeader(req)
     if(!token) return res.status(401).send({ error: responseMsg().ACCESS_DENIED })
@@ -19,6 +19,13 @@ exports.authorize = async (req, res, next) => {
   } catch (error) {
     return res.status(401).send({ error: responseMsg().TOKEN_EXPIRED })
   }
+}
+
+exports.authorized = (req, res, next) => {
+  // return async function(req, res, next) {
+  if(!req.currentUser.active) return res.status(401).send({ error: responseMsg().ACCESS_DENIED })
+  return next()
+  // }
 }
 
 const currentUser = async (id) => {
