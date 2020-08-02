@@ -32,6 +32,11 @@ exports.up = function(db) {
       unique: true,
       autoIncrement: true
     },
+    roles:{
+      type: 'string',
+      notNull: true,
+      defaultValue: 'user'
+    },
     active: {
       type: 'int',
       notNull: true,
