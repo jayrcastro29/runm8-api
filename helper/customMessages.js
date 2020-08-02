@@ -24,5 +24,8 @@ module.exports = (field = '') => Object.freeze({
   VERIFICATION_ERROR: 'A problem occured while verifying user account. Please try again later.',
   VERIFICATION_SUCCESSFUL: 'User account is verified successfuly.',
   PROFILE_UPDATE_ERROR: 'A problem occured while updating user profile. Please try again later.',
-  PROFILE_UPDATE_SUCCESSFUL: 'User profile is updated successfully.'
+  PROFILE_UPDATE_SUCCESSFUL: 'User profile is updated successfully.',
+  INVALID_PARAMETER: 'Invalid parameters.',
+  EMAIL_VERIFICATION_SENT: 'Email verification code successfully sent.',
+  EMAIL_ALREADY_VERIFIED: 'User email is already verified.'
 })

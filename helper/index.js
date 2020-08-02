@@ -41,5 +41,10 @@ module.exports = {
       if(value !== undefined) params = {...params, [key]: value }
     })
     return params
+  },
+  isExpired: function (exp) {
+    let now = new Date()
+    now = now.getTime()
+    return now > exp
   }
 }
