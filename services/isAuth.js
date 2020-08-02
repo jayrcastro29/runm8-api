@@ -21,11 +21,11 @@ exports.authenticated = async (req, res, next) => {
   }
 }
 
-exports.authorized = (req, res, next) => {
-  // return async function(req, res, next) {
-  if(!req.currentUser.active) return res.status(401).send({ error: responseMsg().ACCESS_DENIED })
-  return next()
-  // }
+exports.authorized = (roles = []) => {
+  return async function(req, res, next) {
+    if(!req.currentUser.active || !roles.includes(req.currentUser.role)) return res.status(401).send({ error: responseMsg().ACCESS_DENIED })
+    return next()
+  }
 }
 
 const currentUser = async (id) => {
