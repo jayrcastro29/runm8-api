@@ -8,7 +8,7 @@ exports.getProfile = async (req, res) => {
   if(response.error) return res.status(response.status).send({ error: response.error })
   delete req.currentUser.id
   const presenter = new ProfilePresenter({...response, ...req.currentUser})
-	res.status(200).send({ data: presenter })
+	res.status(200).send(presenter)
 }
 
 exports.editProfile = async (req, res) => {

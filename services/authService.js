@@ -28,7 +28,7 @@ exports.signUp = async ({ user, person, address }) => {
 }
 
 exports.signIn = async (req) => {
-  let user = await getUserByEmail(req.email);
+  let user = await this.getUserByEmail(req.email);
   if(user.error) return user
   const match = await bcrypt.compare(req.password, user.password);
   if(!match) return { error:  responseMsg().INVALID_LOGIN, status: 400 }
@@ -39,25 +39,20 @@ exports.signIn = async (req) => {
   return { token }
 }
 
-exports.verifyAccount = async (req) => {
-  let user = await getUserByEmail(req.email)
-  if(user.error) return user
-
-  const codeRes = await codeService.getCode(req.code, user.id, 'registration')
+exports.verifyAccount = async (user) => {
+  const codeRes = await codeService.getCode(user.code, user.id, 'registration')
   if(codeRes.error) return codeRes;
   try{
-    const verify = pool.query('UPDATE user SET active = 1 WHERE id = ?', [user.id] )
-    const deleteRes = codeService.deleteCode(req.code, user.id, 'registration')
-    return Promise.all([verify, deleteRes]).then((data) => {
-      if(data[0].error || data[1].error) return { error: responseMsg().VERIFICATION_ERROR, status: 500 }
-      return { message: responseMsg().VERIFICATION_SUCCESSFUL };
-    })
+    await pool.query('UPDATE user SET active = 1 WHERE id = ?', [user.id] )
   }catch(error){
     return { error: error.sqlMessage, status: 500 }
   }
+  const deleteRes = await codeService.deleteCode(user.code, user.id, 'registration')
+  if(deleteRes.error) return { error: responseMsg().VERIFICATION_ERROR, status: 500 }
+  return { message: responseMsg().VERIFICATION_SUCCESSFUL };
 }
 
-const getUserByEmail = async (email) => {
+exports.getUserByEmail = async (email) => {
   try {
     const user = await pool.query('SELECT * FROM user WHERE email = ?', [email])
     if(user.length == 0) return { error: responseMsg('User').NOT_EXIST, status: 400 }
