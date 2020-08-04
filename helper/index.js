@@ -46,5 +46,10 @@ module.exports = {
     let now = new Date()
     now = now.getTime()
     return now > exp
+  },
+  isRole: function (role) {
+    if(!role) return true // if empty role, database default is user
+    if(['user', 'admin'].includes(role)) return true
+    return false
   }
 }
