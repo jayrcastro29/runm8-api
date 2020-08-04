@@ -5,6 +5,7 @@ const User = function (user){
   this.id = uuidv4()
   this.email = user.email
   this.password = user.password
+  this.role = user.role
   this.error = []
   this.validateBeforeSave = () => {
     validateInsertParams(this)
@@ -15,6 +16,7 @@ const User = function (user){
 const validateInsertParams = (self) => {
   new Validation(self.email, self.error, 'email').required().email()
   new Validation(self.password, self.error, 'password').required().password()
+  new Validation(self.role, self.error, 'role').role()
 }
 
 module.exports = User

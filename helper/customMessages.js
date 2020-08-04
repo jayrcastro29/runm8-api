@@ -27,5 +27,6 @@ module.exports = (field = '') => Object.freeze({
   PROFILE_UPDATE_SUCCESSFUL: 'User profile is updated successfully.',
   INVALID_PARAMETER: 'Invalid parameters.',
   EMAIL_VERIFICATION_SENT: 'Email verification code successfully sent.',
-  EMAIL_ALREADY_VERIFIED: 'User email is already verified.'
+  EMAIL_ALREADY_VERIFIED: 'User email is already verified.',
+  INVALID_ROLE: { field, message: 'Invalid role or role is not defined.' }
 })

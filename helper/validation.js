@@ -36,7 +36,11 @@ const Validation = function (data, error, field) {
     return this;
   }
   this.zipcode = () => {
-    if(data !== undefined && !helper.isZipcode(data)) error.push(responseMsg('zipcode').INVALID_ZIPCODE)
+    if(data !== undefined && !helper.isZipcode(data)) error.push(responseMsg(field).INVALID_ZIPCODE)
+    return this;
+  }
+  this.role = () => {
+    if(data !== undefined && !helper.isRole(data)) error.push(responseMsg(field).INVALID_ROLE)
     return this;
   }
 }
