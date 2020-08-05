@@ -21,6 +21,19 @@ exports.up = function(db) {
       primaryKey:true,
       notNull: true
     },
+    user_id: {
+      type: 'string',
+      notNull: true,
+      foreignKey: {
+        name: 'sprint_user_id_fk',
+        table: 'user',
+        rules: {
+          onDelete: 'CASCADE',
+          onUpdate: 'RESTRICT'
+        },
+        mapping: 'id'
+      }
+    },
     distance: {
       type: 'string',
       notNull: true

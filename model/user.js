@@ -5,6 +5,7 @@ const User = function (user){
   this.id = uuidv4()
   this.email = user.email
   this.password = user.password
+  this.active = user.active || 0
   this.role = user.role || 'user'
   this.error = []
   this.validateBeforeSave = () => {

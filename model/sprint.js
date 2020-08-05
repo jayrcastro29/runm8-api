@@ -1,9 +1,10 @@
 const { v4: uuidv4 } = require('uuid');
 const Validation = require('../helper/validation')
-const responseMsg = require('../helper/customMessages')
+const responseMsg = require('../helper/response')
 
 const Sprint = function (sprint){
   this.id = uuidv4()
+  this.user_id = sprint.user_id
   this.started_at = sprint.started_at
   this.ended_at = sprint.ended_at
   this.start_location = sprint.start_location
@@ -34,7 +35,7 @@ const computeDuration = (self) => {
   start = new Date(self.started_at)
   end = new Date(self.ended_at)
   self.duration = end.getTime() - start.getTime()
-  if(self.started_at > self.ended_at) self.error.push(responseMsg('start_at').START_BEFORE_END_ERROR)
+  if(self.started_at > self.ended_at) self.error.push(responseMsg('started_at').START_BEFORE_END_ERROR)
 }
 
 const computePacing = (self) => {
