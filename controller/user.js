@@ -4,7 +4,7 @@ const Address = require('../model/address')
 const ProfilePresenter = require('../presenter/profile')
 const authService = require('../services/authService')
 const codeService = require('../services/codeService')
-const responseMsg = require('../helper/customMessages')
+const responseMsg = require('../helper/response')
 
 exports.signUp = async (req, res) => {
 	const user = new User(req.body).validateBeforeSave()
@@ -12,32 +12,32 @@ exports.signUp = async (req, res) => {
 	const address = new Address({...req.body, user_id: user.id }).validateBeforeSave()
 	const errors =  [...user.error, ...person.error, ...address.error ]
 	if(errors.length > 0){
-		return res.status(400).send({ error: errors })
+		return res.status(422).send({ error: { errors, status: 422 } })
 	}
 	let userRes = await authService.signUp({ user, person, address })
-	if(userRes.error) return res.status(userRes.status).send({ error: userRes.error })
+	if(userRes.error) return res.status(userRes.error.status).send(userRes)
 	let sendMail = await codeService.sendEmailCode(userRes.email)
-	if(sendMail.error) return res.status(sendMail.status).send({ error: sendMail.error })
+	if(sendMail.error) return res.status(sendMail.error.status).send(sendMail)
 	res.status(200).send( new ProfilePresenter({...user, ...person, ...address }) )
 }
 
 exports.signIn = async (req, res) => {
-	if(!req.body.email || !req.body.password) return res.status(400).send({ error: responseMsg().INVALID_PARAMETER })
+	if(!req.body.email || !req.body.password) return res.status(422).send({ error: responseMsg().INVALID_PARAMETER })
 	const authenticate = await authService.signIn(req.body)
-	if(authenticate.error) return res.status(authenticate.status).send({ error: authenticate.error })
+	if(authenticate.error) return res.status(authenticate.error.status).send(authenticate)
 	res.status(200).send(authenticate)
 }
 
 exports.verifyAccount = async(req, res) => {
-	if(!req.body.code || !req.body.id) return res.status(400).send({ error: responseMsg().INVALID_PARAMETER })
+	if(!req.body.code || !req.body.id) return res.status(422).send({ error: responseMsg().INVALID_PARAMETER })
 	const verify = await authService.verifyAccount(req.body)
-	if(verify.error) return res.status(verify.status).send({ error: verify.error })
+	if(verify.error) return res.status(verify.error.status).send(verify)
 	res.status(200).send(verify)
 }
 
 exports.sendEmailCode = async (req, res) => {
-	if(!req.body.email) return res.status(400).send({ error: responseMsg().INVALID_PARAMETER })
-	const verify = await codeService.sendEmailCode(req.body.email)
-	if(verify.error) return res.status(verify.status).send({ error: verify.error })
-	res.status(200).send(verify)
+	if(!req.body.email) return res.status(422).send({ error: responseMsg().INVALID_PARAMETER })
+	const sent = await codeService.sendEmailCode(req.body.email)
+	if(sent.error) return res.status(sent.error.status).send(sent)
+	res.status(200).send(sent)
 }

@@ -3,7 +3,7 @@ const pool = require('../config/db');
 const jwt = require('jsonwebtoken');
 const dotenv = require('dotenv');
 const { JWT_SECRET_KEY } = dotenv.config().parsed;
-const responseMsg = require('../helper/customMessages')
+const responseMsg = require('../helper/response')
 const codeService = require('./codeService')
 
 exports.signUp = async ({ user, person, address }) => {
@@ -23,15 +23,15 @@ exports.signUp = async ({ user, person, address }) => {
     let {password, ...withoutPw} = user;
     return withoutPw
   } catch (error) {
-    return { error: error.sqlMessage, status: 400 }
+    return { error: { message: error.sqlMessage, status: 500 } }
   }
 }
 
 exports.signIn = async (req) => {
   let user = await this.getUserByEmail(req.email);
-  if(user.error) return user
+  if(user.error) return { error:  responseMsg().INVALID_LOGIN }
   const match = await bcrypt.compare(req.password, user.password);
-  if(!match) return { error:  responseMsg().INVALID_LOGIN, status: 400 }
+  if(!match) return { error:  responseMsg().INVALID_LOGIN }
 
   let token = generateToken(user)
 
@@ -45,20 +45,20 @@ exports.verifyAccount = async (user) => {
   try{
     await pool.query('UPDATE user SET active = 1 WHERE id = ?', [user.id] )
   }catch(error){
-    return { error: error.sqlMessage, status: 500 }
+    return { error: { message: error.sqlMessage, status: 500 } }
   }
   const deleteRes = await codeService.deleteCode(user.code, user.id, 'registration')
-  if(deleteRes.error) return { error: responseMsg().VERIFICATION_ERROR, status: 500 }
+  if(deleteRes.error) return { error: responseMsg().VERIFICATION_ERROR }
   return responseMsg().VERIFICATION_SUCCESSFUL
 }
 
 exports.getUserByEmail = async (email) => {
   try {
     const user = await pool.query('SELECT * FROM user WHERE email = ?', [email])
-    if(user.length == 0) return { error: responseMsg('User').NOT_EXIST, status: 400 }
+    if(user.length == 0) return { error: responseMsg('User').NOT_EXIST }
     return user[0]
   } catch (error) {
-    return { error: error.sqlMessage, status: 500 }
+    return { error: { message: error.sqlMessage, status: 500 } }
   }
 }
 

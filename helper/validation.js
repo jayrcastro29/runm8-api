@@ -1,6 +1,6 @@
 const helper = require('../helper')
 const validator = require('validator');
-const responseMsg = require('../helper/customMessages')
+const responseMsg = require('./response')
 
 const Validation = function (data, error, field) {
   this.required = () => { // return error if data is undefined

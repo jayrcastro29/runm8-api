@@ -1,14 +1,14 @@
 const pool = require('../config/db')
-const responseMsg = require('../helper/customMessages')
+const responseMsg = require('../helper/response')
 
 exports.getProfile = async (userId) => {
   try {
     const query = 'SELECT * FROM person, address WHERE person.user_id = ? AND address.user_id = person.user_id'
     const data = await pool.query(query, [userId])
-    if(data.length == 0) return { error: responseMsg('Profile').NOT_EXIST, status: 400 }
+    if(data.length == 0) return { error: responseMsg('Profile').NOT_EXIST }
     return data[0]
   } catch (error) {
-    return { error: error.sqlMessage, status: 500 }
+    return { error: { message: error.sqlMessage, status: 500 } }
   }
 }
 
@@ -18,16 +18,32 @@ exports.editProfile = async (person, address, userId) => {
     delete address.error;
     let personUpdate, addressUpdate;
     if(Object.keys(person).length > 0){
-      personUpdate = pool.query('UPDATE person SET ? WHERE user_id = ?', [person, userId])
+      personUpdate = updatePerson(person, userId)
     }
     if(Object.keys(address).length > 0){
-      addressUpdate = pool.query('UPDATE address SET ? WHERE user_id = ?', [address, userId])
+      addressUpdate = updateAddress(address, userId)
     }
     return Promise.all([personUpdate, addressUpdate]).then((data) => {
-      if((data[0] && data[0].error) || (data[1] && data[1].error)) return { error: responseMsg().PROFILE_UPDATE_ERROR, status: 500 }
+      if((data[0] && data[0].error) || (data[1] && data[1].error)) return { error: responseMsg().PROFILE_UPDATE_ERROR }
       return responseMsg().PROFILE_UPDATE_SUCCESSFUL
     })
   } catch (error) {
-    return { error: error.sqlMessage, status: 500 }
+    return { error: { message: error.sqlMessage, status: 500 } }
+  }
+}
+
+const updatePerson = async (person, userId) => {
+  try {
+    return await pool.query('UPDATE person SET ? WHERE user_id = ?', [person, userId])
+  } catch (error) {
+    return { error: { message: error.sqlMessage, status: 500 } }
+  }
+}
+
+const updateAddress = async (address, userId) => {
+  try {
+    return await pool.query('UPDATE address SET ? WHERE user_id = ?', [address, userId])
+  } catch (error) {
+    return { error: { message: error.sqlMessage, status: 500 } }
   }
 }
