@@ -2,7 +2,7 @@
 const jwt = require('jsonwebtoken');
 const pool = require('../config/db');
 const dotenv = require('dotenv');
-const responseMsg = require('../helper/customMessages')
+const responseMsg = require('../helper/response')
 const { JWT_SECRET_KEY } = dotenv.config().parsed;
 
 exports.authenticated = async (req, res, next) => {
@@ -13,7 +13,7 @@ exports.authenticated = async (req, res, next) => {
     if(!decoded || !decoded.id) return res.status(401).send({ error: responseMsg().ACCESS_DENIED })
 
     const user = await currentUser(decoded.id)
-    if(user.error) return res.status(400).send({ error: responseMsg().ACCESS_DENIED })
+    if(user.error) return res.status(401).send({ error: responseMsg().ACCESS_DENIED })
     req.currentUser = user.data;
     return next()
   } catch (error) {

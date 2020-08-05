@@ -1,13 +1,12 @@
 const pool = require('../config/db');
-const responseMsg = require('../helper/customMessages')
-const helper = require('../helper')
+const responseMsg = require('../helper/response')
 
 exports.createSprint = async (sprint) => {
   delete sprint.error;
   try {
     await pool.query('INSERT INTO sprint SET ?', sprint)
-    return responseMsg().SPRINT_CREATED_SUCCESSFULLY
+    return responseMsg().SPRINT_CREATED_SUCCESSFUL
   } catch (error) {
-    return { error: error.sqlMessage, status: 500 }
+    return { error: { message: error.sqlMessage, status: 500 } }
   }
 }

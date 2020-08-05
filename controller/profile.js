@@ -5,7 +5,7 @@ const ProfilePresenter = require('../presenter/profile')
 
 exports.getProfile = async (req, res) => {
   const response = await profileService.getProfile(req.currentUser.id)
-  if(response.error) return res.status(response.status).send({ error: response.error })
+  if(response.error) return res.status(response.error.status).send(response)
   delete req.currentUser.id
   const presenter = new ProfilePresenter({...response, ...req.currentUser})
 	res.status(200).send(presenter)
@@ -17,10 +17,10 @@ exports.editProfile = async (req, res) => {
   const person = new Person(req.body).validateBeforeUpdate()
   const address = new Address(req.body).validateBeforeUpdate()
   const errors = [...person.error, ...address.error]
-  if(errors.length > 0) return res.status(400).send({ error: errors })
+  if(errors.length > 0) return res.status(422).send({ error: errors, status: 422 })
   
   const response = await profileService.editProfile(person, address, req.currentUser.id)
-  if(response.error) return res.status(response.status).send({ error: response.error })
+  if(response.error) return res.status(response.error.status).send(response)
 
 	res.status(200).send(response)
 }
