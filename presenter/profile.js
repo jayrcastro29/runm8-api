@@ -4,6 +4,7 @@ const ProfilePresenter = function (data)  {
   this.user_id = data.user_id
   this.active = data.active
   this.email = data.email
+  this.role = data.role
   this.bib_number = data.bib_number
   this.first_name = data.first_name
   this.last_name = data.last_name

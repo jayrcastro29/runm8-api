@@ -20,7 +20,7 @@ exports.sendEmailCode = async (email) => {
   }
   const emailRes = await emailService.sendEmail(mail)
   if(emailRes.error) return { error: responseMsg().VERIFICATION_CODE_SENDING_ERROR, status: 500 }
-  return { message: responseMsg().EMAIL_VERIFICATION_SENT };
+  return responseMsg().EMAIL_VERIFICATION_SENT
 }
 
 exports.getCode = async (code, user_id, type) => {

@@ -25,7 +25,7 @@ exports.editProfile = async (person, address, userId) => {
     }
     return Promise.all([personUpdate, addressUpdate]).then((data) => {
       if((data[0] && data[0].error) || (data[1] && data[1].error)) return { error: responseMsg().PROFILE_UPDATE_ERROR, status: 500 }
-      return { message: responseMsg().PROFILE_UPDATE_SUCCESSFUL }
+      return responseMsg().PROFILE_UPDATE_SUCCESSFUL
     })
   } catch (error) {
     return { error: error.sqlMessage, status: 500 }
