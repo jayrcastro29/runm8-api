@@ -32,6 +32,16 @@ exports.editProfile = async (person, address, userId) => {
   }
 }
 
+exports.getStats = async (userId) => {
+  try {
+    const query = 'SELECT COUNT(id) as total_count, SUM(distance) as total_distance, AVG(pacing) as average_pacing FROM sprint WHERE user_id = ?'
+    const data = await pool.query(query, userId)
+    return data[0];
+  } catch (error) {
+    return { error: { message: error.sqlMessage, status: 500 } }
+  }
+}
+
 const updatePerson = async (person, userId) => {
   try {
     return await pool.query('UPDATE person SET ? WHERE user_id = ?', [person, userId])

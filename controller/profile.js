@@ -24,3 +24,9 @@ exports.editProfile = async (req, res) => {
 
 	res.status(200).send(response)
 }
+
+exports.getStats = async (req, res) => {
+  const response = await profileService.getStats(req.currentUser.id)
+  if(response.error) return res.status(response.error.status).send(response)
+  res.status(200).send(response)
+}

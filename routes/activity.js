@@ -5,7 +5,7 @@ const activity = require('../controller/activity')
 
 module.exports = (() => {
 
-  route.post('/sprint', isAuth.authenticated, isAuth.authorized(['user']), activity.createSprint )
+  route.post('/sprints', isAuth.authenticated, isAuth.authorized(['user']), activity.createSprint )
 
   return route;
 })();
