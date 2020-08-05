@@ -35,7 +35,7 @@ exports.up = function(db) {
       }
     },
     distance: {
-      type: 'string',
+      type: 'decimal',
       notNull: true
     },
     pacing: {

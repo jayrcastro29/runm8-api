@@ -9,5 +9,7 @@ module.exports = (() => {
 
   route.put('/me', isAuth.authenticated, profile.editProfile )
 
+  route.get('/stats', isAuth.authenticated, profile.getStats )
+
   return route;
 })();
