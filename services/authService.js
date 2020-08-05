@@ -49,7 +49,7 @@ exports.verifyAccount = async (user) => {
   }
   const deleteRes = await codeService.deleteCode(user.code, user.id, 'registration')
   if(deleteRes.error) return { error: responseMsg().VERIFICATION_ERROR, status: 500 }
-  return { message: responseMsg().VERIFICATION_SUCCESSFUL };
+  return responseMsg().VERIFICATION_SUCCESSFUL
 }
 
 exports.getUserByEmail = async (email) => {

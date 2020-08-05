@@ -24,7 +24,7 @@ const Validation = function (data, error, field) {
     return this;
   }
   this.date = () => {
-    if(data !== undefined && !validator.isDate(data)) error.push(responseMsg(field).INVALID_BIRTHDATE)
+    if(data !== undefined && !validator.isDate(data) && !validator.isISO8601(data) ) error.push(responseMsg(field).INVALID_DATE)
     return this;
   }
   this.legalAge = () => {
@@ -39,9 +39,20 @@ const Validation = function (data, error, field) {
     if(data !== undefined && !helper.isZipcode(data)) error.push(responseMsg(field).INVALID_ZIPCODE)
     return this;
   }
+  this.latLng = () => {
+    if(data && !helper.isLatLng(data)) error.push(responseMsg(field).INVALID_LAT_LONG)
+    return this;
+  }
   this.role = () => {
     if(data !== undefined && !helper.isRole(data)) error.push(responseMsg(field).INVALID_ROLE)
     return this;
+  }
+  this.number = () => {
+    if(data !== undefined && !helper.isNumber(data)) error.push(responseMsg(field).INVALID_NUMERIC_VALUE)
+    return this;
+  }
+  this.sprintType = () => {
+    if(data !== undefined && !helper.isSprintType(data)) error.push(responseMsg(field).INVALID_SPRINT_TYPE)
   }
 }
 

@@ -5,7 +5,7 @@ const User = function (user){
   this.id = uuidv4()
   this.email = user.email
   this.password = user.password
-  this.role = user.role
+  this.role = user.role || 'user'
   this.error = []
   this.validateBeforeSave = () => {
     validateInsertParams(this)

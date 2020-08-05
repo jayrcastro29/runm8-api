@@ -27,7 +27,7 @@ module.exports = {
     return validator.isEmpty(string.toString())
   },
   isEmail: function (email) {
-    if(email === null) return false
+    if(email === null || typeof email !== 'string') return false
     return validator.isEmail(email)
   },
   updateParams: function (model) {
@@ -47,9 +47,25 @@ module.exports = {
     now = now.getTime()
     return now > exp
   },
+  isLatLng: function (data) {
+    if(data === null || data === '') return false
+    if(!validator.isJSON(data)) return false
+    let parseData = JSON.parse(data)
+    let stringData = `${parseData.lat},${parseData.lng}`
+    return validator.isLatLong(stringData)
+  },
   isRole: function (role) {
-    if(!role) return true // if empty role, database default is user
-    if(['user', 'admin'].includes(role)) return true
-    return false
+    if(role === null || role === '') return true // if empty role, database default is user
+    return ['user', 'admin'].includes(role)
+  },
+  isNumber: function (data) {
+    if(data === null || data === '') return false
+    let value = data;
+    if(typeof value !== 'string') value = value.toString()
+    return validator.isNumeric(value, { no_symbols: true }) || validator.isDecimal(value)
+  },
+  isSprintType: function (data) {
+    if(!data) return true // if empty data, database default is public
+    return ['public', 'private'].includes(data)
   }
 }
