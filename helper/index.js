@@ -67,5 +67,18 @@ module.exports = {
   isSprintType: function (data) {
     if(!data) return true // if empty data, database default is public
     return ['public', 'private'].includes(data)
+  },
+  isArray: function (data, min = 0, max = 10) {
+    if(data === null || data === '') return false
+    if (min > max ){
+      min = 0
+      max = 10
+    }
+    try {
+      data = JSON.parse(data)
+      return Array.isArray(data) && data.length >= min && data.length <= max
+    } catch (error) {
+      return false
+    }
   }
 }

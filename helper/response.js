@@ -35,4 +35,5 @@ module.exports = (field = '') => Object.freeze({
   SPRINT_CREATED_SUCCESSFUL: { message: 'User sprint successfully created.', status: 200 },
   INVALID_SPRINT_TYPE: { field, message: 'Invalid sprint type.' },
   EVENT_CREATED_SUCCESSFUL: { message: 'Event successfully created.', status: 200 },
+  INVALID_ARRAY_VALUE: { field, message: 'Invalid array or array length is lesser than the minimum or greather than the maximum.' }
 })

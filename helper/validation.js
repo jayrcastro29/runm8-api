@@ -53,6 +53,11 @@ const Validation = function (data, error, field) {
   }
   this.sprintType = () => {
     if(data !== undefined && !helper.isSprintType(data)) error.push(responseMsg(field).INVALID_SPRINT_TYPE)
+    return this;
+  }
+  this.array = (min, max) => {
+    if(data !== undefined && !helper.isArray(data, min, max)) error.push(responseMsg(field).INVALID_ARRAY_VALUE)
+    return this;
   }
 }
 
