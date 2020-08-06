@@ -33,5 +33,6 @@ module.exports = (field = '') => Object.freeze({
   INVALID_NUMERIC_VALUE: { field, message: 'Invalid numeric value.' },
   START_BEFORE_END_ERROR: { field, message: 'Start date should be before end date.' },
   SPRINT_CREATED_SUCCESSFUL: { message: 'User sprint successfully created.', status: 200 },
-  INVALID_SPRINT_TYPE: { field, message: 'Invalid sprint type.' }
+  INVALID_SPRINT_TYPE: { field, message: 'Invalid sprint type.' },
+  EVENT_CREATED_SUCCESSFUL: { message: 'Event successfully created.', status: 200 },
 })
