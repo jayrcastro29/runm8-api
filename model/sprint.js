@@ -22,7 +22,7 @@ const validate = (self) => {
   new Validation(self.ended_at, self.error, 'ended_at').date().required()
   new Validation(self.start_location, self.error, 'start_location').required().latLng()
   new Validation(self.end_location, self.error, 'end_location').required().latLng()
-  new Validation(self.distance, self.error, 'distance').required().number()
+  new Validation(self.distance, self.error, 'distance').required().naturalNumber()
   new Validation(self.saving_type, self.error, 'saving_type').sprintType()
 
   if(self.error.length === 0){
