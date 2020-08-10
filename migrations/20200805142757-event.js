@@ -29,12 +29,12 @@ exports.up = function(db) {
       type: 'string',
       length: 500
     },
-    distances: {
+    categories: {
       type: 'string',
       length: 30
     },
     registration_fee: {
-      type: 'int'
+      type: 'decimal'
     },
     start_date: {
       type: 'string',

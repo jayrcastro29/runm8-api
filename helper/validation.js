@@ -59,6 +59,14 @@ const Validation = function (data, error, field) {
     if(data !== undefined && !helper.isArray(data, min, max)) error.push(responseMsg(field).INVALID_ARRAY_VALUE)
     return this;
   }
+  this.naturalNumber = () => {
+    if(data !== undefined && !helper.isNumber(data) || !(data >= 0) ) error.push(responseMsg(field).INVALID_NATURAL_NUMBER)
+    return this;
+  }
+  this.rewardType = () => {
+    if(data !== undefined && !helper.isRewardType(data) ) error.push(responseMsg(field).INVALID_REWARD_TYPE)
+    return this;
+  }
 }
 
 module.exports = Validation

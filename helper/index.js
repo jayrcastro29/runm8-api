@@ -80,5 +80,9 @@ module.exports = {
     } catch (error) {
       return false
     }
+  },
+  isRewardType: function (type) {
+    if(type === null || type === '') return false
+    return ['shirt', 'medal'].includes(type)
   }
 }
