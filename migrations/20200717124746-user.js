@@ -47,18 +47,15 @@ exports.up = function(db) {
     },
     last_password_change_date: {
       type: 'string',
-      length: 30,
-      defaultValue: new Date().toISOString()
+      length: 30
     },
     created_at:{
       type: 'string',
-      length: 30,
-      defaultValue: new Date().toISOString()
+      length: 30
     },
     updated_at:{
       type: 'string',
-      length: 30,
-      defaultValue: new Date().toISOString()
+      length: 30
     }
   });
 };

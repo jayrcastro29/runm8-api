@@ -7,6 +7,8 @@ const User = function (user){
   this.password = user.password
   this.active = user.active || 0
   this.role = user.role || 'user'
+  this.created_at = new Date().toISOString()
+  this.updated_at = new Date().toISOString()
   this.error = []
   this.validateBeforeSave = () => {
     validateInsertParams(this)

@@ -48,13 +48,11 @@ exports.up = function(db) {
     },
     created_at:{
       type: 'string',
-      length: 30,
-      defaultValue: new Date().toISOString()
+      length: 30
     },
     updated_at:{
       type: 'string',
-      length: 30,
-      defaultValue: new Date().toISOString()
+      length: 30
     }
   });
 };
