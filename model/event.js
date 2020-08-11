@@ -10,7 +10,9 @@ const Event = function (event){
   this.registration_fee = event.registration_fee || 0
   this.start_date = event.start_date
   this.end_date = event.end_date
-  this.active = event.active || 1
+  this.active = event.active === undefined ? 1 : event.active
+  this.created_at = new Date().toISOString()
+  this.updated_at = new Date().toISOString()
   this.error = []
   validate(this)
 }

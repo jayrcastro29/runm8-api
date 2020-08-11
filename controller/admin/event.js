@@ -12,3 +12,14 @@ exports.createEvent = async (req, res) => {
   if(eventRes.error) return res.status(eventRes.error.status).send(eventRes)
   res.status(200).send(eventRes)
 }
+
+exports.getEvents = async (req, res) => {
+  const limit = parseInt(req.query.limit) || 20;
+  const page = parseInt(req.query.page) || 1;
+  const active = req.query.active || null;;
+  const offset = limit * (page - 1)
+
+  const eventRes = await eventService.getEvents(limit, offset, active)
+  if(eventRes.error) return res.status(eventRes.error.status).send(eventRes)
+  res.status(200).send(eventRes)
+}
