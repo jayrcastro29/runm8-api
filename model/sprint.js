@@ -13,6 +13,8 @@ const Sprint = function (sprint){
   this.duration = null
   this.pacing = null
   this.saving_type = sprint.saving_type || 'public'
+  this.created_at = new Date().toISOString()
+  this.updated_at = new Date().toISOString()
   this.error = []
   validate(this)
 }

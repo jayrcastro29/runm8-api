@@ -9,6 +9,8 @@ const Reward = function (reward, event_id){
   this.options = reward.options || ''
   this.fee = reward.fee || 0
   this.photo_url = reward.photo_url || null
+  this.created_at = new Date().toISOString()
+  this.updated_at = new Date().toISOString()
   this.error = []
   validate(this)
 }

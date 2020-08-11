@@ -10,6 +10,8 @@ const Person = function (person){
   this.birthdate = person.birthdate
   this.avatar_url = person.avatar_url
   this.gender = person.gender
+  this.created_at = new Date().toISOString()
+  this.updated_at = new Date().toISOString()
   this.error = []
   this.validateBeforeSave = () => {
     validateInsertParams(this)
