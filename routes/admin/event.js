@@ -6,6 +6,8 @@ const event = require('../../controller/admin/event')
 module.exports = (() => {
 
   route.post('/events', isAuth.authenticated, isAuth.authorized(['admin']), event.createEvent )
+  
+  route.get('/events', isAuth.authenticated, isAuth.authorized(['user', 'admin']), event.getEvents )
 
   return route;
 })();
