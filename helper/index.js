@@ -75,7 +75,9 @@ module.exports = {
       max = 10
     }
     try {
-      data = JSON.parse(data)
+      if(typeof data === 'string'){
+        data = JSON.parse(data)
+      }
       return Array.isArray(data) && data.length >= min && data.length <= max
     } catch (error) {
       return false

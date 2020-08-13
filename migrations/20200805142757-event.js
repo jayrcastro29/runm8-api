@@ -23,15 +23,12 @@ exports.up = function(db) {
     },
     title: {
       type: 'string',
-      length: 50
+      length: 50,
+      unique: true
     },
     description: {
       type: 'string',
       length: 500
-    },
-    categories: {
-      type: 'string',
-      length: 30
     },
     registration_fee: {
       type: 'decimal'

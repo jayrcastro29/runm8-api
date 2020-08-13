@@ -44,5 +44,6 @@ module.exports = (field = '') => Object.freeze({
     status: 200
   },
   INVALID_BOOLEAN_VALUE: { field, message: 'Invalid boolean value.'},
-  EVENT_ALREADY_JOINED: { status: 200, message: 'You already have joined the event.' }
+  EVENT_ALREADY_JOINED: { status: 200, message: 'You already have joined the event.' },
+  DUPLICATE_VALUE_ERROR: { field, message: `${field} value should be unique.` },
 })

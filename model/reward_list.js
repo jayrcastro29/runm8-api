@@ -1,9 +1,16 @@
 const Reward = require('../model/reward')
+const Validation = require('../helper/validation')
 
 const RewardList = function (params){
   this.list = []
   this.error = []
-  getList(params, this)
+  validate(params, this)
+}
+
+const validate = (params, self) => {
+  new Validation(params.rewards, self.error, 'event.rewards').required().array()
+  if(self.error.length > 0) return
+  getList(params, self)
 }
 
 const getList = (params, self) => {
