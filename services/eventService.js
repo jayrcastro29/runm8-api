@@ -1,13 +1,17 @@
 const pool = require('../config/db');
 const responseMsg = require('../helper/response')
 
-exports.createEvent = async (event, rewards) => {
+exports.createEvent = async (event, rewards, categories) => {
   try {
     delete event.error;
     delete rewards.error;
     await pool.query('INSERT INTO event SET ?', event)
     const rewardRes = await createRewards(rewards)
     if(rewardRes.error) return rewardRes;
+
+    const categoryRes = await createCategories(categories)
+    if(categoryRes.error) return categoryRes;
+
     return responseMsg().EVENT_CREATED_SUCCESSFUL
   } catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
@@ -54,6 +58,14 @@ exports.getEventRegUser = async (event_id) => {
 const createRewards = async (rewards) => {
   try {
     return await pool.query('INSERT INTO finisher_reward SET ?', rewards.list)
+  } catch (error) {
+    return { error: { message: error.sqlMessage, status: 500 } }
+  }
+}
+
+const createCategories = async (categories) => {
+  try {
+    return await pool.query('INSERT INTO event_category SET ?', categories.list)
   } catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
   }
