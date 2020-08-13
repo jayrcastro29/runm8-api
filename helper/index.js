@@ -84,5 +84,9 @@ module.exports = {
   isRewardType: function (type) {
     if(type === null || type === '') return false
     return ['shirt', 'medal'].includes(type)
+  },
+  isBoolean: function (data) {
+    if(typeof data === 'string' ) return validator.isBoolean(data)
+    return [true, false, 1,0].includes(data)
   }
 }

@@ -67,6 +67,10 @@ const Validation = function (data, error, field) {
     if(data !== undefined && !helper.isRewardType(data) ) error.push(responseMsg(field).INVALID_REWARD_TYPE)
     return this;
   }
+  this.boolean = () => {
+    if(data !== undefined && !helper.isBoolean(data) ) error.push(responseMsg(field).INVALID_BOOLEAN_VALUE)
+    return this;
+  }
 }
 
 module.exports = Validation

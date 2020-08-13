@@ -37,5 +37,12 @@ module.exports = (field = '') => Object.freeze({
   EVENT_CREATED_SUCCESSFUL: { message: 'Event successfully created.', status: 200 },
   INVALID_ARRAY_VALUE: { field, message: 'Invalid array or array length is lesser than the minimum or greather than the maximum.' },
   INVALID_NATURAL_NUMBER: { field, message: 'Number should not have a negative value.' },
-  INVALID_REWARD_TYPE: { field, message: 'Invalid reward type or reward type is not defined.' }
+  INVALID_REWARD_TYPE: { field, message: 'Invalid reward type or reward type is not defined.' },
+  ERROR_NOT_FOUND: { message: `${field} not found.`, status: 404 },
+  JOIN_EVENT_SUCCESSFUL: {
+    message: 'Event registration pending. Please check your email for the instruction to complete your event registration.',
+    status: 200
+  },
+  INVALID_BOOLEAN_VALUE: { field, message: 'Invalid boolean value.'},
+  EVENT_ALREADY_JOINED: { status: 200, message: 'You already have joined the event.' }
 })
