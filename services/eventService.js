@@ -24,8 +24,29 @@ exports.getEvents = async (limit, page, active) => {
 
   try{
     const data = await pool.query(query, [limit, page])
-    return { data, status: 200 }
+    return { data, status: 200, total_count: data.length }
   }catch(error){
+    return { error: { message: error.sqlMessage, status: 500 } }
+  }
+}
+
+exports.getEventById = async (eventId) => {
+  try{
+    const data = await pool.query('SELECT * FROM event WHERE id = ?', [eventId])
+    if(data.length === 0){
+      return { error: responseMsg('Event').ERROR_NOT_FOUND }
+    }
+    return { status: 200, data: data[0] }
+  }catch(error){
+    return { error: { message: error.sqlMessage, status: 500 } }
+  }
+}
+
+exports.getEventRegUser = async (event_id) => {
+  try {
+    const data = await pool.query('SELECT * FROM event_registration WHERE event_id = ?', [event_id])
+    return { data, status: 200, total_count: data.length }
+  } catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
   }
 }

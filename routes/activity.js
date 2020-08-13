@@ -7,5 +7,7 @@ module.exports = (() => {
 
   route.post('/sprints', isAuth.authenticated, isAuth.authorized(['user']), activity.createSprint )
 
+  route.post('/event_registration', isAuth.authenticated, isAuth.authorized(['user']), activity.joinEvent )
+
   return route;
 })();
