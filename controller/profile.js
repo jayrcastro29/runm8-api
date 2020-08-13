@@ -2,6 +2,7 @@ const profileService = require('../services/profileServices')
 const Person = require('../model/person')
 const Address = require('../model/address')
 const ProfilePresenter = require('../presenter/profile')
+const responseMsg = require('../helper/response')
 
 exports.getProfile = async (req, res) => {
   const response = await profileService.getProfile(req.currentUser.id)
@@ -12,7 +13,7 @@ exports.getProfile = async (req, res) => {
 }
 
 exports.editProfile = async (req, res) => {
-  if(Object.keys(req.body).length === 0) return res.status(400).send()
+  if(Object.keys(req.body).length === 0) return res.status(422).send({ error: responseMsg().INVALID_PARAMETER })
 
   const person = new Person(req.body).validateBeforeUpdate()
   const address = new Address(req.body).validateBeforeUpdate()

@@ -36,7 +36,10 @@ exports.getStats = async (userId) => {
   try {
     const query = 'SELECT COUNT(id) as total_count, SUM(distance) as total_distance, AVG(pacing) as average_pacing FROM sprint WHERE user_id = ?'
     const data = await pool.query(query, userId)
-    return data[0];
+    if(data.length === 0){
+      return { error: responseMsg('Profile statistics').ERROR_NOT_FOUND }
+    }
+    return { status: 200, data: data[0] }
   } catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
   }
