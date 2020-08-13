@@ -90,5 +90,16 @@ module.exports = {
   isBoolean: function (data) {
     if(typeof data === 'string' ) return validator.isBoolean(data)
     return [true, false, 1,0].includes(data)
+  },
+  getColumns: function (data = {}) {
+    let keys = Object.keys(data)
+    return keys.join(', ')
+  },
+  getValues: function (data = []){
+    let values = [], sqlVal = ''
+    data.map((val) => {
+      values.push( Object.values(val) )
+    })
+    return values
   }
 }
