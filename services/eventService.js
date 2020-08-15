@@ -21,19 +21,11 @@ exports.createEvent = async (event, rewards, categories) => {
 }
 
 exports.getEvents = async (limit, page, active) => {
-  let query = '';
-  if(active !== null){
-    query = `SELECT * FROM event WHERE active = ${active} ORDER BY created_at DESC LIMIT ? OFFSET ?`
-  }else{
-    query = 'SELECT * FROM event ORDER BY created_at DESC LIMIT ? OFFSET ?';
-  }
-
-  try{
-    const data = await pool.query(query, [limit, page])
-    return { data, status: 200, total_count: data.length }
-  }catch(error){
-    return { error: { message: error.sqlMessage, status: 500 } }
-  }
+  const events = await getAllEvents(limit, page, active)
+  if(events.error || events.data.length === 0) return events
+  const data = await setEvents(events.data)
+  if(data.error) return data
+  return { data, total_count: data.length, status: 200 }
 }
 
 exports.getEventById = async (eventId) => {
@@ -69,6 +61,39 @@ const createRewards = async (rewards) => {
   }
 }
 
+const getAllEvents = async (limit, page, active) => {
+  let query = '';
+  if(active !== null){
+    query = `SELECT * FROM event WHERE active = ${active} ORDER BY created_at DESC LIMIT ? OFFSET ?`
+  }else{
+    query = 'SELECT * FROM event ORDER BY created_at DESC LIMIT ? OFFSET ?';
+  }
+
+  try{
+    const data = await pool.query(query, [limit, page])
+    return { data, status: 200, total_count: data.length }
+  }catch(error){
+    return { error: { message: error.sqlMessage, status: 500 } }
+  }
+}
+
+const setEvents = async (events, tempEvents) => {
+  tempEvents = tempEvents ? tempEvents : []
+  let currentEvent = events[0]
+
+  const rewards = await getEventRewards(currentEvent.id)
+  if(rewards.error) return rewards
+  const categories = await getEventCategories(currentEvent.id)
+  if(categories.error) return categories
+
+  tempEvents.push({ ...currentEvent, ...{ rewards: rewards.data, categories: categories.data } })
+  events.shift()
+  if(events.length !== 0) {
+    await setEvents(events, tempEvents)
+  }
+  return tempEvents
+}
+
 const createCategories = async (categories) => {
   try {
     let keys = helper.getColumns(categories.list[0])
@@ -77,6 +102,26 @@ const createCategories = async (categories) => {
     const query = format(`INSERT INTO event_category (${keys}) VALUES %L`, values)
     return await pool.query(query)
   } catch (error) {
+    return { error: { message: error.sqlMessage, status: 500 } }
+  }
+}
+
+const getEventRewards = async (eventId) => {
+  try{
+    const query = 'SELECT * FROM finisher_reward WHERE event_id = ?'
+    const data = await pool.query(query, [eventId])
+    return { data, status: 200, total_count: data.length }
+  }catch(error){
+    return { error: { message: error.sqlMessage, status: 500 } }
+  }
+}
+
+const getEventCategories = async (eventId) => {
+  try{
+    const query = 'SELECT * FROM event_category WHERE event_id = ?'
+    const data = await pool.query(query, [eventId])
+    return { data, status: 200, total_count: data.length }
+  }catch(error){
     return { error: { message: error.sqlMessage, status: 500 } }
   }
 }
