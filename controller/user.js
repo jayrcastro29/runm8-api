@@ -25,19 +25,19 @@ exports.signIn = async (req, res) => {
 	if(!req.body.email || !req.body.password) return res.status(422).send({ error: responseMsg().INVALID_PARAMETER })
 	const authenticate = await authService.signIn(req.body)
 	if(authenticate.error) return res.status(authenticate.error.status).send(authenticate)
-	res.status(200).send(authenticate)
+	res.status(authenticate.status).send(authenticate)
 }
 
 exports.verifyAccount = async(req, res) => {
 	if(!req.body.code || !req.body.id) return res.status(422).send({ error: responseMsg().INVALID_PARAMETER })
 	const verify = await authService.verifyAccount(req.body)
 	if(verify.error) return res.status(verify.error.status).send(verify)
-	res.status(200).send(verify)
+	res.status(verify.status).send(verify)
 }
 
 exports.sendEmailCode = async (req, res) => {
 	if(!req.body.email) return res.status(422).send({ error: responseMsg().INVALID_PARAMETER })
 	const sent = await codeService.sendEmailCode(req.body.email)
 	if(sent.error) return res.status(sent.error.status).send(sent)
-	res.status(200).send(sent)
+	res.status(sent.status).send(sent)
 }

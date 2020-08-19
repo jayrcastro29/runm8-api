@@ -55,7 +55,7 @@ exports.up = function(db) {
       notNUll: true,
       unique: true
     },
-    selected_category: {
+    category_id: {
       type: 'string'
     },
     total_distance: {

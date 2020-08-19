@@ -12,7 +12,7 @@ exports.createEvent = async (req, res) => {
 
   const eventRes = await eventService.createEvent(event, rewards, category)
   if(eventRes.error) return res.status(eventRes.error.status).send(eventRes)
-  res.status(200).send(eventRes)
+  res.status(eventRes.status).send(eventRes)
 }
 
 exports.getEvents = async (req, res) => {
@@ -23,5 +23,5 @@ exports.getEvents = async (req, res) => {
 
   const eventRes = await eventService.getEvents(limit, offset, active)
   if(eventRes.error) return res.status(eventRes.error.status).send(eventRes)
-  res.status(200).send(eventRes)
+  res.status(eventRes.status).send(eventRes)
 }
