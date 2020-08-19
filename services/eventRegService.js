@@ -16,7 +16,8 @@ exports.getUserRegistration = async (eventId, userId) => {
 
 exports.getEventAndCategory = async (eventId, categoryId) => {
 	try {
-		const query = 'SELECT * FROM event e LEFT JOIN event_category ec ON ec.event_id = e.id WHERE e.id = ? AND ec.id = ?';
+		const query = `SELECT * FROM event e LEFT JOIN event_category ec ON ec.event_id = e.id
+					WHERE e.id = ? AND ec.id = ?`;
 		const data = await pool.query(query, [eventId, categoryId])
 		if(data.length === 0){
 			return { error: responseMsg('Event or Event Category').ERROR_NOT_FOUND }

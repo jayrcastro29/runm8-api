@@ -36,7 +36,7 @@ exports.signIn = async (req) => {
   let token = generateToken(user)
 
   await updateUserLastLogin(user.id)
-  return { token }
+  return { status: 200, token }
 }
 
 exports.verifyAccount = async (user) => {
@@ -80,7 +80,7 @@ const hashPassword = (password) => {
 
 const generateToken = (user) => {
   let { id, active } = user;
-  const expiresIn = 24 * 60 * 60; // jwt token expirations
+  const expiresIn = 7 * 24 * 60 * 60; // jwt token expirations
 
   const accessToken = jwt.sign({ id, active }, JWT_SECRET_KEY, {
     expiresIn: expiresIn

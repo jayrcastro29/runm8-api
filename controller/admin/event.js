@@ -21,7 +21,7 @@ exports.getEvents = async (req, res) => {
   const active = req.query.active || null;;
   const offset = limit * (page - 1)
 
-  const eventRes = await eventService.getEvents(limit, offset, active)
+  const eventRes = await eventService.getEvents(req.currentUser.id, limit, offset, active)
   if(eventRes.error) return res.status(eventRes.error.status).send(eventRes)
   res.status(eventRes.status).send(eventRes)
 }
