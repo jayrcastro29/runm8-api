@@ -81,9 +81,9 @@ const setEvents = async (events, tempEvents) => {
   tempEvents = tempEvents ? tempEvents : []
   let currentEvent = events[0]
 
-  const rewards = await getEventRewards(currentEvent.id)
+  const rewards = await getRewardsByEventId(currentEvent.id)
   if(rewards.error) return rewards
-  const categories = await getEventCategories(currentEvent.id)
+  const categories = await getCategoriesByEventId(currentEvent.id)
   if(categories.error) return categories
 
   tempEvents.push({ ...currentEvent, ...{ rewards: rewards.data, categories: categories.data } })
@@ -106,7 +106,7 @@ const createCategories = async (categories) => {
   }
 }
 
-const getEventRewards = async (eventId) => {
+const getRewardsByEventId = async (eventId) => {
   try{
     const query = 'SELECT * FROM finisher_reward WHERE event_id = ?'
     const data = await pool.query(query, [eventId])
@@ -116,9 +116,9 @@ const getEventRewards = async (eventId) => {
   }
 }
 
-const getEventCategories = async (eventId) => {
+const getCategoriesByEventId = async (eventId) => {
   try{
-    const query = 'SELECT * FROM event_category WHERE event_id = ?'
+    const query = 'SELECT * FROM event_category WHERE event_id = ? ORDER BY distance DESC'
     const data = await pool.query(query, [eventId])
     return { data, status: 200, total_count: data.length }
   }catch(error){

@@ -27,7 +27,7 @@ module.exports = (field = '') => Object.freeze({
   PROFILE_UPDATE_SUCCESSFUL: { message: 'User profile is updated successfully.', status: 200 },
   INVALID_PARAMETER: { message: 'Invalid parameters.', status: 422 },
   EMAIL_VERIFICATION_SENT: { message: 'Email verification code successfully sent.', status: 200 },
-  EMAIL_ALREADY_VERIFIED: { message: 'User email is already verified.', status: 200 },
+  EMAIL_ALREADY_VERIFIED: { message: 'User email is already verified.', status: 409 },
   INVALID_LAT_LONG: { field, message: 'Invalid latitude/longitude.' },
   INVALID_ROLE: { field, message: 'Invalid role or role is not defined.' },
   INVALID_NUMERIC_VALUE: { field, message: 'Invalid numeric value.' },
@@ -44,6 +44,6 @@ module.exports = (field = '') => Object.freeze({
     status: 200
   },
   INVALID_BOOLEAN_VALUE: { field, message: 'Invalid boolean value.'},
-  EVENT_ALREADY_JOINED: { status: 200, message: 'You already have joined the event.' },
+  EVENT_ALREADY_JOINED: { status: 409, message: 'You have already joined the event.' },
   DUPLICATE_VALUE_ERROR: { field, message: `${field} value should be unique.` },
 })

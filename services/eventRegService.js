@@ -1,0 +1,42 @@
+const pool = require('../config/db')
+const eventService = require('./eventService')
+const responseMsg = require('../helper/response')
+
+exports.getUserRegistration = async (eventId, userId) => {
+	try{
+		const data = await pool.query('SELECT * FROM event_registration WHERE event_id = ? AND user_id = ?', [eventId, userId])
+		if(data.length > 0){
+			return responseMsg().EVENT_ALREADY_JOINED
+		}
+		return { status: 200, data }
+	}catch(error){
+		return { error: { message: error.sqlMessage, status: 500 } }
+	}
+}
+
+exports.getEventAndCategory = async (eventId, categoryId) => {
+	try {
+		const query = 'SELECT * FROM event e LEFT JOIN event_category ec ON ec.event_id = e.id WHERE e.id = ? AND ec.id = ?';
+		const data = await pool.query(query, [eventId, categoryId])
+		if(data.length === 0){
+			return { error: responseMsg('Event or Event Category').ERROR_NOT_FOUND }
+		}
+		return { status: 200, data: data[0] }
+	} catch (error) {
+		return { error: { message: error.sqlMessage, status: 500 } }
+	}
+}
+  
+exports.createEventRegistration = async (eventParam) => {
+	const regUsers = await eventService.getEventRegUser(eventParam.event_id)
+	if(regUsers.error) return regUsers;
+
+	const regNumber = `${eventParam.event_id.slice(0,8).toUpperCase()}-${regUsers.total_count + 1}`
+	eventParam.registration_number = regNumber;
+
+	try{
+		return await pool.query('INSERT INTO event_registration SET ?', eventParam)
+	}catch(error){
+		return { error: { message: error.sqlMessage, status: 500 } }
+	}
+}
