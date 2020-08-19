@@ -20,8 +20,8 @@ exports.createEvent = async (event, rewards, categories) => {
   }
 }
 
-exports.getEvents = async (limit, page, active) => {
-  const events = await getAllEvents(limit, page, active)
+exports.getEvents = async (userId, limit, page, active) => {
+  const events = await getAllEvents(userId, limit, page, active)
   if(events.error || events.data.length === 0) return events
   const data = await setEvents(events.data)
   if(data.error) return data
@@ -61,16 +61,17 @@ const createRewards = async (rewards) => {
   }
 }
 
-const getAllEvents = async (limit, page, active) => {
+const getAllEvents = async (userId, limit, page, active) => {
   let query = '';
   if(active !== null){
-    query = `SELECT * FROM event WHERE active = ${active} ORDER BY created_at DESC LIMIT ? OFFSET ?`
+    query = `SELECT e.*, er.is_joined FROM event e LEFT JOIN event_registration er ON er.user_id = ? AND e.id = er.event_id
+            WHERE e.active = ${active} AND er.is_joined is NULL or er.is_joined = 0 ORDER BY created_at DESC LIMIT ? OFFSET ?`
   }else{
-    query = 'SELECT * FROM event ORDER BY created_at DESC LIMIT ? OFFSET ?';
+    query = `SELECT e.*, er.is_joined FROM event e LEFT JOIN event_registration er ON er.user_id = ? AND e.id = er.event_id
+            WHERE er.is_joined is NULL or er.is_joined = 0 ORDER BY created_at DESC LIMIT ? OFFSET ?`
   }
-
   try{
-    const data = await pool.query(query, [limit, page])
+    const data = await pool.query(query, [userId, limit, page])
     return { data, status: 200, total_count: data.length }
   }catch(error){
     return { error: { message: error.sqlMessage, status: 500 } }
