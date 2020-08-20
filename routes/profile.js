@@ -11,5 +11,7 @@ module.exports = (() => {
 
   route.get('/stats', isAuth.authenticated, profile.getStats )
 
+  route.get('/races', isAuth.authenticated, profile.getRaces )
+
   return route;
 })();

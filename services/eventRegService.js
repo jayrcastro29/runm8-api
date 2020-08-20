@@ -41,3 +41,14 @@ exports.createEventRegistration = async (eventParam) => {
 		return { error: { message: error.sqlMessage, status: 500 } }
 	}
 }
+
+exports.getRaces = async (userId) => {
+	try {
+		const query = `SELECT er.*, e.* FROM event_registration er LEFT JOIN event e ON er.event_id = e.id
+									WHERE er.user_id = ? ORDER BY e.start_date ASC;`
+		const data = await pool.query(query, [userId])
+		return { data, status: 200 }
+	} catch (error) {
+		return { error: { message: error.sqlMessage, status: 500 } }
+	}
+}
