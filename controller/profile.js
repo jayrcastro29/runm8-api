@@ -3,6 +3,7 @@ const Person = require('../model/person')
 const Address = require('../model/address')
 const ProfilePresenter = require('../presenter/profile')
 const responseMsg = require('../helper/response')
+const eventRegService = require('../services/eventRegService')
 
 exports.getProfile = async (req, res) => {
   const response = await profileService.getProfile(req.currentUser.id)
@@ -29,5 +30,10 @@ exports.editProfile = async (req, res) => {
 exports.getStats = async (req, res) => {
   const response = await profileService.getStats(req.currentUser.id)
   if(response.error) return res.status(response.error.status).send(response)
+  res.status(response.status).send(response)
+}
+
+exports.getRaces = async (req, res) => {
+  const response = await eventRegService.getRaces(req.currentUser.id)
   res.status(response.status).send(response)
 }
