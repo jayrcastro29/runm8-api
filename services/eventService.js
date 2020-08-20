@@ -61,15 +61,14 @@ const createRewards = async (rewards) => {
   }
 }
 
-const getAllEvents = async (userId, limit, page, active) => {
+const getAllEvents = async (userId, limit, page, filters) => {
   let query = '';
-  if(active !== null){
-    query = `SELECT e.*, er.is_joined FROM event e LEFT JOIN event_registration er ON er.user_id = ? AND e.id = er.event_id
-            WHERE e.active = ${active} AND er.is_joined is NULL or er.is_joined = 0 ORDER BY created_at DESC LIMIT ? OFFSET ?`
-  }else{
-    query = `SELECT e.*, er.is_joined FROM event e LEFT JOIN event_registration er ON er.user_id = ? AND e.id = er.event_id
-            WHERE er.is_joined is NULL or er.is_joined = 0 ORDER BY created_at DESC LIMIT ? OFFSET ?`
-  }
+  let filter = eventFilter(filters)
+  filter += filter ? 'AND' : ''
+
+  query = `SELECT e.*, er.is_joined FROM event e LEFT JOIN event_registration er ON er.user_id = ? AND e.id = er.event_id
+    WHERE ${filter} er.is_joined is NULL or er.is_joined = 0 ORDER BY created_at DESC LIMIT ? OFFSET ?`
+
   try{
     const data = await pool.query(query, [userId, limit, page])
     return { data, status: 200, total_count: data.length }
@@ -125,4 +124,31 @@ const getCategoriesByEventId = async (eventId) => {
   }catch(error){
     return { error: { message: error.sqlMessage, status: 500 } }
   }
+}
+
+const eventFilter = (filters) => {
+  let {
+    reg_start_date,
+    reg_end_date,
+    start_date,
+    end_date,
+    active
+  } = filters;
+  
+  let filter = '';
+  if(active !== null) filter += `e.active = ${active} `
+  if(reg_start_date){
+    filter += active !== null ? `AND e.reg_start_date >= '${reg_start_date}' ` : `e.reg_start_date >= '${reg_start_date}' `
+  }
+  if(reg_end_date){
+    filter += active !== null || reg_start_date ? `AND e.reg_end_date <= '${reg_end_date}' ` : `e.reg_end_date <= '${reg_end_date}' `
+  }
+  if(start_date){
+    filter += active !== null || reg_start_date || reg_end_date ? `AND e.start_date >= '${start_date}' ` : `e.start_date >= '${start_date}' `
+  }
+  if(end_date){
+    filter += active !== null || reg_start_date || reg_end_date || start_date ? `AND e.end_date = '${end_date}' ` : `e.end_date = '${end_date}' `
+  }
+
+  return filter;
 }

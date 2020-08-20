@@ -31,7 +31,7 @@ module.exports = (field = '') => Object.freeze({
   INVALID_LAT_LONG: { field, message: 'Invalid latitude/longitude.' },
   INVALID_ROLE: { field, message: 'Invalid role or role is not defined.' },
   INVALID_NUMERIC_VALUE: { field, message: 'Invalid numeric value.' },
-  START_BEFORE_END_ERROR: { field, message: 'Start date should be before end date.' },
+  END_AFTER_START_ERROR: { field, message: 'End date should be after start date.' },
   SPRINT_CREATED_SUCCESSFUL: { message: 'User sprint successfully created.', status: 200 },
   INVALID_SPRINT_TYPE: { field, message: 'Invalid sprint type.' },
   EVENT_CREATED_SUCCESSFUL: { message: 'Event successfully created.', status: 200 },
@@ -46,4 +46,6 @@ module.exports = (field = '') => Object.freeze({
   INVALID_BOOLEAN_VALUE: { field, message: 'Invalid boolean value.'},
   EVENT_ALREADY_JOINED: { status: 409, message: 'You have already joined the event.' },
   DUPLICATE_VALUE_ERROR: { field, message: `${field} value should be unique.` },
+  EVENT_REG_DATES_ERROR: { field, message: `${field} should not be after the event date.` },
+  DATE_BEFORE_NOW: { field, message: `${field} should be later than the current date and time.` }
 })

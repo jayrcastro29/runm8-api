@@ -18,10 +18,16 @@ exports.createEvent = async (req, res) => {
 exports.getEvents = async (req, res) => {
   const limit = parseInt(req.query.limit) || 20;
   const page = parseInt(req.query.page) || 1;
-  const active = req.query.active || null;;
   const offset = limit * (page - 1)
+  const filters = {
+    active: req.query.active || null,
+    reg_start_date: req.query.reg_start_date,
+    reg_end_date: req.query.reg_end_date,
+    start_date: req.query.start_date,
+    end_date: req.query.end_date
+  }
 
-  const eventRes = await eventService.getEvents(req.currentUser.id, limit, offset, active)
+  const eventRes = await eventService.getEvents(req.currentUser.id, limit, offset, filters)
   if(eventRes.error) return res.status(eventRes.error.status).send(eventRes)
   res.status(eventRes.status).send(eventRes)
 }
