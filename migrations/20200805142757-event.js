@@ -41,6 +41,14 @@ exports.up = function(db) {
       type: 'string',
       length: 30
     },
+    reg_start_date: {
+      type: 'string',
+      length: 30
+    },
+    reg_end_date: {
+      type: 'string',
+      length: 30
+    },
     active: {
       type: "int"
     },
