@@ -16,7 +16,7 @@ const validate = (params, self) => {
 const getList = (params, self) => {
   if(params.rewards.length === 0) return
 
-  let reward = new Reward(params.rewards[0], params.event_id)
+  let reward = new Reward(params.rewards[0], params.package_id)
   params.rewards.shift()
   self.error = [...self.error, ...reward.error]
   delete reward.error;

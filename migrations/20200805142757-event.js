@@ -30,9 +30,6 @@ exports.up = function(db) {
       type: 'string',
       length: 500
     },
-    registration_fee: {
-      type: 'decimal'
-    },
     start_date: {
       type: 'string',
       length: 30

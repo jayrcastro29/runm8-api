@@ -6,7 +6,6 @@ const Event = function (event){
   this.id = uuidv4()
   this.title = event.title
   this.description = event.description
-  this.registration_fee = event.registration_fee || 0
   this.start_date = event.start_date
   this.end_date = event.end_date
   this.reg_start_date = event.reg_start_date
@@ -21,7 +20,6 @@ const Event = function (event){
 const validate = (self) => {
   new Validation(self.title, self.error, 'title').notEmpty().required()
   new Validation(self.description, self.error, 'description').notEmpty()
-  new Validation(self.registration_fee, self.error, 'registration_fee').required().naturalNumber()
   new Validation(self.start_date, self.error, 'start_date').required().date()
   new Validation(self.end_date, self.error, 'end_date').required().date()
   new Validation(self.reg_start_date, self.error, 'reg_start_date').required().date()
