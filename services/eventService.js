@@ -24,12 +24,10 @@ exports.createEvent = async (event, packages, categories) => {
   }
 }
 
-exports.getEvents = async (userId, limit, page, active) => {
-  const events = await getAllEvents(userId, limit, page, active)
+exports.getEvents = async (userId, limit, page, filters) => {
+  const events = await getAllEvents(userId, limit, page, filters)
   if(events.error || events.data.length === 0) return events
-  const data = await setEvents(events.data)
-  if(data.error) return data
-  return { data, total_count: data.length, status: 200 }
+  return { data: events.data, total_count: events.length, status: 200 }
 }
 
 exports.getEventById = async (eventId) => {
@@ -68,10 +66,9 @@ const createRewards = async (rewards) => {
 const getAllEvents = async (userId, limit, page, filters) => {
   let query = '';
   let filter = eventFilter(filters)
-  filter += filter ? 'AND' : ''
 
   query = `SELECT e.*, er.is_joined FROM event e LEFT JOIN event_registration er ON er.user_id = ? AND e.id = er.event_id
-    WHERE ${filter} er.is_joined is NULL or er.is_joined = 0 ORDER BY created_at DESC LIMIT ? OFFSET ?`
+    ${filter} ORDER BY created_at DESC LIMIT ? OFFSET ?`
 
   try{
     const data = await pool.query(query, [userId, limit, page])
@@ -85,12 +82,12 @@ const setEvents = async (events, tempEvents) => {
   tempEvents = tempEvents ? tempEvents : []
   let currentEvent = events[0]
 
-  const rewards = await getRewardsByEventId(currentEvent.id)
-  if(rewards.error) return rewards
+  const packages = await getPackagesByEventId(currentEvent.id)
+  if(packages.error) return packages
   const categories = await getCategoriesByEventId(currentEvent.id)
   if(categories.error) return categories
 
-  tempEvents.push({ ...currentEvent, ...{ rewards: rewards.data, categories: categories.data } })
+  tempEvents.push({ ...currentEvent, ...{ packages: packages.data, categories: categories.data } })
   events.shift()
   if(events.length !== 0) {
     await setEvents(events, tempEvents)
@@ -110,9 +107,9 @@ const createCategories = async (categories) => {
   }
 }
 
-const getRewardsByEventId = async (eventId) => {
+const getPackagesByEventId = async (eventId) => {
   try{
-    const query = 'SELECT * FROM event_reward WHERE event_id = ?'
+    const query = 'SELECT * FROM event_package WHERE event_id = ?'
     const data = await pool.query(query, [eventId])
     return { data, status: 200, total_count: data.length }
   }catch(error){
@@ -131,27 +128,25 @@ const getCategoriesByEventId = async (eventId) => {
 }
 
 const eventFilter = (filters) => {
-  let {
-    reg_start_date,
-    reg_end_date,
-    start_date,
-    end_date,
-    active
-  } = filters;
-  
+  let { status, active } = filters;
   let filter = '';
-  if(active !== null) filter += `e.active = ${active} `
-  if(reg_start_date){
-    filter += active !== null ? `AND e.reg_start_date >= '${reg_start_date}' ` : `e.reg_start_date >= '${reg_start_date}' `
+  switch (status) {
+    case 'pending':
+      filter += 'WHERE reg_start_date >= now() AND reg_end_date <= now() AND er.is_joined = 0'
+      break;
+    case 'ongoing':
+      filter += 'WHERE start_date >= now() AND end_date <= now()'
+      break;
+    case 'upcoming':
+      filter += 'WHERE reg_start_date >= now() AND reg_end_date <= now() AND er.is_joined is NULL'
+      break;
+  
+    default:
+      break;
   }
-  if(reg_end_date){
-    filter += active !== null || reg_start_date ? `AND e.reg_end_date <= '${reg_end_date}' ` : `e.reg_end_date <= '${reg_end_date}' `
-  }
-  if(start_date){
-    filter += active !== null || reg_start_date || reg_end_date ? `AND e.start_date >= '${start_date}' ` : `e.start_date >= '${start_date}' `
-  }
-  if(end_date){
-    filter += active !== null || reg_start_date || reg_end_date || start_date ? `AND e.end_date = '${end_date}' ` : `e.end_date = '${end_date}' `
+
+  if(active !== null){
+    filter += filter === '' ? `WHERE e.active = ${active}` : ` AND e.active = ${active}`
   }
 
   return filter;

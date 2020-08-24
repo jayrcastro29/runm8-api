@@ -21,10 +21,7 @@ exports.getEvents = async (req, res) => {
   const offset = limit * (page - 1)
   const filters = {
     active: req.query.active || null,
-    reg_start_date: req.query.reg_start_date,
-    reg_end_date: req.query.reg_end_date,
-    start_date: req.query.start_date,
-    end_date: req.query.end_date
+    status: req.query.status || null
   }
 
   const eventRes = await eventService.getEvents(req.currentUser.id, limit, offset, filters)
