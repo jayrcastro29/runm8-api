@@ -1,4 +1,4 @@
-const EventCategory = require('../model/event_category')
+const Category = require('../model/category')
 const Validation = require('../helper/validation')
 const responseMsg = require('../helper/response')
 
@@ -20,7 +20,7 @@ const validate = (params, self) => {
 const getList = (params, self) => {
   if (params.categories.length === 0) return
 
-  let category = new EventCategory(params.categories[0], params.event_id)
+  let category = new Category(params.categories[0], params.event_id)
   params.categories.shift()
   self.error = [...self.error, ...category.error]
   delete category.error;

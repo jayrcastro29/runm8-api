@@ -15,7 +15,7 @@ exports.setup = function(options, seedLink) {
 };
 
 exports.up = function(db) {
-  return db.createTable('finisher_reward', {
+  return db.createTable('event_package', {
     id: {
       type: 'string',
       primaryKey:true,
@@ -25,7 +25,7 @@ exports.up = function(db) {
       type: 'string',
       notNull: true,
       foreignKey: {
-        name: 'finisher_reward_event_id_fk',
+        name: 'event_package_event_id_fk',
         table: 'event',
         rules: {
           onDelete: 'CASCADE',
@@ -34,18 +34,11 @@ exports.up = function(db) {
         mapping: 'id'
       }
     },
-    type: {
+    name: {
       type: 'string'
     },
-    options: {
-      type: 'string'
-    },
-    fee: {
+    package_fee: {
       type: 'decimal'
-    },
-    photo_url: {
-      type: 'string',
-      length: 4000
     },
     created_at:{
       type: 'string',
@@ -59,7 +52,7 @@ exports.up = function(db) {
 };
 
 exports.down = function(db) {
-  return db.dropTable('finisher_reward');
+  return db.dropTable('event_package');
 };
 
 exports._meta = {
