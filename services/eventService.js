@@ -3,25 +3,23 @@ const responseMsg = require('../helper/response')
 const helper = require('../helper')
 const format = require('pg-format');
 
-exports.createEvent = async (event, packages, categories) => {
-  try {
-    delete event.error;
-    delete packages.error;
-    delete categories.error
-    await pool.query('INSERT INTO event SET ?', event)
-    const packagesRes = createPackages(packages.list)
-    const rewardRes = createRewards(packages.rewards)
-    const categoryRes = createCategories(categories.list)
+exports.saveEvent = async (event, packages, categories, images) => {
+  const eventRes = await createEvent(event)
+  if(eventRes.error) return eventRes
 
-    return Promise.all([packagesRes, rewardRes, categoryRes]).then((res) => {
-      if(res[0].error) return res[0]
-      if(res[1].error) return res[1]
-      if(res[2].error) return res[2]
-      return responseMsg().EVENT_CREATED_SUCCESSFUL
-    })
-  } catch (error) {
-    return { error: { message: error.sqlMessage, status: 500 } }
-  }
+  const packagesRes = await createPackages(packages.list)
+  if(packagesRes.error) return packagesRes
+
+  const rewardRes = await createRewards(packages.rewards)
+  if(rewardRes.error) return rewardRes
+
+  const categoryRes = await createCategories(categories.list)
+  if(categoryRes.error) return categoryRes
+
+  const imagesRes = await createEventImages(images.list)
+  if(imagesRes.error) return imagesRes
+
+  return responseMsg().EVENT_CREATED_SUCCESSFUL
 }
 
 exports.getEvents = async (userId, limit, page, filters) => {
@@ -51,6 +49,15 @@ exports.getEventRegUser = async (event_id) => {
   }
 }
 
+const createEvent = async (event) => {
+  try {
+    delete event.error;
+    return await pool.query('INSERT INTO event SET ?', event)
+  } catch (error) {
+    return { error: { message: error.sqlMessage, status: 500 } }
+  }
+}
+
 const createRewards = async (rewards) => {
   try {
     let keys = helper.getColumns(rewards[0])
@@ -62,6 +69,42 @@ const createRewards = async (rewards) => {
     return { error: { message: error.sqlMessage, status: 500 } }
   }
 }
+
+const createCategories = async (categories) => {
+  try {
+    let keys = helper.getColumns(categories[0])
+    let values = helper.getValues(categories)
+
+    const query = format(`INSERT INTO event_category (${keys}) VALUES %L`, values)
+    return await pool.query(query)
+  } catch (error) {
+    return { error: { message: error.sqlMessage, status: 500 } }
+  }
+}
+
+const createPackages = async (packages) => {
+  try {
+    let keys = helper.getColumns(packages[0])
+    let values = helper.getValues(packages)
+
+    const query = format(`INSERT INTO event_package (${keys}) VALUES %L`, values)
+    return await pool.query(query)
+  } catch (error) {
+    return { error: { message: error.sqlMessage, status: 500 } }
+  }
+} 
+
+const createEventImages = async (images) => {
+  try {
+    let keys = helper.getColumns(images[0])
+    let values = helper.getValues(images)
+
+    const query = format(`INSERT INTO image (${keys}) VALUES %L`, values)
+    return await pool.query(query)
+  } catch (error) {
+    return { error: { message: error.sqlMessage, status: 500 } }
+  }
+} 
 
 const getAllEvents = async (userId, limit, page, filters) => {
   let query = '';
@@ -93,18 +136,6 @@ const setEvents = async (events, tempEvents) => {
     await setEvents(events, tempEvents)
   }
   return tempEvents
-}
-
-const createCategories = async (categories) => {
-  try {
-    let keys = helper.getColumns(categories[0])
-    let values = helper.getValues(categories)
-
-    const query = format(`INSERT INTO event_category (${keys}) VALUES %L`, values)
-    return await pool.query(query)
-  } catch (error) {
-    return { error: { message: error.sqlMessage, status: 500 } }
-  }
 }
 
 const getPackagesByEventId = async (eventId) => {
@@ -151,15 +182,3 @@ const eventFilter = (filters) => {
 
   return filter;
 }
-
-const createPackages = async (packages) => {
-  try {
-    let keys = helper.getColumns(packages[0])
-    let values = helper.getValues(packages)
-
-    const query = format(`INSERT INTO event_package (${keys}) VALUES %L`, values)
-    return await pool.query(query)
-  } catch (error) {
-    return { error: { message: error.sqlMessage, status: 500 } }
-  }
-} 

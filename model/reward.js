@@ -2,8 +2,9 @@
 const { v4: uuidv4 } = require('uuid');
 const Validation = require('../helper/validation')
 
-const Reward = function (reward, event_package_id){
+const Reward = function (reward, event_package_id, event_id){
   this.id = uuidv4()
+  this.event_id = event_id
   this.event_package_id = event_package_id
   this.name = reward.name || ''
   this.created_at = new Date().toISOString()

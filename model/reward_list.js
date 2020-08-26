@@ -1,28 +1,28 @@
 const Reward = require('../model/reward')
 const Validation = require('../helper/validation')
 
-const RewardList = function (params){
+const RewardList = function (rewards, package_id, event_id){
   this.list = []
   this.error = []
-  validate(params, this)
+  validate(rewards, package_id, event_id, this)
 }
 
-const validate = (params, self) => {
-  new Validation(params.rewards, self.error, 'event.rewards').required().array()
+const validate = (rewards, package_id, event_id, self) => {
+  new Validation(rewards, self.error, 'event.rewards').required().array()
   if(self.error.length > 0) return
-  getList(params, self)
+  getList(rewards, package_id, event_id, self)
 }
 
-const getList = (params, self) => {
-  if(params.rewards.length === 0) return
+const getList = (rewards, package_id, event_id, self) => {
+  if(rewards.length === 0) return
 
-  let reward = new Reward(params.rewards[0], params.package_id)
-  params.rewards.shift()
+  let reward = new Reward(rewards[0], package_id, event_id)
+  rewards.shift()
   self.error = [...self.error, ...reward.error]
   delete reward.error;
 
   self.list.push(reward)
-  getList(params, self)
+  getList(rewards, package_id, event_id, self)
 }
 
 module.exports = RewardList
