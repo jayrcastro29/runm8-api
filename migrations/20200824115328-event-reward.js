@@ -21,6 +21,19 @@ exports.up = function(db) {
       primaryKey:true,
       notNull: true
     },
+    event_id: {
+      type: 'string',
+      notNull: true,
+      foreignKey: {
+        name: 'event_reward_event_id_fk',
+        table: 'event',
+        rules: {
+          onDelete: 'CASCADE',
+          onUpdate: 'RESTRICT'
+        },
+        mapping: 'id'
+      }
+    },
     event_package_id: {
       type: 'string',
       notNull: true,
