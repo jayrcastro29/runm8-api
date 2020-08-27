@@ -41,3 +41,13 @@ exports.sendEmailCode = async (req, res) => {
 	if(sent.error) return res.status(sent.error.status).send(sent)
 	res.status(sent.status).send(sent)
 }
+
+exports.checkEmail = async (req, res) => {
+	if(!req.params.email) return res.status(422).send({ error: responseMsg().INVALID_PARAMETER })
+	const email = await authService.getUserByEmail(req.params.email)
+	if(email.error){
+		if(email.status === 500) return res.status(email.status).send(email);
+		return res.status(responseMsg().EMAIL_AVAILABLE.status).send(responseMsg().EMAIL_AVAILABLE)
+	}
+	res.status(responseMsg().EMAIL_ALREADY_TAKEN.status).send({ error: responseMsg().EMAIL_ALREADY_TAKEN })
+}

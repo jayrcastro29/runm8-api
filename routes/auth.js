@@ -12,5 +12,7 @@ module.exports = (() => {
 
   route.post('/send_verification_code', users.sendEmailCode )
 
+  route.get('/check_email/:email', users.checkEmail )
+
   return route;
 })();
