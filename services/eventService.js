@@ -25,7 +25,8 @@ exports.saveEvent = async (event, packages, categories, images) => {
 exports.getEvents = async (userId, limit, page, filters) => {
   const events = await getAllEvents(userId, limit, page, filters)
   if(events.error || events.data.length === 0) return events
-  return { data: events.data, total_count: events.length, status: 200 }
+  const data = await setEvents(events.data, [])
+  return { data, total_count: data.length, status: 200 }
 }
 
 exports.getEventById = async (eventId) => {
@@ -125,12 +126,11 @@ const setEvents = async (events, tempEvents) => {
   tempEvents = tempEvents ? tempEvents : []
   let currentEvent = events[0]
 
-  const packages = await getPackagesByEventId(currentEvent.id)
-  if(packages.error) return packages
-  const categories = await getCategoriesByEventId(currentEvent.id)
-  if(categories.error) return categories
+  const images = await getEventImagesByEventId(currentEvent.id)
+  if(images.error) return images
 
-  tempEvents.push({ ...currentEvent, ...{ packages: packages.data, categories: categories.data } })
+  tempEvents.push({ ...currentEvent, ...{ images: images.data[0] }})
+
   events.shift()
   if(events.length !== 0) {
     await setEvents(events, tempEvents)
@@ -138,9 +138,19 @@ const setEvents = async (events, tempEvents) => {
   return tempEvents
 }
 
+const getRewardsByPackageId = async (packageId) => {
+  try{
+    const query = 'SELECT * FROM event_reward WHERE package_id = ?'
+    const data = await pool.query(query, [packageId])
+    return { data, status: 200, total_count: data.length }
+  }catch(error){
+    return { error: { message: error.sqlMessage, status: 500 } }
+  }
+}
+
 const getPackagesByEventId = async (eventId) => {
   try{
-    const query = 'SELECT * FROM event_package WHERE event_id = ?'
+    const query = 'SELECT id, name, package_fee FROM event_package WHERE event_id = ?'
     const data = await pool.query(query, [eventId])
     return { data, status: 200, total_count: data.length }
   }catch(error){
@@ -150,7 +160,17 @@ const getPackagesByEventId = async (eventId) => {
 
 const getCategoriesByEventId = async (eventId) => {
   try{
-    const query = 'SELECT * FROM event_category WHERE event_id = ? ORDER BY distance DESC'
+    const query = 'SELECT id, distance, badge_url FROM event_category WHERE event_id = ? ORDER BY distance DESC'
+    const data = await pool.query(query, [eventId])
+    return { data, status: 200, total_count: data.length }
+  }catch(error){
+    return { error: { message: error.sqlMessage, status: 500 } }
+  }
+}
+
+const getEventImagesByEventId = async (eventId) => {
+  try{
+    const query = 'SELECT id, src, position FROM image WHERE type = "event" AND reference_id = ? ORDER BY position ASC'
     const data = await pool.query(query, [eventId])
     return { data, status: 200, total_count: data.length }
   }catch(error){

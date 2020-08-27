@@ -12,7 +12,7 @@ const validate = (images, reference_id, type, self) => {
   new Validation(images, self.error, 'event.images').required().array()
   if(self.error.length > 0) return
   getList(images, reference_id, type, self)
-  if(new Set(self.list.map((item, index) => item.position || index )).size !== self.list.length ){
+  if(new Set(self.list.map((item, index) => item.position !== 9999 ? item.position : index )).size !== self.list.length ){
     self.error.push(responseMsg('image.position').DUPLICATE_VALUE_ERROR)
   }
 }

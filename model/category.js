@@ -6,6 +6,8 @@ const Category = function (category, event_id){
   this.event_id = event_id
   this.distance = category.distance
   this.badge_url = category.badge_url
+  this.created_at = new Date().toISOString()
+  this.updated_at = new Date().toISOString()
   this.error = []
   validate(this)
 }
