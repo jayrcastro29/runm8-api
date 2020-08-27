@@ -48,5 +48,7 @@ module.exports = (field = '') => Object.freeze({
   DUPLICATE_VALUE_ERROR: { field, message: `${field} value should be unique.` },
   EVENT_REG_DATES_ERROR: { field, message: `${field} should not be after the event date.` },
   DATE_BEFORE_NOW: { field, message: `${field} should be later than the current date and time.` },
-  INVALID_OR_NOT_DEFINED: { field, message: `${field} value is invalid or not defined.`}
+  INVALID_OR_NOT_DEFINED: { field, message: `${field} value is invalid or not defined.`},
+  EMAIL_ALREADY_TAKEN: { status: 409, message: 'Email is already taken.' },
+  EMAIL_AVAILABLE: { status: 200, message: 'Email is available.' }
 })
