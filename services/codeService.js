@@ -9,7 +9,10 @@ const emailService = new EmailService()
 
 exports.sendEmailCode = async (email) => {
   let user = await authService.getUserByEmail(email)
-  if(user.error) return { error: responseMsg().VERIFICATION_CODE_SENDING_ERROR }
+  if(user.error){
+    if(user.error.status === 404) return user;
+    return { error: responseMsg().VERIFICATION_CODE_SENDING_ERROR }
+  }
   if(user.active) return responseMsg().EMAIL_ALREADY_VERIFIED
   let code = await saveRegistrationCode(user.id)
   if(code.error) return code;
