@@ -3,6 +3,7 @@ const eventService = require('../../services/eventService')
 const CategoryList = require('../../model/category_list')
 const PackageList = require('../../model/package_list')
 const ImageList = require('../../model/image_list')
+const helper = require('../../helper')
 
 exports.createEvent = async (req, res) => {
   const event = new Event(req.body)
@@ -18,16 +19,18 @@ exports.createEvent = async (req, res) => {
 }
 
 exports.getEvents = async (req, res) => {
-  const limit = parseInt(req.query.limit) || 20;
-  const page = parseInt(req.query.page) || 1;
-  const offset = limit * (page - 1)
   const filters = {
     active: req.query.active || null,
     status: req.query.status || null
   }
-
+  const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
   const eventRes = await eventService.getEvents(req.currentUser.id, limit, offset, filters)
   if(eventRes.error) return res.status(eventRes.error.status).send(eventRes)
   res.status(eventRes.status).send(eventRes)
 }
 
+exports.getEventDetail = async (req, res) => {
+  const eventRes = await eventService.getEventDetail(req.params.id)
+  if(eventRes.error) return res.status(eventRes.error.status).send(eventRes)
+  res.status(eventRes.status).send(eventRes)
+}
