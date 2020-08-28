@@ -1,9 +1,9 @@
-const Event = require('../../model/event')
-const eventService = require('../../services/eventService')
-const CategoryList = require('../../model/category_list')
-const PackageList = require('../../model/package_list')
-const ImageList = require('../../model/image_list')
-const helper = require('../../helper')
+const Event = require('../model/event')
+const eventService = require('../services/eventService')
+const CategoryList = require('../model/category_list')
+const PackageList = require('../model/package_list')
+const ImageList = require('../model/image_list')
+const helper = require('../helper')
 
 exports.createEvent = async (req, res) => {
   const event = new Event(req.body)
