@@ -10,7 +10,7 @@ module.exports = (() => {
   
   route.post('/verify_email', users.verifyAccount )
 
-  route.post('/send_verification_code', users.sendEmailCode )
+  route.get('/send_verification_code/:email', users.sendEmailCode )
 
   route.get('/check_email/:email', users.checkEmail )
 

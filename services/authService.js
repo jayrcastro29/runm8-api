@@ -29,7 +29,10 @@ exports.signUp = async ({ user, person, address }) => {
 
 exports.signIn = async (req) => {
   let user = await this.getUserByEmail(req.email);
-  if(user.error) return { error:  responseMsg().INVALID_LOGIN }
+  if(user.error){
+    if(user.error.status === 500) return user;
+    return { error:  responseMsg().INVALID_LOGIN }
+  }
   const match = await bcrypt.compare(req.password, user.password);
   if(!match) return { error:  responseMsg().INVALID_LOGIN }
 
