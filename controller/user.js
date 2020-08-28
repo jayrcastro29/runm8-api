@@ -18,7 +18,7 @@ exports.signUp = async (req, res) => {
 	if(userRes.error) return res.status(userRes.error.status).send(userRes)
 	let sendMail = await codeService.sendEmailCode(userRes.email)
 	if(sendMail.error) return res.status(sendMail.error.status).send(sendMail)
-	res.status(200).send({ data: new ProfilePresenter({...user, ...person, ...address }), status: 200 } )
+	res.status(200).send(new ProfilePresenter({...user, ...person, ...address }) )
 }
 
 exports.signIn = async (req, res) => {
