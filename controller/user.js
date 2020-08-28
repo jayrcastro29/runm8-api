@@ -29,8 +29,8 @@ exports.signIn = async (req, res) => {
 }
 
 exports.verifyAccount = async(req, res) => {
-	if(!req.body.code || !req.body.id) return res.status(422).send({ error: responseMsg().INVALID_PARAMETER })
-	const verify = await authService.verifyAccount(req.body)
+	if(!req.params.code || !req.params.id) return res.status(422).send({ error: responseMsg().INVALID_PARAMETER })
+	const verify = await authService.verifyAccount(req.params)
 	if(verify.error) return res.status(verify.error.status).send(verify)
 	res.status(verify.status).send(verify)
 }
