@@ -12,7 +12,7 @@ exports.signUp = async (req, res) => {
 	const address = new Address({...req.body, user_id: user.id }).validateBeforeSave()
 	const errors =  [...user.error, ...person.error, ...address.error ]
 	if(errors.length > 0){
-		return res.status(422).send({ error: { errors, status: 422 } })
+		return res.status(422).send({ error: errors, status: 422 })
 	}
 	let userRes = await authService.signUp({ user, person, address })
 	if(userRes.error) return res.status(userRes.error.status).send(userRes)
