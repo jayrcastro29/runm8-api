@@ -14,7 +14,7 @@ exports.createSprint = async (req, res) => {
 }
 
 exports.joinEvent = async (req, res) => {
-  const participate = new EventRegistration({...req.body, ...{ user_id: req.currentUser.id } })
+  const participate = new EventRegistration({...req.params, ...{ user_id: req.currentUser.id } })
   if(participate.error.length > 0) return res.status(422).send({ error: participate.error, status: 422 })
 
   const joinRes = await activityService.joinEvent(participate)
