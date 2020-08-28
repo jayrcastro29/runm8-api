@@ -42,7 +42,7 @@ exports.signIn = async (req) => {
   return { status: 200, token }
 }
 
-exports.verifyAccount = async (user) => {
+exports.verifyUserEmail = async (user) => {
   const codeRes = await codeService.getCode(user.code, user.id, 'registration')
   if(codeRes.error) return codeRes;
   try{
