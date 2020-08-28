@@ -9,5 +9,7 @@ module.exports = (() => {
   
   route.get('/events', isAuth.authenticated, isAuth.authorized(['user', 'admin']), event.getEvents )
 
+  route.get('/event/:id', isAuth.authenticated, isAuth.authorized(['user', 'admin']), event.getEventDetail )
+
   return route;
 })();

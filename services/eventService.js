@@ -2,6 +2,7 @@ const pool = require('../config/db');
 const responseMsg = require('../helper/response')
 const helper = require('../helper')
 const format = require('pg-format');
+const eventRegService = require('./eventRegService')
 
 exports.saveEvent = async (event, packages, categories, images) => {
   const eventRes = await createEvent(event)
@@ -22,33 +23,46 @@ exports.saveEvent = async (event, packages, categories, images) => {
   return responseMsg().EVENT_CREATED_SUCCESSFUL
 }
 
-exports.getEvents = async (userId, limit, page, filters) => {
-  const events = await getAllEvents(userId, limit, page, filters)
+exports.getEvents = async (userId, limit, offset, filters) => {
+  const events = await getAllEvents(userId, limit, offset, filters)
   if(events.error || events.data.length === 0) return events
   const data = await setEvents(events.data, [])
   return { data, total_count: data.length, status: 200 }
 }
 
-exports.getEventById = async (eventId) => {
-  try{
-    const data = await pool.query('SELECT * FROM event WHERE id = ?', [eventId])
-    if(data.length === 0){
-      return { error: responseMsg('Event').ERROR_NOT_FOUND }
-    }
-    return { status: 200, data: data[0] }
-  }catch(error){
-    return { error: { message: error.sqlMessage, status: 500 } }
+exports.getEventDetail = async (eventId) => {
+  const event = await getEventById(eventId)
+  if(event.error) return event;
+
+  const participants = await eventRegService.getEventParticipants(eventId, { limit: 10, page: 1 });
+  if(participants.error) return participants;
+
+  const participantCount = await eventRegService.getParticipantTotal(eventId)
+  if(participantCount.error) return participantCount;
+
+  const images = await getEventImagesByEventId(eventId)
+  if(images.error) return images;
+
+  const categories = await getCategoriesByEventId(eventId)
+  if(categories.error) return categories;
+
+  const rewards = await getRewardsByEventId(eventId);
+  if(rewards.error) return rewards;
+
+  return {
+    data: {
+      ...event.data,
+      participants: {
+        data: participants.data,
+        total: participantCount.total_count
+      },
+      images: images.data,
+      categories: categories.data,
+      rewards: rewards.data },
+    status: 200
   }
 }
 
-exports.getEventRegUser = async (event_id) => {
-  try {
-    const data = await pool.query('SELECT * FROM event_registration WHERE event_id = ?', [event_id])
-    return { data, status: 200, total_count: data.length }
-  } catch (error) {
-    return { error: { message: error.sqlMessage, status: 500 } }
-  }
-}
 
 const createEvent = async (event) => {
   try {
@@ -107,7 +121,7 @@ const createEventImages = async (images) => {
   }
 } 
 
-const getAllEvents = async (userId, limit, page, filters) => {
+const getAllEvents = async (userId, limit, offset, filters) => {
   let query = '';
   let filter = eventFilter(filters)
 
@@ -115,7 +129,7 @@ const getAllEvents = async (userId, limit, page, filters) => {
     ${filter} ORDER BY created_at DESC LIMIT ? OFFSET ?`
 
   try{
-    const data = await pool.query(query, [userId, limit, page])
+    const data = await pool.query(query, [userId, limit, offset])
     return { data, status: 200, total_count: data.length }
   }catch(error){
     return { error: { message: error.sqlMessage, status: 500 } }
@@ -138,10 +152,32 @@ const setEvents = async (events, tempEvents) => {
   return tempEvents
 }
 
+const getEventById = async (eventId) => {
+  try{
+    const data = await pool.query('SELECT * FROM event WHERE id = ?', [eventId])
+    if(data.length === 0){
+      return { error: responseMsg('Event').ERROR_NOT_FOUND }
+    }
+    return { status: 200, data: data[0] }
+  }catch(error){
+    return { error: { message: error.sqlMessage, status: 500 } }
+  }
+}
+
 const getRewardsByPackageId = async (packageId) => {
   try{
     const query = 'SELECT * FROM event_reward WHERE package_id = ?'
     const data = await pool.query(query, [packageId])
+    return { data, status: 200, total_count: data.length }
+  }catch(error){
+    return { error: { message: error.sqlMessage, status: 500 } }
+  }
+}
+
+const getRewardsByEventId = async (eventId) => {
+  try{
+    const query = 'SELECT * FROM event_reward WHERE event_id = ?'
+    const data = await pool.query(query, [eventId])
     return { data, status: 200, total_count: data.length }
   }catch(error){
     return { error: { message: error.sqlMessage, status: 500 } }
@@ -191,7 +227,7 @@ const eventFilter = (filters) => {
     case 'upcoming':
       filter += 'WHERE reg_start_date >= now() AND reg_end_date <= now() AND er.is_joined is NULL'
       break;
-  
+
     default:
       break;
   }

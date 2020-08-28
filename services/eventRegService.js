@@ -1,6 +1,7 @@
 const pool = require('../config/db')
 const eventService = require('./eventService')
 const responseMsg = require('../helper/response')
+const helper = require('../helper')
 
 exports.getUserRegistration = async (eventId, userId) => {
 	try{
@@ -29,7 +30,7 @@ exports.getEventAndCategory = async (eventId, categoryId) => {
 }
   
 exports.createEventRegistration = async (eventParam) => {
-	const regUsers = await eventService.getEventRegUser(eventParam.event_id)
+	const regUsers = await this.getParticipantTotal(eventParam.event_id)
 	if(regUsers.error) return regUsers;
 
 	const regNumber = `${eventParam.event_id.slice(0,8).toUpperCase()}-${regUsers.total_count + 1}`
@@ -51,4 +52,29 @@ exports.getRaces = async (userId) => {
 	} catch (error) {
 		return { error: { message: error.sqlMessage, status: 500 } }
 	}
+}
+
+exports.getEventParticipants = async (eventId, query) => {
+	let tempLimit = query.limit || 10
+	let tempPage = query.page || 1
+	let { limit, offset } = helper.limitPage(tempLimit, tempPage)
+	try {
+		const query = `SELECT u.id, u.bib_number, p.first_name, p.last_name, p.avatar_url FROM event_registration er
+									LEFT JOIN user u ON u.id = er.user_id
+									LEFT JOIN person p ON p.user_id = er.user_id
+									WHERE er.event_id = ? AND er.is_joined = 1 ORDER BY er.created_at DESC LIMIT ? OFFSET ?`
+		const data = await pool.query(query, [eventId, limit, offset])
+		return { data, total_count: data.length, status: 200 }
+	} catch (error) {
+		return { error: { message: error.sqlMessage, status: 500 } }
+	}
+}
+
+exports.getParticipantTotal = async (eventId) => {
+  try {
+    const data = await pool.query('SELECT COUNT(*) as total_count FROM event_registration WHERE event_id = ? AND is_joined = 1', [eventId])
+    return { status: 200, total_count: data[0].total_count }
+  } catch (error) {
+    return { error: { message: error.sqlMessage, status: 500 } }
+  }
 }

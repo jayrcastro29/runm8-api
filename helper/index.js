@@ -101,5 +101,11 @@ module.exports = {
       values.push( Object.values(val) )
     })
     return values
+  },
+  limitPage: function ( limit, page ){
+    limit = parseInt(limit) || 20;
+    page = parseInt(page) || 1;
+    const offset = limit * (page - 1)
+    return { limit, offset }
   }
 }
