@@ -28,22 +28,19 @@ exports.signIn = async (req, res) => {
 	res.status(authenticate.status).send(authenticate)
 }
 
-exports.verifyAccount = async(req, res) => {
-	if(!req.params.code || !req.params.id) return res.status(422).send({ error: responseMsg().INVALID_PARAMETER })
-	const verify = await authService.verifyAccount(req.params)
+exports.verifyUserEmail = async(req, res) => {
+	const verify = await authService.verifyUserEmail(req.params)
 	if(verify.error) return res.status(verify.error.status).send(verify)
 	res.status(verify.status).send(verify)
 }
 
 exports.sendEmailCode = async (req, res) => {
-	if(!req.params.email) return res.status(422).send({ error: responseMsg().INVALID_PARAMETER })
 	const sent = await codeService.sendEmailCode(req.params.email)
 	if(sent.error) return res.status(sent.error.status).send(sent)
 	res.status(sent.status).send(sent)
 }
 
-exports.checkEmail = async (req, res) => {
-	if(!req.params.email) return res.status(422).send({ error: responseMsg().INVALID_PARAMETER })
+exports.checkEmailAvailability = async (req, res) => {
 	const email = await authService.getUserByEmail(req.params.email)
 	if(email.error){
 		if(email.error.status === 500) return res.status(email.status).send(email);
