@@ -13,9 +13,9 @@ const Package = function (package, event_id){
 }
 
 const validate = (self) => {
-  new Validation(self.event_id, self.error, 'event_id').required()
-  new Validation(self.name, self.error, 'name').required().notEmpty()
-  new Validation(self.package_fee, self.error, 'package_fee').naturalNumber().required()
+  new Validation(self.event_id, self.error, 'package.event_id').required()
+  new Validation(self.name, self.error, 'package.name').required().notEmpty()
+  new Validation(self.package_fee, self.error, 'package.package_fee').naturalNumber().required()
 }
 
 module.exports = Package

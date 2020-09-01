@@ -4,15 +4,18 @@ const helper = require('../helper')
 const format = require('pg-format');
 const eventRegService = require('./eventRegService')
 
-exports.saveEvent = async (event, packages, categories, images) => {
+exports.saveEvent = async (event, packages, categories, images, rewardAttr) => {
   const eventRes = await createEvent(event)
   if(eventRes.error) return eventRes
 
   const packagesRes = await createPackages(packages.list)
   if(packagesRes.error) return packagesRes
 
-  const rewardRes = await createRewards(packages.rewards)
+  const rewardRes = await createRewards(rewardAttr.rewards)
   if(rewardRes.error) return rewardRes
+
+  const attrRes = await createRewardAttribute(rewardAttr.attributes)
+  if(attrRes.error) return attrRes
 
   const categoryRes = await createCategories(categories.list)
   if(categoryRes.error) return categoryRes
@@ -52,10 +55,8 @@ exports.getEventDetail = async (eventId) => {
   return {
     data: {
       ...event.data,
-      participants: {
-        data: participants.data,
-        total: participantCount.total_count
-      },
+      participants: participants.data,
+      total_participants: participantCount.total_count,
       images: images.data,
       categories: categories.data,
       rewards: rewards.data },
@@ -108,6 +109,18 @@ const createPackages = async (packages) => {
     return { error: { message: error.sqlMessage, status: 500 } }
   }
 } 
+
+const createRewardAttribute = async (attributes) => {
+  try {
+    let keys = helper.getColumns(attributes[0])
+    let values = helper.getValues(attributes)
+
+    const query = format(`INSERT INTO reward_attribute (${keys}) VALUES %L`, values)
+    return await pool.query(query)
+  } catch (error) {
+    return { error: { message: error.sqlMessage, status: 500 } }
+  }
+}
 
 const createEventImages = async (images) => {
   try {
