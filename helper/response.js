@@ -50,5 +50,6 @@ module.exports = (field = '') => Object.freeze({
   DATE_BEFORE_NOW: { field, message: `${field} should be later than the current date and time.` },
   INVALID_OR_NOT_DEFINED: { field, message: `${field} value is invalid or not defined.`},
   EMAIL_ALREADY_TAKEN: { status: 409, message: 'Email is already taken.' },
-  EMAIL_AVAILABLE: { status: 200, message: 'Email is available.' }
+  EMAIL_AVAILABLE: { status: 200, message: 'Email is available.' },
+  INVALID_MOBILE_NUMBER: { field, message: 'Invalid mobile number.'}
 })

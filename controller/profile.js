@@ -16,8 +16,8 @@ exports.getProfile = async (req, res) => {
 exports.editProfile = async (req, res) => {
   if(Object.keys(req.body).length === 0) return res.status(422).send({ error: responseMsg().INVALID_PARAMETER })
 
-  const person = new Person(req.body).validateBeforeUpdate()
-  const address = new Address(req.body).validateBeforeUpdate()
+  const person = new Person(req.body).validateUpdate()
+  const address = new Address(req.body).validateUpdate()
   const errors = [...person.error, ...address.error]
   if(errors.length > 0) return res.status(422).send({ error: errors, status: 422 })
   

@@ -70,6 +70,10 @@ const Validation = function (data, error, field) {
   this.boolean = () => {
     if(data !== undefined && !helper.isBoolean(data) ) error.push(responseMsg(field).INVALID_BOOLEAN_VALUE)
     return this;
+  },
+  this.mobileNumber = () => {
+    if(data !== undefined && !helper.isMobileNumber(data) ) error.push(responseMsg(field).INVALID_MOBILE_NUMBER)
+    return this;
   }
 }
 
