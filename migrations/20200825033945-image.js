@@ -21,9 +21,12 @@ exports.up = function(db) {
       primaryKey:true,
       notNull: true
     },
-    reference_id: {
+    primary_ref_id: {
       type: 'string',
       notNull: true
+    },
+    secondary_ref_id: {
+      type: 'string'
     },
     type: {
       type: 'string'

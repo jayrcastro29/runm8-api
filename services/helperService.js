@@ -1,0 +1,34 @@
+const pool = require('../config/db');
+const helper = require('../helper')
+const format = require('pg-format');
+
+exports.insert = async (table, data) => {
+	try {
+		let keys = helper.getColumns(data[0])
+		let values = helper.getValues(data)
+
+		const query = format(`INSERT INTO ${table} (${keys}) VALUES %L`, values)
+		return await pool.query(query)
+	} catch (error) {
+		return { error: { message: error.sqlMessage, status: 500 } }
+	}
+}
+
+exports.delete = async (table, id) => {
+	try {
+		const query = `DELETE FROM ${table} WHERE id = ?`
+		const res = await pool.query(query, [id])
+		return res;
+	} catch (error) {
+		return { error: { message: error.sqlMessage, status: 500 } }
+	}
+}
+
+exports.deleteByQuery = async (table, query, values = []) => {
+	try {
+		const res = await pool.query(`DELETE FROM ${table} ${query}`, values)
+		return res;
+	} catch (error) {
+		return { error: { message: error.sqlMessage, status: 500 } }
+	}
+}

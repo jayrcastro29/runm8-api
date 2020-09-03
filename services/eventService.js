@@ -3,25 +3,26 @@ const responseMsg = require('../helper/response')
 const helper = require('../helper')
 const format = require('pg-format');
 const eventRegService = require('./eventRegService')
+const helperService = require('./helperService')
 
 exports.saveEvent = async (event, packages, categories, images, rewardAttr) => {
   const eventRes = await createEvent(event)
-  if(eventRes.error) return eventRes
+  if(eventRes.error) return await deleteEventOnError(event.id, eventRes)
 
-  const packagesRes = await createPackages(packages.list)
-  if(packagesRes.error) return packagesRes
+  const categoryRes = await helperService.insert('event_category', categories.list)
+  if(categoryRes.error) return await deleteEventOnError(event.id, categoryRes)
 
-  const rewardRes = await createRewards(rewardAttr.rewards)
-  if(rewardRes.error) return rewardRes
+  const packagesRes = await helperService.insert('event_package', packages.list)
+  if(packagesRes.error) return await deleteEventOnError(event.id, packagesRes)
 
-  const attrRes = await createRewardAttribute(rewardAttr.attributes)
-  if(attrRes.error) return attrRes
+  const rewardRes = await helperService.insert('event_reward', rewardAttr.rewards)
+  if(rewardRes.error) return await deleteEventOnError(event.id, rewardRes)
+  
+  const imagesRes = await helperService.insert('image', [...images.list, ...rewardAttr.images])
+  if(imagesRes.error) return await deleteEventOnError(event.id, imagesRes)
 
-  const categoryRes = await createCategories(categories.list)
-  if(categoryRes.error) return categoryRes
-
-  const imagesRes = await createEventImages(images.list)
-  if(imagesRes.error) return imagesRes
+  const attrRes = await helperService.insert('reward_attributes', rewardAttr.attributes)
+  if(attrRes.error) return await deleteEventOnError(event.id, attrRes)
 
   return responseMsg().EVENT_CREATED_SUCCESSFUL
 }
@@ -49,7 +50,7 @@ exports.getEventDetail = async (eventId) => {
   const categories = await getCategoriesByEventId(eventId)
   if(categories.error) return categories;
 
-  const rewards = await getRewardsByEventId(eventId);
+  const rewards = await getRewardImagesByEventId(eventId);
   if(rewards.error) return rewards;
 
   return {
@@ -64,6 +65,13 @@ exports.getEventDetail = async (eventId) => {
   }
 }
 
+const deleteEventOnError = async (id, error) => {
+  const eventRes = await helperService.delete('event', id )
+  if(eventRes.error) return eventRes;
+  const imageRes = await helperService.deleteByQuery('image', `WHERE secondary_ref_id = ? AND (type = 'event' OR type = 'reward')`, [id] )
+  if(imageRes.error) return imageRes;
+  return error
+}
 
 const createEvent = async (event) => {
   try {
@@ -73,66 +81,6 @@ const createEvent = async (event) => {
     return { error: { message: error.sqlMessage, status: 500 } }
   }
 }
-
-const createRewards = async (rewards) => {
-  try {
-    let keys = helper.getColumns(rewards[0])
-    let values = helper.getValues(rewards)
-
-    const query = format(`INSERT INTO event_reward (${keys}) VALUES %L`, values)
-    return await pool.query(query)
-  } catch (error) {
-    return { error: { message: error.sqlMessage, status: 500 } }
-  }
-}
-
-const createCategories = async (categories) => {
-  try {
-    let keys = helper.getColumns(categories[0])
-    let values = helper.getValues(categories)
-
-    const query = format(`INSERT INTO event_category (${keys}) VALUES %L`, values)
-    return await pool.query(query)
-  } catch (error) {
-    return { error: { message: error.sqlMessage, status: 500 } }
-  }
-}
-
-const createPackages = async (packages) => {
-  try {
-    let keys = helper.getColumns(packages[0])
-    let values = helper.getValues(packages)
-
-    const query = format(`INSERT INTO event_package (${keys}) VALUES %L`, values)
-    return await pool.query(query)
-  } catch (error) {
-    return { error: { message: error.sqlMessage, status: 500 } }
-  }
-} 
-
-const createRewardAttribute = async (attributes) => {
-  try {
-    let keys = helper.getColumns(attributes[0])
-    let values = helper.getValues(attributes)
-
-    const query = format(`INSERT INTO reward_attribute (${keys}) VALUES %L`, values)
-    return await pool.query(query)
-  } catch (error) {
-    return { error: { message: error.sqlMessage, status: 500 } }
-  }
-}
-
-const createEventImages = async (images) => {
-  try {
-    let keys = helper.getColumns(images[0])
-    let values = helper.getValues(images)
-
-    const query = format(`INSERT INTO image (${keys}) VALUES %L`, values)
-    return await pool.query(query)
-  } catch (error) {
-    return { error: { message: error.sqlMessage, status: 500 } }
-  }
-} 
 
 const getAllEvents = async (userId, limit, offset, filters) => {
   let query = '';
@@ -177,10 +125,11 @@ const getEventById = async (eventId) => {
   }
 }
 
-const getRewardsByPackageId = async (packageId) => {
+const getRewardImagesByEventId = async (eventId) => {
   try{
-    const query = 'SELECT * FROM event_reward WHERE package_id = ?'
-    const data = await pool.query(query, [packageId])
+    const query = `SELECT id, primary_ref_id as reward_id, secondary_ref_id as event_id, src, position FROM image
+                  WHERE secondary_ref_id = ? AND type = 'reward'`
+    const data = await pool.query(query, [eventId])
     return { data, status: 200, total_count: data.length }
   }catch(error){
     return { error: { message: error.sqlMessage, status: 500 } }
@@ -219,7 +168,7 @@ const getCategoriesByEventId = async (eventId) => {
 
 const getEventImagesByEventId = async (eventId) => {
   try{
-    const query = 'SELECT id, src, position FROM image WHERE type = "event" AND reference_id = ? ORDER BY position ASC'
+    const query = 'SELECT id, src, position FROM image WHERE type = "event" AND primary_ref_id = ? ORDER BY position ASC'
     const data = await pool.query(query, [eventId])
     return { data, status: 200, total_count: data.length }
   }catch(error){
