@@ -10,10 +10,10 @@ const helper = require('../helper')
 
 exports.createEvent = async (req, res) => {
   const event = new Event(req.body)
-  const images = new ImageList(req.body.images, event.id, 'event')
+  const images = new ImageList(req.body.images, event.id, null, 'event', 'required')
   const packages = new PackageList({ list: merge([], req.body.packages), event_id: event.id })
   const rewardAttr = getRewardList( merge([], packages.list), req.body.packages)
-  const category = new CategoryList(req.body.categories, event.id)
+  const category = new CategoryList({ categories: req.body.categories, event_id: event.id })
   const errors = [...event.error, ...packages.error, ...category.error, ...images.error, ...rewardAttr.error]
   if(errors.length > 0) return res.status(422).send({ error: errors, status: 422 })
 
@@ -39,21 +39,41 @@ exports.getEventDetail = async (req, res) => {
   res.status(eventRes.status).send(eventRes)
 }
 
-const getRewardList = (packages, origPackages, rewards = [], attributes = [], error = []) => {
-  if(packages.length === 0) return { rewards, attributes, error };
-  let tempReward = new RewardList( merge({}, { ...origPackages[0], ...packages[0] }) )
-  let tempAttributes = getAttributeList(merge([], tempReward.list), origPackages[0].rewards)
+const getRewardList = (packages, origPackages, rewards = [], attributes = [], images = [], error = []) => {
+  if(packages.length === 0) return { rewards, attributes, images, error };
 
-  error = [...error, ...tempReward.error, ...tempAttributes.error]
+  let tempReward = new RewardList( merge({}, { ...origPackages[0], ...packages[0] }) )
+  let tempAttributes = getAttributeList(merge([], tempReward.list), merge([], origPackages[0].rewards) )
+  let tempImages = getImagesList(merge([], tempReward.list), merge([], origPackages[0].rewards) )
+
+
+  error = [...error, ...tempReward.error, ...tempAttributes.error, ...tempImages.error]
   delete tempAttributes.error
   delete tempReward.error
+  delete tempImages.error
 
   rewards = [...rewards, ...tempReward.list]
   attributes = [...attributes, ...tempAttributes.list]
+  images = [...images, ...tempImages.list]
 
   packages.shift()
   origPackages.shift()
-  return getRewardList(packages, origPackages, rewards, attributes, error)
+  return getRewardList(packages, origPackages, rewards, attributes, images, error)
+}
+
+const getImagesList = (rewards, origRewards, img = [], error = []) => {
+  if(rewards.length === 0){
+    return { list: img, error };
+  }
+  let tempImages = new ImageList(origRewards[0].images, rewards[0].id, rewards[0].event_id, 'reward')
+  error = [...error, ...tempImages.error]
+  delete tempImages.error
+
+  img = [...img, ...tempImages.list]
+  rewards.shift()
+  origRewards.shift()
+
+  return getAttributeList(rewards, origRewards, img, error)
 }
 
 const getAttributeList = (rewards, origRewards, attr = [], error = []) => {
