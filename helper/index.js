@@ -30,15 +30,12 @@ module.exports = {
     if(email === null || typeof email !== 'string') return false
     return validator.isEmail(email)
   },
-  updateParams: function (model) {
-    delete model.validateBeforeSave;
-    delete model.validateBeforeUpdate;
-    delete model.id;
+  sanitizeObj: function (model) {
     const data = Object.entries(model)
     let params = {}
     data.map((val) => {
       let key = val[0], value = val[1]
-      if(value !== undefined) params = {...params, [key]: value }
+      if(value !== undefined && typeof value !== 'function') params = {...params, [key]: value }
     })
     return params
   },
@@ -107,5 +104,10 @@ module.exports = {
     page = parseInt(page) || 1;
     const offset = limit * (page - 1)
     return { limit, offset }
+  },
+  isMobileNumber: function (number){
+    if(number === null || number === '') return false;
+    const regex = /^(09|\+639)\d{9}$/
+    return regex.test(number)
   }
 }

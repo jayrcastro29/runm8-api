@@ -12,24 +12,25 @@ const Address = function (address){
   this.created_at = new Date().toISOString()
   this.updated_at = new Date().toISOString()
   this.error = []
-  this.validateBeforeSave = () => {
-    validateInsertParams(this)
-    return this;
+  this.validateInsert = () => {
+    validateInsert(this)
+    return helper.sanitizeObj(this);
   }
-  this.validateBeforeUpdate = () => {
-    validateUpdateParams(this)
-    return {...this.error, ...helper.updateParams(this)}
+  this.validateUpdate = () => {
+    validateUpdate(this)
+    let {id, updated_at, ...updateParams} = this;
+    return {...this.error, ...helper.sanitizeObj(updateParams)}
   }
 }
 
-const validateInsertParams = (self) => {
+const validateInsert = (self) => {
   new Validation(self.address_line, self.error, 'address_line').notEmpty().required()
   new Validation(self.city, self.error, 'city').notEmpty().required()
   new Validation(self.province, self.error, 'province').notEmpty().required()
   new Validation(self.zipcode, self.error, 'zipcode').zipcode().required()
 }
 
-const validateUpdateParams = (self) => {
+const validateUpdate = (self) => {
   new Validation(self.address_line, self.error, 'address_line').notEmpty()
   new Validation(self.city, self.error, 'city').notEmpty()
   new Validation(self.province, self.error, 'province').notEmpty()

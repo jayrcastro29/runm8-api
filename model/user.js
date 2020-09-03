@@ -10,13 +10,10 @@ const User = function (user){
   this.created_at = new Date().toISOString()
   this.updated_at = new Date().toISOString()
   this.error = []
-  this.validateBeforeSave = () => {
-    validateInsertParams(this)
-    return this
-  }
+  validateInsert(this)
 }
 
-const validateInsertParams = (self) => {
+const validateInsert = (self) => {
   new Validation(self.email, self.error, 'email').required().email()
   new Validation(self.password, self.error, 'password').required().password()
   new Validation(self.role, self.error, 'role').role()

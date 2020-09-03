@@ -7,9 +7,9 @@ const codeService = require('../services/codeService')
 const responseMsg = require('../helper/response')
 
 exports.signUp = async (req, res) => {
-	const user = new User(req.body).validateBeforeSave()
-	const person = new Person({...req.body, user_id: user.id }).validateBeforeSave()
-	const address = new Address({...req.body, user_id: user.id }).validateBeforeSave()
+	const user = new User(req.body)
+	const person = new Person({...req.body, user_id: user.id }).validateInsert()
+	const address = new Address({...req.body, user_id: user.id }).validateInsert()
 	const errors =  [...user.error, ...person.error, ...address.error ]
 	if(errors.length > 0){
 		return res.status(422).send({ error: errors, status: 422 })

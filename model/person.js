@@ -10,33 +10,37 @@ const Person = function (person){
   this.birthdate = person.birthdate
   this.avatar_url = person.avatar_url
   this.gender = person.gender
+  this.mobile_number = person.mobile_number
   this.created_at = new Date().toISOString()
   this.updated_at = new Date().toISOString()
   this.error = []
-  this.validateBeforeSave = () => {
-    validateInsertParams(this)
-    return this
+  this.validateInsert = () => {
+    validateInsert(this)
+    return helper.sanitizeObj(this)
   }
-  this.validateBeforeUpdate = () => {
-    validateUpdateParams(this)
-    return {...this.error, ...helper.updateParams(this)}
+  this.validateUpdate = () => {
+    validateUpdate(this)
+    let {id, updated_at, ...updateParams} = this;
+    return {...this.error, ...helper.sanitizeObj(updateParams)}
   }
 }
 
-const validateInsertParams = (self) => {
+const validateInsert = (self) => {
   new Validation(self.first_name, self.error, 'first_name' ).required().notEmpty()
   new Validation(self.last_name, self.error, 'last_name' ).required().notEmpty()
   new Validation(self.birthdate, self.error, 'birthdate' ).date().required().legalAge()
   new Validation(self.avatar_url, self.error, 'avatar_url' ).URL()
   new Validation(self.gender, self.error, 'gender').gender().required()
+  new Validation(self.mobile_number, self.error, 'mobile_number').mobileNumber().required()
 }
 
-const validateUpdateParams = (self) => {
+const validateUpdate = (self) => {
   new Validation(self.first_name, self.error, 'first_name' ).notEmpty()
   new Validation(self.last_name, self.error, 'last_name' ).notEmpty()
   new Validation(self.birthdate, self.error, 'birthdate' ).date().legalAge()
   new Validation(self.avatar_url, self.error, 'avatar_url' ).URL()
   new Validation(self.gender, self.error, 'gender').gender()
+  new Validation(self.mobile_number, self.error, 'mobile_number').mobileNumber()
 }
 
 module.exports = Person
