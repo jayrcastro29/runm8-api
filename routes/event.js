@@ -11,5 +11,7 @@ module.exports = (() => {
 
   route.get('/event/:id', isAuth.authenticated, isAuth.authorized(['user', 'admin']), event.getEventDetail )
 
+  route.get('/event_packages/:id', isAuth.authenticated, isAuth.authorized(['user', 'admin']), event.getEventPackages )
+
   return route;
 })();

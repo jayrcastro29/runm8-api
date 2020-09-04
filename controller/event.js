@@ -39,6 +39,12 @@ exports.getEventDetail = async (req, res) => {
   res.status(eventRes.status).send(eventRes)
 }
 
+exports.getEventPackages = async (req, res) => {
+  const eventRes = await eventService.getEventPackages(req.params.id)
+  if(eventRes.error) return res.status(eventRes.error.status).send(eventRes)
+  res.status(eventRes.status).send(eventRes)
+}
+
 const getRewardList = (packages, origPackages, rewards = [], attributes = [], images = [], error = []) => {
   if(packages.length === 0) return { rewards, attributes, images, error };
 
