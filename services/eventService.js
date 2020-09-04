@@ -69,14 +69,10 @@ exports.getEventEntitlements = async (eventId) => {
   const event = await getEventById(eventId)
   if(event.error) return event;
 
-  const categoryFields = ['id', 'event_id', 'distance', 'badge_url']
-  const categoryQuery = 'WHERE event_id = ? ORDER BY distance DESC'
-  const categories = await helperService.getAllFromTable(categoryFields, 'event_category', categoryQuery, [eventId])
+  const categories = await getCategoriesByEventId(eventId)
   if(categories.error) return categories;
   
-
-  const packFields = ['id', 'event_id', 'name', 'package_fee']
-  const packages = await helperService.getAllFromTable(packFields, 'event_package', 'WHERE event_id = ?', [eventId])
+  const packages = await getPackagesByEventId(eventId)
   if(packages.error) return packages;
 
   let data = await setPackageRewards(packages.data, [])
@@ -140,8 +136,7 @@ const setEventImages = async (events, tempEvents = []) => {
 }
 
 const setPackageRewards = async (packages, tempPackages = []) => {
-  const rewardFields = ['id', 'event_id', 'event_package_id', 'name']
-  const rewards = await helperService.getAllFromTable(rewardFields, 'event_reward', 'WHERE event_package_id = ?', [packages[0].id])
+  const rewards = await getRewardsByPackageId(packages[0].id)
   if(rewards.error) return rewards
 
   const rewardAttribute = await setRewardAttrImg(rewards.data);
@@ -154,14 +149,10 @@ const setPackageRewards = async (packages, tempPackages = []) => {
 }
 
 const setRewardAttrImg = async (rewards, tempRewardAttr = []) => {
-  const fields = ['id', 'event_reward_id', 'name', 'options']
-  const query = 'WHERE event_reward_id = ?'
-  const rewardAttribute = await helperService.getAllFromTable(fields, 'reward_attribute', query, [rewards[0].id])
+  const rewardAttribute = await getRewardAttrByRewardId(rewards[0].id)
   if(rewardAttribute.error) return rewardAttribute
 
-  const imgFields = ['id', 'primary_ref_id as reward_id', 'secondary_ref_id as event_id', 'type', 'src', 'position']
-  const imgQuery = 'WHERE primary_ref_id = ? AND type = "reward"'
-  const rewardImg = await helperService.getAllFromTable(imgFields, 'image', imgQuery, [rewards[0].id])
+  const rewardImg = await getRewardImagesByRewardId(rewards[0].id)
   if(rewardImg.error) return rewardImg
 
   tempRewardAttr.push({...rewards[0], attributes: rewardAttribute.data, images: rewardImg.data })
@@ -182,35 +173,46 @@ const getEventById = async (eventId) => {
   }
 }
 
+const getPackagesByEventId = async (eventId) => {
+  const packFields = ['id', 'event_id', 'name', 'package_fee']
+  const query = 'WHERE event_id = ?'
+  return await helperService.getAllFromTable(packFields, 'event_package', query, [eventId])
+}
+
+const getRewardsByPackageId = async (packageId) => {
+  const rewardFields = ['id', 'event_id', 'event_package_id', 'name']
+  const query = 'WHERE event_package_id = ?'
+  return await helperService.getAllFromTable(rewardFields, 'event_reward', query, [packageId])
+}
+
+const getRewardAttrByRewardId = async (rewardId) => {
+  const fields = ['id', 'event_reward_id', 'name', 'options']
+  const query = 'WHERE event_reward_id = ?'
+  return await helperService.getAllFromTable(fields, 'reward_attribute', query, [rewardId])
+}
+
+const getRewardImagesByRewardId = async (rewardId) => {
+  const imgFields = ['id', 'primary_ref_id as reward_id', 'secondary_ref_id as event_id', 'src', 'position']
+  const imgQuery = 'WHERE primary_ref_id = ? AND type = "reward"'
+  return await helperService.getAllFromTable(imgFields, 'image', imgQuery, [rewardId])
+}
+
 const getRewardImagesByEventId = async (eventId) => {
-  try{
-    const query = `SELECT id, primary_ref_id as reward_id, secondary_ref_id as event_id, src, position FROM image
-                  WHERE secondary_ref_id = ? AND type = 'reward'`
-    const data = await pool.query(query, [eventId])
-    return { data, status: 200, total_count: data.length }
-  }catch(error){
-    return { error: { message: error.sqlMessage, status: 500 } }
-  }
+  const categoryFields = ['id', 'primary_ref_id as reward_id', 'secondary_ref_id as event_id', 'src', 'position']
+  const categoryQuery = `WHERE secondary_ref_id = ? AND type = 'reward' ORDER BY position ASC`
+  return await helperService.getAllFromTable(categoryFields, 'image', categoryQuery, [eventId])
 }
 
 const getCategoriesByEventId = async (eventId) => {
-  try{
-    const query = 'SELECT id, distance, badge_url FROM event_category WHERE event_id = ? ORDER BY distance DESC'
-    const data = await pool.query(query, [eventId])
-    return { data, status: 200, total_count: data.length }
-  }catch(error){
-    return { error: { message: error.sqlMessage, status: 500 } }
-  }
+  const categoryFields = ['id', 'event_id', 'distance', 'badge_url']
+  const categoryQuery = 'WHERE event_id = ? ORDER BY distance DESC'
+  return await helperService.getAllFromTable(categoryFields, 'event_category', categoryQuery, [eventId])
 }
 
 const getEventImagesByEventId = async (eventId) => {
-  try{
-    const query = 'SELECT id, src, position FROM image WHERE type = "event" AND primary_ref_id = ? ORDER BY position ASC'
-    const data = await pool.query(query, [eventId])
-    return { data, status: 200, total_count: data.length }
-  }catch(error){
-    return { error: { message: error.sqlMessage, status: 500 } }
-  }
+  const imgField = ['id', 'primary_ref_id as event_id', 'src', 'position']
+  const imgQuery = 'WHERE type = "event" AND primary_ref_id = ? ORDER BY position ASC'
+  return await helperService.getAllFromTable(imgField, 'image', imgQuery, [eventId])
 }
 
 const eventFilter = (filters) => {
