@@ -32,3 +32,13 @@ exports.deleteByQuery = async (table, query, values = []) => {
 		return { error: { message: error.sqlMessage, status: 500 } }
 	}
 }
+
+exports.getAllFromTable = async (fields, table, query, values = []) => {
+	try{
+		fields = Array.isArray(fields) ? fields : ['*']
+    const data = await pool.query(`SELECT ${fields.join(', ')} FROM ${table} ${query}`, values)
+    return { data, status: 200, total_count: data.length }
+  }catch(error){
+    return { error: { message: error.sqlMessage, status: 500 } }
+  }
+}
