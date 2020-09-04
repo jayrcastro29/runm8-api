@@ -1,5 +1,3 @@
-const gender = ['Male', 'Female']
-
 const ProfilePresenter = function (data)  {
   this.data = {
     user_id: data.user_id,
@@ -11,7 +9,8 @@ const ProfilePresenter = function (data)  {
     last_name: data.last_name,
     birthdate: data.birthdate,
     avatar_url: data.avatar_url,
-    gender: gender[data.gender],
+    gender: data.gender,
+    mobile_number: data.mobile_number,
     address_line: data.address_line ,
     city: data.city ,
     province: data.province ,
