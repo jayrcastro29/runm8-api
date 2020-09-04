@@ -60,14 +60,20 @@ exports.getEventDetail = async (eventId) => {
       total_participants: participantCount.total_count,
       images: images.data,
       categories: categories.data,
-      rewards: rewards.data },
+      entitlements: rewards.data },
     status: 200
   }
 }
 
-exports.getEventPackages = async (eventId) => {
+exports.getEventEntitlements = async (eventId) => {
   const event = await getEventById(eventId)
   if(event.error) return event;
+
+  const categoryFields = ['id', 'event_id', 'distance', 'badge_url']
+  const categoryQuery = 'WHERE event_id = ? ORDER BY distance DESC'
+  const categories = await helperService.getAllFromTable(categoryFields, 'event_category', categoryQuery, [eventId])
+  if(categories.error) return categories;
+  
 
   const packFields = ['id', 'event_id', 'name', 'package_fee']
   const packages = await helperService.getAllFromTable(packFields, 'event_package', 'WHERE event_id = ?', [eventId])
@@ -76,7 +82,14 @@ exports.getEventPackages = async (eventId) => {
   let data = await setPackageRewards(packages.data, [])
   if(data.error) return data;
   
-  return { data, total_count: data.length, status: 200}
+  return {
+    data: {
+      packages: data,
+      categories: categories.data
+    },
+    total_count: data.length,
+    status: 200
+  }
 }
 
 const deleteEventOnError = async (id, error) => {
