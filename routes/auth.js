@@ -8,7 +8,7 @@ module.exports = (() => {
 
   route.post('/sign_in', users.signIn )
   
-  route.post('/email_verification/:id/code/:code', users.verifyUserEmail )
+  route.put('/email_verification/:id/code/:code', users.verifyUserEmail )
 
   route.get('/email_verification_code/:email', users.sendEmailCode )
 

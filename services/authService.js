@@ -4,7 +4,8 @@ const jwt = require('jsonwebtoken');
 const dotenv = require('dotenv');
 const { JWT_SECRET_KEY } = dotenv.config().parsed;
 const responseMsg = require('../helper/response')
-const codeService = require('./codeService')
+const codeService = require('./codeService');
+const helperService = require('./helperService');
 
 exports.signUp = async ({ user, person, address }) => {
   user.password = hashPassword(user.password)
@@ -28,7 +29,7 @@ exports.signUp = async ({ user, person, address }) => {
 }
 
 exports.signIn = async (req) => {
-  let user = await this.getUserByEmail(req.email);
+  const user = await helperService.getByField('user', 'email', req.email, 'User')
   if(user.error){
     if(user.error.status === 500) return user;
     return { error:  responseMsg().INVALID_LOGIN }
@@ -43,6 +44,9 @@ exports.signIn = async (req) => {
 }
 
 exports.verifyUserEmail = async (user) => {
+  const userRes = await helperService.getByField('user', 'id', user.id, 'User')
+  if(userRes.error) return userRes;
+
   const codeRes = await codeService.getCode(user.code, user.id, 'registration')
   if(codeRes.error) return codeRes;
   try{
@@ -53,16 +57,6 @@ exports.verifyUserEmail = async (user) => {
   const deleteRes = await codeService.deleteCode(user.code, user.id, 'registration')
   if(deleteRes.error) return { error: responseMsg().VERIFICATION_ERROR }
   return responseMsg().VERIFICATION_SUCCESSFUL
-}
-
-exports.getUserByEmail = async (email) => {
-  try {
-    const user = await pool.query('SELECT * FROM user WHERE email = ?', [email])
-    if(user.length == 0) return { error: responseMsg('User').NOT_EXIST }
-    return user[0]
-  } catch (error) {
-    return { error: { message: error.sqlMessage, status: 500 } }
-  }
 }
 
 const updateUserLastLogin = async (id) => {
