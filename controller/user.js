@@ -4,7 +4,9 @@ const Address = require('../model/address')
 const ProfilePresenter = require('../presenter/profile')
 const authService = require('../services/authService')
 const codeService = require('../services/codeService')
+const helperService = require('../services/helperService')
 const responseMsg = require('../helper/response')
+const helper = require('../helper')
 
 exports.signUp = async (req, res) => {
 	const user = new User(req.body)
@@ -17,6 +19,7 @@ exports.signUp = async (req, res) => {
 	let userRes = await authService.signUp({ user, person, address })
 	if(userRes.error) return res.status(userRes.error.status).send(userRes)
 	let sendMail = await codeService.sendEmailCode(userRes.email)
+
 	if(sendMail.error) return res.status(sendMail.error.status).send(sendMail)
 	res.status(200).send(new ProfilePresenter({...user, ...person, ...address }) )
 }
@@ -41,7 +44,8 @@ exports.sendEmailCode = async (req, res) => {
 }
 
 exports.checkEmailAvailability = async (req, res) => {
-	const email = await authService.getUserByEmail(req.params.email)
+	if(!helper.isEmail(req.params.email)) return res.status(422).send({ error: responseMsg('email').INVALID_EMAIL })
+  const email = await helperService.getByField('user', 'email', req.params.email, 'User')
 	if(email.error){
 		if(email.error.status === 500) return res.status(email.status).send(email);
 		return res.status(responseMsg().EMAIL_AVAILABLE.status).send(responseMsg().EMAIL_AVAILABLE)

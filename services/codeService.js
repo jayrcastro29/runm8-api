@@ -4,11 +4,12 @@ const responseMsg = require('../helper/response')
 const EmailService = require('./emailService')
 const authService = require('./authService')
 const helper = require('../helper')
+const helperService = require('./helperService')
 
 const emailService = new EmailService()
 
 exports.sendEmailCode = async (email) => {
-  let user = await authService.getUserByEmail(email)
+  const user = await helperService.getByField('user', 'email', email, 'User')
   if(user.error){
     if(user.error.status === 404) return user;
     return { error: responseMsg().VERIFICATION_CODE_SENDING_ERROR }
