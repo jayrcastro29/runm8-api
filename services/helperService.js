@@ -5,6 +5,7 @@ const responseMsg = require('../helper/response')
 
 exports.insert = async (table, data) => {
 	try {
+		if(!Array.isArray(data) || !data || data.length === 0) return {}
 		let keys = helper.getColumns(data[0])
 		let values = helper.getValues(data)
 
