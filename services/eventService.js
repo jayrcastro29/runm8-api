@@ -218,13 +218,13 @@ const eventFilter = (filters) => {
   let filter = '';
   switch (status) {
     case 'pending':
-      filter += 'WHERE e.reg_start_date <= now() AND er.is_registered = 0'
+      filter += 'WHERE now() >= e.reg_start_date AND now() < e.start_date AND er.is_registered = 0'
       break;
     case 'ongoing':
-      filter += 'WHERE e.start_date <= now() AND e.end_date >= now()'
+      filter += 'WHERE now() >= e.start_date AND now() < e.end_date'
       break;
     case 'upcoming':
-      filter += 'WHERE e.reg_start_date <= now() AND er.is_registered is NULL'
+      filter += 'WHERE now() >= e.reg_start_date AND now() < e.start_date AND er.is_registered is NULL'
       break;
 
     default:
