@@ -221,7 +221,7 @@ const eventFilter = (filters) => {
       filter += 'WHERE e.start_date > now() AND er.is_registered = 0'
       break;
     case 'ongoing':
-      filter += 'WHERE e.start_date >= now() AND e.end_date <= now()'
+      filter += 'WHERE e.start_date <= now() AND e.end_date >= now()'
       break;
     case 'upcoming':
       filter += 'WHERE e.start_date > now() AND er.is_registered is NULL'
