@@ -1,7 +1,7 @@
 
 // response messages
 
-module.exports = (field = '') => Object.freeze({
+module.exports = (field = '', field2 = '') => Object.freeze({
   FIELD_REQUIRE: { field, message: `${field} is required.` },
   INVALID_EMAIL: { field, message: 'Invalid email.' },
   INVALID_PASSWORD: {
@@ -31,7 +31,7 @@ module.exports = (field = '') => Object.freeze({
   INVALID_LAT_LONG: { field, message: 'Invalid latitude/longitude.' },
   INVALID_ROLE: { field, message: 'Invalid role or role is not defined.' },
   INVALID_NUMERIC_VALUE: { field, message: 'Invalid numeric value.' },
-  END_AFTER_START_ERROR: { field, message: 'End date should be after start date.' },
+  END_AFTER_START_ERROR: { field, message: `${field} should be after ${field2}.` },
   SPRINT_CREATED_SUCCESSFUL: { message: 'User sprint successfully created.', status: 200 },
   INVALID_SPRINT_TYPE: { field, message: 'Invalid sprint type.' },
   EVENT_CREATED_SUCCESSFUL: { message: 'Event successfully created.', status: 200 },
@@ -46,7 +46,7 @@ module.exports = (field = '') => Object.freeze({
   INVALID_BOOLEAN_VALUE: { field, message: 'Invalid boolean value.'},
   EVENT_ALREADY_JOINED: { status: 409, message: 'You have already joined the event.' },
   DUPLICATE_VALUE_ERROR: { field, message: `${field} value should be unique.` },
-  EVENT_REG_DATES_ERROR: { field, message: `${field} should not be after the event date.` },
+  EVENT_REG_DATES_ERROR: { field, message: `${field} should not be after the ${field2}.` },
   DATE_BEFORE_NOW: { field, message: `${field} should be later than the current date and time.` },
   INVALID_OR_NOT_DEFINED: { field, message: `${field} value is invalid or not defined.`},
   EMAIL_ALREADY_TAKEN: { status: 409, message: 'Email is already taken.' },
