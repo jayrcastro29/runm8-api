@@ -34,11 +34,11 @@ const validateDates = (self) => {
   reg_end = new Date(self.reg_end_date)
   now = new Date()
   if(now > reg_start) self.error.push(responseMsg('reg_start_date').DATE_BEFORE_NOW)
+  if(reg_end <= reg_start) self.error.push(responseMsg('reg_end_date', 'reg_start_date').END_AFTER_START_ERROR)
   if(now > start) self.error.push(responseMsg('start_date').DATE_BEFORE_NOW)
-  if(reg_end <= reg_start) self.error.push(responseMsg('reg_end_date').END_AFTER_START_ERROR)
-  if(reg_start >= start) self.error.push(responseMsg('reg_start_date').EVENT_REG_DATES_ERROR)
-  if(reg_end >= start) self.error.push(responseMsg('reg_end_date').EVENT_REG_DATES_ERROR)
-  if(end <= start) self.error.push(responseMsg('end_date').END_AFTER_START_ERROR)
+  if(reg_start >= start) self.error.push(responseMsg('reg_start_date', 'start_date').EVENT_REG_DATES_ERROR)
+  if(reg_end >= start) self.error.push(responseMsg('reg_end_date', 'start_date').EVENT_REG_DATES_ERROR)
+  if(end <= start) self.error.push(responseMsg('end_date', 'start_date').END_AFTER_START_ERROR)
 }
 
 module.exports = Event
