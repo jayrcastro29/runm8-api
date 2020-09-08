@@ -1,7 +1,5 @@
 const pool = require('../config/db');
 const responseMsg = require('../helper/response')
-const helper = require('../helper')
-const format = require('pg-format');
 const eventRegService = require('./eventRegService')
 const helperService = require('./helperService')
 
@@ -109,7 +107,7 @@ const getAllEvents = async (userId, limit, offset, filters) => {
   let query = '';
   let filter = eventFilter(filters)
 
-  query = `SELECT e.*, er.is_joined FROM event e LEFT JOIN event_registration er ON er.user_id = ? AND e.id = er.event_id
+  query = `SELECT e.*, er.is_registered FROM event e LEFT JOIN event_registration er ON er.user_id = ? AND e.id = er.event_id
     ${filter} ORDER BY created_at DESC LIMIT ? OFFSET ?`
 
   try{
@@ -220,13 +218,13 @@ const eventFilter = (filters) => {
   let filter = '';
   switch (status) {
     case 'pending':
-      filter += 'WHERE reg_start_date >= now() AND reg_end_date <= now() AND er.is_joined = 0'
+      filter += 'WHERE e.start_date > now() AND er.is_registered = 0'
       break;
     case 'ongoing':
-      filter += 'WHERE start_date >= now() AND end_date <= now()'
+      filter += 'WHERE e.start_date >= now() AND e.end_date <= now()'
       break;
     case 'upcoming':
-      filter += 'WHERE reg_start_date >= now() AND reg_end_date <= now() AND er.is_joined is NULL'
+      filter += 'WHERE e.start_date > now() AND er.is_registered is NULL'
       break;
 
     default:

@@ -15,7 +15,8 @@ exports.createSprint = async (sprint) => {
 exports.joinEvent = async (eventParam) => {
   delete eventParam.error;
 
-  const eventCategory = await eventRegService.getEventAndCategory(eventParam.event_id, eventParam.category_id);
+  let { event_id, event_category_id, event_package_id } = eventParam;
+  const eventCategory = await eventRegService.getEventCategoryPackage(event_id, event_category_id, event_package_id);
   if(eventCategory.error) return eventCategory;
 
   const regData = await eventRegService.getUserRegistration(eventParam.event_id, eventParam.user_id)

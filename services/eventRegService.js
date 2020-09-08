@@ -15,13 +15,14 @@ exports.getUserRegistration = async (eventId, userId) => {
 	}
 }
 
-exports.getEventAndCategory = async (eventId, categoryId) => {
+exports.getEventCategoryPackage = async (eventId, categoryId, packageId) => {
 	try {
 		const query = `SELECT * FROM event e LEFT JOIN event_category ec ON ec.event_id = e.id
-					WHERE e.id = ? AND ec.id = ?`;
-		const data = await pool.query(query, [eventId, categoryId])
+									LEFT JOIN event_package ep ON ep.event_id = e.id
+									WHERE e.id = ? AND ec.id = ? AND ep.id = ?`;
+		const data = await pool.query(query, [eventId, categoryId, packageId])
 		if(data.length === 0){
-			return { error: responseMsg('Event or Event Category').ERROR_NOT_FOUND }
+			return { error: responseMsg('Event, Category or Package').ERROR_NOT_FOUND }
 		}
 		return { status: 200, data: data[0] }
 	} catch (error) {
@@ -62,7 +63,7 @@ exports.getEventParticipants = async (eventId, query) => {
 		const query = `SELECT u.id, u.bib_number, p.first_name, p.last_name, p.avatar_url FROM event_registration er
 									LEFT JOIN user u ON u.id = er.user_id
 									LEFT JOIN person p ON p.user_id = er.user_id
-									WHERE er.event_id = ? AND er.is_joined = 1 ORDER BY er.created_at DESC LIMIT ? OFFSET ?`
+									WHERE er.event_id = ? AND er.is_registered = 1 ORDER BY er.created_at DESC LIMIT ? OFFSET ?`
 		const data = await pool.query(query, [eventId, limit, offset])
 		return { data, total_count: data.length, status: 200 }
 	} catch (error) {
@@ -72,7 +73,7 @@ exports.getEventParticipants = async (eventId, query) => {
 
 exports.getParticipantTotal = async (eventId) => {
   try {
-    const data = await pool.query('SELECT COUNT(*) as total_count FROM event_registration WHERE event_id = ? AND is_joined = 1', [eventId])
+    const data = await pool.query('SELECT COUNT(*) as total_count FROM event_registration WHERE event_id = ? AND is_registered = 1', [eventId])
     return { status: 200, total_count: data[0].total_count }
   } catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }

@@ -47,7 +47,7 @@ exports.up = function(db) {
         mapping: 'id'
       }
     },
-    is_joined: {
+    is_registered: {
       type: 'boolean'
     },
     registration_number: {
@@ -55,14 +55,11 @@ exports.up = function(db) {
       notNUll: true,
       unique: true
     },
-    category_id: {
+    event_category_id: {
       type: 'string'
     },
-    total_distance: {
-      type: 'decimal'
-    },
-    total_duration: {
-      type: 'int'
+    event_package_id: {
+      type: 'string'
     },
     created_at:{
       type: 'string',
