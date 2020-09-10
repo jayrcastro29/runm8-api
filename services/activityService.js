@@ -13,9 +13,10 @@ exports.createSprint = async (sprint) => {
   }
 }
 
-exports.joinEvent = async (eventParam, participant) => {
+exports.joinEvent = async (eventParam, participant, race) => {
   delete eventParam.error;
   delete participant.error;
+  delete race.error;
 
   let { event_id, event_category_id, event_package_id } = eventParam;
   const eventCategory = await eventRegService.getEventCategoryPackage(event_id, event_category_id, event_package_id);
@@ -24,12 +25,14 @@ exports.joinEvent = async (eventParam, participant) => {
   const regData = await eventRegService.getUserRegistration(eventParam.event_id, eventParam.user_id)
   if(regData.error || regData.status === 409) return regData;
 
-	const res = await helperService.singleInsert('participant', participant)
-  if(res.error) return res;
-
   const joinRes = await eventRegService.createEventRegistration(eventParam);
   if(joinRes.error) return joinRes;
 
+	const participantRes = await helperService.singleInsert('participant', participant)
+  if(participantRes.error) return participantRes;
+
+	const raceREs = await helperService.singleInsert('race', race)
+  if(raceREs.error) return raceREs;
+
   return responseMsg().JOIN_EVENT_SUCCESSFUL
 }
-

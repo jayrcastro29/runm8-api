@@ -21,18 +21,22 @@ exports.up = function(db) {
       primaryKey:true,
       notNull: true
     },
-    user_id: {
+    event_id: {
       type: 'string',
       notNull: true,
       foreignKey: {
-        name: 'participant_user_id_fk',
-        table: 'user',
+        name: 'participant_event_id_fk',
+        table: 'event',
         rules: {
           onDelete: 'CASCADE',
           onUpdate: 'RESTRICT'
         },
         mapping: 'id'
       }
+    },
+    user_id: {
+      type: 'string',
+      notNull: true
     },
     first_name: {
       type: 'string',
