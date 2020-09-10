@@ -46,6 +46,9 @@ exports.up = function(db) {
       type: 'int',
       notNull: true
     },
+    is_completed: {
+      type: 'boolean'
+    },
     created_at:{
       type: 'string',
       length: 30

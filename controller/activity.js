@@ -17,8 +17,8 @@ exports.createSprint = async (req, res) => {
 
 exports.joinEvent = async (req, res) => {
   const eventReg = new EventRegistration({...req.params, ...{ user_id: req.currentUser.id } })
-  const participant = new Participant({...req.body, ...{ user_id: req.currentUser.id, event_id: req.params.event_id } })
-  const race = new Race({ event_registration_id: eventReg.id, event_id: req.params.event_id })
+  const participant = new Participant({...req.body, ...{ event_registration_id: eventReg.id } })
+  const race = new Race({ event_registration_id: eventReg.id })
   const errors = [...eventReg.error, ...participant.error]
   if(errors.length > 0) return res.status(422).send({ error: errors, status: 422 })
 
