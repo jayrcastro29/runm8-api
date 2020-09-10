@@ -3,6 +3,7 @@ const Validation = require('../helper/validation')
 
 const Participant = function (participant){
   this.id = uuidv4()
+  this.event_id = participant.event_id
   this.user_id = participant.user_id
   this.first_name = participant.first_name
   this.last_name = participant.last_name

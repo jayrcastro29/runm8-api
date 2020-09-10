@@ -5,7 +5,7 @@ const activity = require('../controller/activity')
 
 module.exports = (() => {
 
-  route.post('/sprints', isAuth.authenticated, isAuth.authorized(['user']), activity.createSprint )
+  route.post('/sprints', isAuth.authenticated, isAuth.authorized(['user', 'admin']), activity.createSprint )
 
   route.post('/event_registration/:event_id/category/:category_id/package/:package_id', isAuth.authenticated, isAuth.authorized(['user', 'admin']), activity.joinEvent )
 
