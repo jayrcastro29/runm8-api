@@ -1,7 +1,7 @@
 const pool = require('../config/db')
-const eventService = require('./eventService')
 const responseMsg = require('../helper/response')
 const helper = require('../helper')
+const helperService = require('./helperService')
 
 exports.getUserRegistration = async (eventId, userId) => {
 	try{
@@ -19,7 +19,7 @@ exports.getEventCategoryPackage = async (eventId, categoryId, packageId) => {
 	try {
 		const query = `SELECT * FROM event e LEFT JOIN event_category ec ON ec.event_id = e.id
 									LEFT JOIN event_package ep ON ep.event_id = e.id
-									WHERE e.id = ? AND ec.id = ? AND ep.id = ?`;
+									WHERE e.id = ? AND ec.id = ? AND ep.id = ? AND now() >= reg_start_date AND now() <= reg_end_date`;
 		const data = await pool.query(query, [eventId, categoryId, packageId])
 		if(data.length === 0){
 			return { error: responseMsg('Event, Category or Package').ERROR_NOT_FOUND }
@@ -37,11 +37,7 @@ exports.createEventRegistration = async (eventParam) => {
 	const regNumber = `${eventParam.event_id.slice(0,8).toUpperCase()}-${regUsers.total_count + 1}`
 	eventParam.registration_number = regNumber;
 
-	try{
-		return await pool.query('INSERT INTO event_registration SET ?', eventParam)
-	}catch(error){
-		return { error: { message: error.sqlMessage, status: 500 } }
-	}
+	return await helperService.singleInsert('event_registration', eventParam)
 }
 
 exports.getRaces = async (userId) => {
@@ -78,4 +74,8 @@ exports.getParticipantTotal = async (eventId) => {
   } catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
   }
+}
+
+exports.createParticipant = async (participant) => {
+	if(res.error) return res
 }

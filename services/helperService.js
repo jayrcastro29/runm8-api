@@ -16,6 +16,16 @@ exports.insert = async (table, data) => {
 	}
 }
 
+
+exports.singleInsert = async (table, data) => {
+	try {
+		const query = `INSERT INTO ${table} SET ?`
+		return await pool.query(query, [data])
+	} catch (error) {
+		return { error: { message: error.sqlMessage, status: 500 } }
+	}
+}
+
 exports.delete = async (table, id) => {
 	try {
 		const query = `DELETE FROM ${table} WHERE id = ?`
