@@ -3,8 +3,7 @@ const Validation = require('../helper/validation')
 
 const Participant = function (participant){
   this.id = uuidv4()
-  this.event_id = participant.event_id
-  this.user_id = participant.user_id
+  this.event_registration_id = participant.event_registration_id
   this.first_name = participant.first_name
   this.last_name = participant.last_name
   this.mobile_number = participant.mobile_number
@@ -20,6 +19,7 @@ const Participant = function (participant){
 }
 
 const validate = (self) => {
+  new Validation(self.event_registration_id, self.error, 'event_registration_id' ).required()
   new Validation(self.first_name, self.error, 'first_name' ).required().notEmpty()
   new Validation(self.last_name, self.error, 'last_name' ).required().notEmpty()
   new Validation(self.mobile_number, self.error, 'mobile_number').mobileNumber().required()
