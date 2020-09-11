@@ -9,6 +9,8 @@ const EventRegistration = function (event_reg){
   this.event_package_id = event_reg.package_id
   this.is_registered = 0
   this.registration_number = ''
+  this.created_at = new Date().toISOString()
+  this.updated_at = new Date().toISOString()
   this.error = []
   validate(this)
 }

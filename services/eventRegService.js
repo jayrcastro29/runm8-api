@@ -7,7 +7,8 @@ exports.getUserRegistration = async (eventId, userId) => {
 	try{
 		const data = await pool.query('SELECT * FROM event_registration WHERE event_id = ? AND user_id = ?', [eventId, userId])
 		if(data.length > 0){
-			return responseMsg().EVENT_ALREADY_JOINED
+			if(data[0].is_registered === 1) return responseMsg().EVENT_ALREADY_JOINED
+			return responseMsg().EVENT_REGISTRATION_PENDING
 		}
 		return { status: 200, data }
 	}catch(error){
@@ -18,8 +19,8 @@ exports.getUserRegistration = async (eventId, userId) => {
 exports.getEventCategoryPackage = async (eventId, categoryId, packageId) => {
 	try {
 		const query = `SELECT * FROM event e LEFT JOIN event_category ec ON ec.event_id = e.id
-									LEFT JOIN event_package ep ON ep.event_id = e.id
-									WHERE e.id = ? AND ec.id = ? AND ep.id = ? AND now() >= reg_start_date AND now() <= reg_end_date`;
+					LEFT JOIN event_package ep ON ep.event_id = e.id
+					WHERE e.id = ? AND ec.id = ? AND ep.id = ? AND now() >= reg_start_date AND now() <= reg_end_date`
 		const data = await pool.query(query, [eventId, categoryId, packageId])
 		if(data.length === 0){
 			return { error: responseMsg('Event, Category or Package').ERROR_NOT_FOUND }
@@ -43,7 +44,7 @@ exports.createEventRegistration = async (eventParam) => {
 exports.getRaces = async (userId) => {
 	try {
 		const query = `SELECT er.*, e.* FROM event_registration er LEFT JOIN event e ON er.event_id = e.id
-									WHERE er.user_id = ? ORDER BY e.start_date ASC;`
+									WHERE er.user_id = ? AND er.is_registered = 1 ORDER BY e.start_date ASC;`
 		const data = await pool.query(query, [userId])
 		return { data, status: 200 }
 	} catch (error) {

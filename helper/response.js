@@ -51,5 +51,6 @@ module.exports = (field = '', field2 = '') => Object.freeze({
   INVALID_OR_NOT_DEFINED: { field, message: `${field} value is invalid or not defined.`},
   EMAIL_ALREADY_TAKEN: { status: 409, message: 'Email is already taken.' },
   EMAIL_AVAILABLE: { status: 200, message: 'Email is available.' },
-  INVALID_MOBILE_NUMBER: { field, message: 'Invalid mobile number.'}
+  INVALID_MOBILE_NUMBER: { field, message: 'Invalid mobile number.'},
+  EVENT_REGISTRATION_PENDING: { status: 409, message: 'You have a pending registration with this event, please check your email for completion.' }
 })

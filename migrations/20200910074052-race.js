@@ -36,10 +36,14 @@ exports.up = function(db) {
     },
     total_distance: {
       type: 'decimal',
+      precision: '9',
+      scale: '2',
       notNull: true
     },
     pacing: {
       type: 'decimal',
+      precision: '9',
+      scale: '2',
       notNull: true
     },
     total_duration: {

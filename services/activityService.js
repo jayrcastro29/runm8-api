@@ -5,12 +5,14 @@ const helperService = require('./helperService')
 
 exports.createSprint = async (sprint) => {
   delete sprint.error;
-  try {
-    await pool.query('INSERT INTO sprint SET ?', sprint)
-    return responseMsg().SPRINT_CREATED_SUCCESSFUL
-  } catch (error) {
-    return { error: { message: error.sqlMessage, status: 500 } }
-  }
+
+  const sprintRes = await helperService.singleInsert('sprint', sprint)
+  if(sprintRes.error) return sprintRes;
+
+  const updateRace = await updateUserRaces(sprint)
+  if(updateRace.error) return updateRace;
+
+  return responseMsg().SPRINT_CREATED_SUCCESSFUL
 }
 
 exports.joinEvent = async (eventParam, participant, race) => {
@@ -35,4 +37,19 @@ exports.joinEvent = async (eventParam, participant, race) => {
   if(raceREs.error) return raceREs;
 
   return responseMsg().JOIN_EVENT_SUCCESSFUL
+}
+
+const updateUserRaces = async (sprint) => {
+  try{
+    let { user_id, distance, duration } = sprint;
+    const query = `UPDATE race r LEFT JOIN event_registration er ON r.event_registration_id = er.id
+                  LEFT JOIN event e ON e.id = er.event_id
+                  LEFT JOIN event_category ec ON ec.id = er.event_category_id
+                  SET r.total_distance = (@tempDistance:= r.total_distance + ?), r.total_duration = (@tempDuration:= r.total_duration + ?),
+                      pacing = @tempDistance / ( ( @tempDuration/1000 )/ 3600 ), is_completed = IF(@tempDistance >= ec.distance, 1, 0)
+                  WHERE er.user_id = ? AND er.is_registered = 1 AND now() >= e.start_date AND now() < e.end_date;`
+    return await pool.query(query, [distance, duration, user_id])
+  }catch(error){
+		return { error: { message: error.sqlMessage, status: 500 } }
+  }
 }
