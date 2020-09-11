@@ -10,7 +10,7 @@ const Event = function (event){
   this.end_date = event.end_date
   this.reg_start_date = event.reg_start_date
   this.reg_end_date = event.reg_end_date
-  this.active = event.active === undefined ? 1 : event.active
+  this.active = 1
   this.created_at = new Date().toISOString()
   this.updated_at = new Date().toISOString()
   this.error = []
