@@ -172,8 +172,8 @@ const getEventById = async (eventId) => {
 }
 
 const getPackagesByEventId = async (eventId) => {
-  const packFields = ['id', 'event_id', 'name', 'package_fee']
-  const query = 'WHERE event_id = ?'
+  const packFields = ['id', 'event_id', 'name', 'package_fee', 'position']
+  const query = 'WHERE event_id = ? ORDER BY position ASC'
   return await helperService.getAllFromTable(packFields, 'event_package', query, [eventId])
 }
 

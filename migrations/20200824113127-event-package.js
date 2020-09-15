@@ -40,6 +40,9 @@ exports.up = function(db) {
     package_fee: {
       type: 'decimal'
     },
+    position: {
+      type: 'int'
+    },
     created_at:{
       type: 'string',
       length: 30
