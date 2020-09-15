@@ -39,6 +39,10 @@ const validateDates = (self) => {
   if(reg_start >= start) self.error.push(responseMsg('reg_start_date', 'start_date').EVENT_REG_DATES_ERROR)
   if(reg_end >= start) self.error.push(responseMsg('reg_end_date', 'start_date').EVENT_REG_DATES_ERROR)
   if(end <= start) self.error.push(responseMsg('end_date', 'start_date').END_AFTER_START_ERROR)
+  self.start_date =  start.toISOString()
+  self.end_date =  end.toISOString()
+  self.reg_start_date =  reg_start.toISOString()
+  self.reg_end_date =  reg_end.toISOString()
 }
 
 module.exports = Event
