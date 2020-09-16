@@ -1,6 +1,5 @@
 const pool = require('../config/db');
 const helper = require('../helper')
-const format = require('pg-format');
 const responseMsg = require('../helper/response')
 
 exports.insert = async (table, data) => {
@@ -9,8 +8,7 @@ exports.insert = async (table, data) => {
 		let keys = helper.getColumns(data[0])
 		let values = helper.getValues(data)
 
-		const query = format(`INSERT INTO ${table} (${keys}) VALUES %L`, values)
-		return await pool.query(query)
+		return await pool.query(`INSERT INTO ${table} (${keys}) VALUES ?`, [values])
 	} catch (error) {
 		return { error: { message: error.sqlMessage, status: 500 } }
 	}
