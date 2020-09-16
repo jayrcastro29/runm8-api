@@ -39,12 +39,10 @@ exports.up = function(db) {
       type: 'int'
     },
     created_at:{
-      type: 'string',
-      length: 30
+      type: 'datetime'
     },
     updated_at:{
-      type: 'string',
-      length: 30
+      type: 'datetime'
     }
   });
 };

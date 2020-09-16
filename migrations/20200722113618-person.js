@@ -50,12 +50,10 @@ exports.up = function(db) {
       notNull: true
     },
     created_at:{
-      type: 'string',
-      length: 255
+      type: 'datetime'
     },
     updated_at:{
-      type: 'string',
-      length: 255
+      type: 'datetime'
     }
   });
 };

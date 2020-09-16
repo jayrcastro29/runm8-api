@@ -39,20 +39,17 @@ exports.up = function(db) {
       notNull: true
     },
     expiration: {
-      type: 'string',
-      length: 30
+      type: 'datetime'
     },
     code_type: {
       type: 'string',
       notNull: true
     },
     created_at:{
-      type: 'string',
-      length: 30
+      type: 'datetime'
     },
     updated_at:{
-      type: 'string',
-      length: 30
+      type: 'datetime'
     }
   });
 };

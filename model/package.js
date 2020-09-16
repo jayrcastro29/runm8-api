@@ -7,8 +7,8 @@ const Package = function (package, event_id){
   this.name = package.name
   this.package_fee = package.package_fee
   this.position = package.position || 9999
-  this.created_at = new Date().toISOString()
-  this.updated_at = new Date().toISOString()
+  this.created_at = new Date()
+  this.updated_at = new Date()
   this.error = []
   validate(this)
 }

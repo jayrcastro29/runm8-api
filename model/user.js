@@ -1,5 +1,6 @@
 const { v4: uuidv4 } = require('uuid');
 const Validation = require('../helper/validation')
+const helper = require('../helper')
 
 const User = function (user){
   this.id = uuidv4()
@@ -7,8 +8,8 @@ const User = function (user){
   this.password = user.password
   this.active = user.active || 0
   this.role = user.role || 'user'
-  this.created_at = new Date().toISOString()
-  this.updated_at = new Date().toISOString()
+  this.created_at = new Date()
+  this.updated_at = new Date()
   this.error = []
   validateInsert(this)
 }

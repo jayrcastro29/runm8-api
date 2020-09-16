@@ -42,20 +42,16 @@ exports.up = function(db) {
       defaultValue: 0
     },
     last_login_date: {
-      type:'string',
-      length: 30
+      type: 'datetime'
     },
     last_password_change_date: {
-      type: 'string',
-      length: 30
+      type: 'datetime'
     },
     created_at:{
-      type: 'string',
-      length: 30
+      type: 'datetime'
     },
     updated_at:{
-      type: 'string',
-      length: 30
+      type: 'datetime'
     }
   });
 };

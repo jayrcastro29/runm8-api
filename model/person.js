@@ -11,8 +11,8 @@ const Person = function (person){
   this.avatar_url = person.avatar_url
   this.gender = person.gender
   this.mobile_number = person.mobile_number
-  this.created_at = new Date().toISOString()
-  this.updated_at = new Date().toISOString()
+  this.created_at = new Date()
+  this.updated_at = new Date()
   this.error = []
   this.validateInsert = () => {
     validateInsert(this)
