@@ -9,8 +9,8 @@ const Image = function (image, primary_ref_id, secondary_ref_id, type){
   this.type = type
   this.src = image.src
   this.position = image.position || 9999
-  this.created_at = new Date().toISOString()
-  this.updated_at = new Date().toISOString()
+  this.created_at = new Date()
+  this.updated_at = new Date()
   this.error = []
   validate(this)
 }

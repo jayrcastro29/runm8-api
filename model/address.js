@@ -9,8 +9,8 @@ const Address = function (address){
   this.city = address.city
   this.province = address.province
   this.zipcode = address.zipcode
-  this.created_at = new Date().toISOString()
-  this.updated_at = new Date().toISOString()
+  this.created_at = new Date()
+  this.updated_at = new Date()
   this.error = []
   this.validateInsert = () => {
     validateInsert(this)

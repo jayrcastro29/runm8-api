@@ -60,7 +60,7 @@ exports.verifyUserEmail = async (user) => {
 }
 
 const updateUserLastLogin = async (id) => {
-  const now = new Date().toISOString()
+  const now = new Date()
   try {
     return await pool.query('UPDATE user SET last_login_date = ?', [now])
   } catch (error) {

@@ -6,8 +6,8 @@ const Attribute = function (attribute, event_reward_id){
   this.event_reward_id = event_reward_id
   this.name = attribute.name
   this.options = attribute.options
-  this.created_at = new Date().toISOString()
-  this.updated_at = new Date().toISOString()
+  this.created_at = new Date()
+  this.updated_at = new Date()
   this.error = []
   validate(this)
 }

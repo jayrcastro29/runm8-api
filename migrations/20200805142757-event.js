@@ -31,31 +31,25 @@ exports.up = function(db) {
       length: 500
     },
     start_date: {
-      type: 'string',
-      length: 30
+      type: 'datetime'
     },
     end_date: {
-      type: 'string',
-      length: 30
+      type: 'datetime'
     },
     reg_start_date: {
-      type: 'string',
-      length: 30
+      type: 'datetime'
     },
     reg_end_date: {
-      type: 'string',
-      length: 30
+      type: 'datetime'
     },
     active: {
       type: "int"
     },
     created_at:{
-      type: 'string',
-      length: 30
+      type: 'datetime'
     },
     updated_at:{
-      type: 'string',
-      length: 30
+      type: 'datetime'
     }
   });
 };

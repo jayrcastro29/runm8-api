@@ -4,7 +4,8 @@ const responseMsg = require('../helper/response')
 const EmailService = require('./emailService')
 const authService = require('./authService')
 const helper = require('../helper')
-const helperService = require('./helperService')
+const helperService = require('./helperService');
+const Code = require('../model/code');
 
 const emailService = new EmailService()
 
@@ -46,23 +47,12 @@ exports.deleteCode = async (code, user_id, type) => {
 }
 
 const saveRegistrationCode = async (userId) => {
-  let code = generateCode();
-  const verificationCode = {
-    id: uuidv4(),
-    user_id: userId,
-    code,
-    code_type: 'registration'
-  }
+  const verificationCode = new Code({ user_id: userId, code_type: 'registration' })
   try {
     await pool.query('DELETE FROM verification_code WHERE user_id = ? AND code_type = ?', [userId, 'registration'])
     await pool.query('INSERT INTO verification_code SET ?', verificationCode)
-    return code
+    return verificationCode.code
   } catch (error) {
     return { error: responseMsg().VERIFICATION_CODE_SAVING_ERROR }
   }
-}
-
-const generateCode = () => {
-  const code = Math.floor(100000 + Math.random() * 900000)
-  return code;
 }

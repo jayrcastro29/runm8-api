@@ -51,10 +51,10 @@ exports.up = function(db) {
       defaultValue: 'public'
     },
     started_at: {
-      type: 'string',
+      type: 'datetime'
     },
     ended_at: {
-      type: 'string',
+      type: 'datetime'
     },
     start_location: {
       type: 'string',
@@ -63,12 +63,10 @@ exports.up = function(db) {
       type: 'string',
     },
     created_at:{
-      type: 'string',
-      length: 30
+      type: 'datetime'
     },
     updated_at:{
-      type: 'string',
-      length: 30
+      type: 'datetime'
     }
   });
 };

@@ -42,12 +42,10 @@ exports.up = function(db) {
       length: 4000
     },
     created_at:{
-      type: 'string',
-      length: 30
+      type: 'datetime'
     },
     updated_at:{
-      type: 'string',
-      length: 30
+      type: 'datetime'
     }
   });
 };

@@ -8,8 +8,8 @@ const Race = function (race){
   this.total_duration = 0
   this.pacing = 0
   this.is_completed = 0
-  this.created_at = new Date().toISOString()
-  this.updated_at = new Date().toISOString()
+  this.created_at = new Date()
+  this.updated_at = new Date()
   this.error = []
   validate(this)
 }

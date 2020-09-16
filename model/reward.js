@@ -7,8 +7,8 @@ const Reward = function (reward, event_package_id, event_id){
   this.event_id = event_id
   this.event_package_id = event_package_id
   this.name = reward.name || ''
-  this.created_at = new Date().toISOString()
-  this.updated_at = new Date().toISOString()
+  this.created_at = new Date()
+  this.updated_at = new Date()
   this.error = []
   validate(this)
 }

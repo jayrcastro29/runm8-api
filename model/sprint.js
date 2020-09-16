@@ -13,8 +13,8 @@ const Sprint = function (sprint){
   this.duration = null
   this.pacing = null
   this.saving_type = sprint.saving_type || 'public'
-  this.created_at = new Date().toISOString()
-  this.updated_at = new Date().toISOString()
+  this.created_at = new Date()
+  this.updated_at = new Date()
   this.error = []
   validate(this)
 }
@@ -34,10 +34,10 @@ const validate = (self) => {
 }
 
 const computeDuration = (self) => {
-  start = new Date(self.started_at)
-  end = new Date(self.ended_at)
-  if(end <= start) self.error.push(responseMsg('ended_at').END_AFTER_START_ERROR)
-  self.duration = end.getTime() - start.getTime()
+  self.started_at = new Date(self.started_at)
+  self.ended_at = new Date(self.ended_at)
+  if(self.ended_at <= self.started_at) self.error.push(responseMsg('ended_at').END_AFTER_START_ERROR)
+  self.duration = self.ended_at.getTime() - self.started_at.getTime()
 }
 
 const computePacing = (self) => {

@@ -10,7 +10,8 @@ const pool = mysql.createPool({
   database: env.DB_NAME,
   port: env.DB_PORT,
   connectionLimit: 5,
-  connectTimeout: 10000 // 10 seconds
+  connectTimeout: 10000, // 10 seconds
+  timezone: 'UTC'
 });
 
 pool.query = util.promisify(pool.query)
