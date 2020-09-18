@@ -19,7 +19,8 @@ exports.up = function(db) {
     {
       type: 'string',
       notNull: true
-    });
+    }
+  );
 };
 
 exports.down = function(db) {

@@ -4,7 +4,7 @@ const eventRegService = require('./eventRegService')
 const helperService = require('./helperService')
 
 exports.saveEvent = async (event, packages, categories, images, rewardAttr) => {
-  const eventRes = await createEvent(event)
+  const eventRes = await createEvent(event, packages.list)
   if(eventRes.error) return await deleteEventOnError(event.id, eventRes)
 
   const categoryRes = await helperService.insert('event_category', categories.list)
@@ -94,8 +94,9 @@ const deleteEventOnError = async (id, error) => {
   return error
 }
 
-const createEvent = async (event) => {
+const createEvent = async (event, packages) => {
   try {
+    event.is_free = packages.reduce(function(initial,b) { return initial + b.package_fee }, 0) === 0
     delete event.error;
     return await pool.query('INSERT INTO event SET ?', event)
   } catch (error) {
