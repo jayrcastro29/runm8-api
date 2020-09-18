@@ -18,7 +18,7 @@ exports.getUserRegistration = async (eventId, userId) => {
 
 exports.getEventCategoryPackage = async (eventId, categoryId, packageId) => {
 	try {
-		const query = `SELECT * FROM event e LEFT JOIN event_category ec ON ec.event_id = e.id
+		const query = `SELECT e.* FROM event e LEFT JOIN event_category ec ON ec.event_id = e.id
 					LEFT JOIN event_package ep ON ep.event_id = e.id
 					WHERE e.id = ? AND ec.id = ? AND ep.id = ? AND now() >= reg_start_date AND now() <= reg_end_date`
 		const data = await pool.query(query, [eventId, categoryId, packageId])
