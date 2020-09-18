@@ -27,6 +27,7 @@ exports.joinEvent = async (eventParam, participant, race) => {
   const regData = await eventRegService.getUserRegistration(eventParam.event_id, eventParam.user_id)
   if(regData.error || regData.status === 409) return regData;
 
+  eventParam.is_registered = eventCategory.data.is_free
   const joinRes = await eventRegService.createEventRegistration(eventParam);
   if(joinRes.error) return joinRes;
 
