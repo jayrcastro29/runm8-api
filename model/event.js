@@ -11,6 +11,7 @@ const Event = function (event){
   this.reg_start_date = event.reg_start_date
   this.reg_end_date = event.reg_end_date
   this.active = 1
+  this.is_free = 0
   this.created_at = new Date()
   this.updated_at = new Date()
   this.error = []
