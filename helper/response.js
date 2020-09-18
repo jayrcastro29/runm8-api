@@ -39,8 +39,8 @@ module.exports = (field = '', field2 = '') => Object.freeze({
   INVALID_NATURAL_NUMBER: { field, message: 'Number should not have a negative value.' },
   INVALID_REWARD_TYPE: { field, message: 'Invalid reward type or reward type is not defined.' },
   ERROR_NOT_FOUND: { message: `${field} not found.`, status: 404 },
-  JOIN_EVENT_SUCCESSFUL: {
-    message: 'Event registration pending. Please check your email for the instruction to complete your event registration.',
+  EVENT_REGISTRATION_SUCCESSFUL: {
+    message: 'Event registration successful!',
     status: 200
   },
   INVALID_BOOLEAN_VALUE: { field, message: 'Invalid boolean value.'},
@@ -52,5 +52,9 @@ module.exports = (field = '', field2 = '') => Object.freeze({
   EMAIL_ALREADY_TAKEN: { status: 409, message: 'Email is already taken.' },
   EMAIL_AVAILABLE: { status: 200, message: 'Email is available.' },
   INVALID_MOBILE_NUMBER: { field, message: 'Invalid mobile number.'},
-  EVENT_REGISTRATION_PENDING: { status: 409, message: 'You have a pending registration with this event, please check your email for completion.' }
+  EXISTING_REGISTRATION_PENDING: { status: 409, message: 'You have a pending registration with this event, please check your email for completion.' },
+  EVENT_REGISTRATION_PENDING: {
+    message: 'Event registration pending. Please check your email for the instruction to complete your event registration.',
+    status: 200
+  }
 })

@@ -37,7 +37,10 @@ exports.joinEvent = async (eventParam, participant, race) => {
 	const raceREs = await helperService.singleInsert('race', race)
   if(raceREs.error) return raceREs;
 
-  return responseMsg().JOIN_EVENT_SUCCESSFUL
+  if(eventCategory.data.is_free){
+    return responseMsg().EVENT_REGISTRATION_SUCCESSFUL
+  }
+  return responseMsg().EVENT_REGISTRATION_PENDING
 }
 
 const updateUserRaces = async (sprint) => {
