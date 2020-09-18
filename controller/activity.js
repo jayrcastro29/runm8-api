@@ -25,7 +25,7 @@ exports.joinEvent = async (req, res) => {
   const joinRes = await activityService.joinEvent(eventReg, participant, race)
   if(joinRes.error) return res.status(joinRes.error.status).send(joinRes);
 
-  if(joinRes.status === 200){
+  if(joinRes.status === 202){
     let mail = { // monkey patch
       receiver: req.currentUser.email,
       subject: 'Complete Event Registration',

@@ -55,6 +55,6 @@ module.exports = (field = '', field2 = '') => Object.freeze({
   EXISTING_REGISTRATION_PENDING: { status: 409, message: 'You have a pending registration with this event, please check your email for completion.' },
   EVENT_REGISTRATION_PENDING: {
     message: 'Event registration pending. Please check your email for the instruction to complete your event registration.',
-    status: 200
+    status: 202
   }
 })
