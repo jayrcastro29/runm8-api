@@ -56,5 +56,6 @@ module.exports = (field = '', field2 = '') => Object.freeze({
   EVENT_REGISTRATION_PENDING: {
     message: 'Event registration pending. Please check your email for the instruction to complete your event registration.',
     status: 202
-  }
+  },
+  INVALID_BADGE_TYPE: { field, message: 'Invalid reward type or reward type is not defined.' }
 })

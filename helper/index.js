@@ -109,5 +109,9 @@ module.exports = {
     if(number === null || number === '') return false;
     const regex = /^(09|\+639)\d{9}$/
     return regex.test(number)
+  },
+  isBadgeType: function (type){
+    if(type === null || type === '') return false
+    return ['event_badge', 'challenge_badge'].includes(type)
   }
 }
