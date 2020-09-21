@@ -75,6 +75,10 @@ const Validation = function (data, error, field) {
     if(data !== undefined && !helper.isMobileNumber(data) ) error.push(responseMsg(field).INVALID_MOBILE_NUMBER)
     return this;
   }
+  this.badgeType = () => {
+    if(data !== undefined && !helper.isBadgeType(data) ) error.push(responseMsg(field).INVALID_BADGE_TYPE)
+    return this;
+  }
 }
 
 module.exports = Validation
