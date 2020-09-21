@@ -45,6 +45,20 @@ exports.getStats = async (userId) => {
   }
 }
 
+exports.getBadges = async (userId, limit, offset, filters) => {
+  try {
+    let filter = 'WHERE user_id = ?'
+    if(filters.type){
+      filter += ` AND badge_type = '${filters.type}'`
+    }
+    const query = `SELECT * FROM user_badge ${filter} ORDER BY created_at DESC LIMIT ? OFFSET ?`
+    const data = await pool.query(query, [userId, limit, offset])
+    return { status: 200, data, total_count: data.length }
+  } catch (error) {
+    return { error: { message: error.sqlMessage, status: 500 } }
+  }
+}
+
 const updatePerson = async (person, userId) => {
   try {
     return await pool.query('UPDATE person SET ? WHERE user_id = ?', [person, userId])

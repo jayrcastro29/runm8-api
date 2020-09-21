@@ -112,6 +112,6 @@ module.exports = {
   },
   isBadgeType: function (type){
     if(type === null || type === '') return false
-    return ['event_badge', 'challenge_badge'].includes(type)
+    return ['event', 'challenge'].includes(type)
   }
 }

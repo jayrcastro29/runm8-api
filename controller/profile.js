@@ -3,6 +3,7 @@ const Person = require('../model/person')
 const Address = require('../model/address')
 const ProfilePresenter = require('../presenter/profile')
 const responseMsg = require('../helper/response')
+const helper = require('../helper')
 const eventRegService = require('../services/eventRegService')
 
 exports.getProfile = async (req, res) => {
@@ -35,5 +36,16 @@ exports.getStats = async (req, res) => {
 
 exports.getRaces = async (req, res) => {
   const response = await eventRegService.getRaces(req.currentUser.id)
+  if(response.error) return res.status(response.error.status).send(response)
+  res.status(response.status).send(response)
+}
+
+exports.getBadges = async (req, res) => {
+  const filters = {
+    type: req.query.type || null
+  }
+  const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
+  const response = await profileService.getBadges(req.currentUser.id, limit, offset, filters)
+  if(response.error) return res.status(response.error.status).send(response)
   res.status(response.status).send(response)
 }

@@ -14,7 +14,8 @@ exports.createSprint = async (sprint) => {
   if(updateRace.error) return updateRace;
 
   if(updateRace.completedRaces.length > 0){
-    const badges = new BadgeList(updateRace.completedRaces, 'event_badge')
+    const badges = new BadgeList(updateRace.completedRaces, 'event')
+    if(badges.error.length > 0) return { error: { errors: badges.error, status: 200 } }
     const badgeRes = await helperService.insert('user_badge', badges.list)
     if(badgeRes.error) return badgeRes;
   }
