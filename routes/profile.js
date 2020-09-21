@@ -13,5 +13,7 @@ module.exports = (() => {
 
   route.get('/races', isAuth.authenticated, profile.getRaces )
 
+  route.get('/badges', isAuth.authenticated, profile.getBadges )
+
   return route;
 })();
