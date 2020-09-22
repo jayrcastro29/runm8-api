@@ -8,6 +8,7 @@ const Race = function (race){
   this.total_duration = 0
   this.pacing = 0
   this.is_completed = 0
+  this.completed_at = null
   this.created_at = new Date()
   this.updated_at = new Date()
   this.error = []
