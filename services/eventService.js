@@ -203,7 +203,7 @@ const getRewardImagesByEventId = async (eventId) => {
 }
 
 const getCategoriesByEventId = async (eventId) => {
-  const categoryFields = ['id', 'event_id', 'distance', 'badge_url']
+  const categoryFields = ['id', 'event_id', 'distance', 'badge_url as src']
   const categoryQuery = 'WHERE event_id = ? ORDER BY distance DESC'
   return await helperService.getAllFromTable(categoryFields, 'event_category', categoryQuery, [eventId])
 }
