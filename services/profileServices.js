@@ -51,7 +51,8 @@ exports.getBadges = async (userId, limit, offset, filters) => {
     if(filters.type){
       filter += ` AND badge_type = '${filters.type}'`
     }
-    const query = `SELECT * FROM user_badge ${filter} ORDER BY created_at DESC LIMIT ? OFFSET ?`
+    const query = `SELECT id, user_id, reference_id, name, image_url as src, badge_type, created_at, updated_at
+                  FROM user_badge ${filter} ORDER BY created_at DESC LIMIT ? OFFSET ?`
     const data = await pool.query(query, [userId, limit, offset])
     return { status: 200, data, total_count: data.length }
   } catch (error) {
