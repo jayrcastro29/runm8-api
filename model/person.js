@@ -9,7 +9,7 @@ const Person = function (person){
   this.last_name = person.last_name
   this.birthdate = person.birthdate
   this.avatar_url = person.avatar_url
-  this.gender = person.gender
+  this.gender = person.gender ? person.gender.toLowerCase() : ''
   this.mobile_number = person.mobile_number
   this.created_at = new Date()
   this.updated_at = new Date()
@@ -32,6 +32,7 @@ const validateInsert = (self) => {
   new Validation(self.avatar_url, self.error, 'avatar_url' ).URL()
   new Validation(self.gender, self.error, 'gender').gender().required()
   new Validation(self.mobile_number, self.error, 'mobile_number').mobileNumber().required()
+  if(self.error.length > 0) return
   initializeAvatar(self)
 }
 
@@ -45,7 +46,6 @@ const validateUpdate = (self) => {
 }
 
 const initializeAvatar = (self) => {
-  if(self.error.length > 0) return
   if(self.avatar_url === undefined || helper.isEmpty(self.avatar_url) ){
     self.avatar_url = self.gender === 'male' ?
       'https://res.cloudinary.com/carchie/image/upload/v1600854840/male_oawrg5.png'

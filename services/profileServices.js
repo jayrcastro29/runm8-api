@@ -69,12 +69,12 @@ const updatePerson = async (person, userId) => {
     let query = `UPDATE person SET ? WHERE user_id = ?`
     if(person.gender){
       query = `UPDATE person SET ?, avatar_url =
-                IF(avatar_url = '${INIT_AVATARS.female}' OR avatar_url = '${INIT_AVATARS.male}', '${INIT_AVATARS[person.gender]}', avatar_url)
+                IF(avatar_url = '${INIT_AVATARS.female}' OR avatar_url = '${INIT_AVATARS.male}'
+                    OR avatar_url is NULL OR avatar_url = 'undefined', '${INIT_AVATARS[person.gender]}', avatar_url)
               WHERE user_id = ?`
     }
     return await pool.query(query, [person, userId])
   } catch (error) {
-    console.log(error)
     return { error: { message: error.sqlMessage, status: 500 } }
   }
 }
