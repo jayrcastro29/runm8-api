@@ -32,6 +32,7 @@ const validateInsert = (self) => {
   new Validation(self.avatar_url, self.error, 'avatar_url' ).URL()
   new Validation(self.gender, self.error, 'gender').gender().required()
   new Validation(self.mobile_number, self.error, 'mobile_number').mobileNumber().required()
+  initializeAvatar(self)
 }
 
 const validateUpdate = (self) => {
@@ -41,6 +42,15 @@ const validateUpdate = (self) => {
   new Validation(self.avatar_url, self.error, 'avatar_url' ).URL()
   new Validation(self.gender, self.error, 'gender').gender()
   new Validation(self.mobile_number, self.error, 'mobile_number').mobileNumber()
+}
+
+const initializeAvatar = (self) => {
+  if(self.error.length > 0) return
+  if(self.avatar_url === undefined || helper.isEmpty(self.avatar_url) ){
+    self.avatar_url = self.gender === 'male' ?
+      'https://res.cloudinary.com/carchie/image/upload/v1600854840/male_oawrg5.png'
+      : 'https://res.cloudinary.com/carchie/image/upload/v1600854840/female_x8n2sf.png'
+  }
 }
 
 module.exports = Person

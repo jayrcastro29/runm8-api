@@ -20,7 +20,7 @@ const Validation = function (data, error, field) {
     return this;
   }
   this.URL = () => {
-    if(data !== undefined && !helper.isUrl(data)) error.push(responseMsg(field).INVALID_AVATAR_URL)
+    if(data !== undefined && data !== '' && !helper.isUrl(data)) error.push(responseMsg(field).INVALID_AVATAR_URL)
     return this;
   }
   this.date = () => {
