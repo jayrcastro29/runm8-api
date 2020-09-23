@@ -1,5 +1,9 @@
 const pool = require('../config/db')
 const responseMsg = require('../helper/response')
+const INIT_AVATARS = {
+  female: 'https://res.cloudinary.com/carchie/image/upload/v1600854840/female_x8n2sf.png',
+  male: 'https://res.cloudinary.com/carchie/image/upload/v1600854840/male_oawrg5.png'
+}
 
 exports.getProfile = async (userId) => {
   try {
@@ -62,8 +66,15 @@ exports.getBadges = async (userId, limit, offset, filters) => {
 
 const updatePerson = async (person, userId) => {
   try {
-    return await pool.query('UPDATE person SET ? WHERE user_id = ?', [person, userId])
+    let query = `UPDATE person SET ? WHERE user_id = ?`
+    if(person.gender){
+      query = `UPDATE person SET ?, avatar_url =
+                IF(avatar_url = '${INIT_AVATARS.female}' OR avatar_url = '${INIT_AVATARS.male}', '${INIT_AVATARS[person.gender]}', avatar_url)
+              WHERE user_id = ?`
+    }
+    return await pool.query(query, [person, userId])
   } catch (error) {
+    console.log(error)
     return { error: { message: error.sqlMessage, status: 500 } }
   }
 }

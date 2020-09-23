@@ -20,7 +20,7 @@ const Person = function (person){
   }
   this.validateUpdate = () => {
     validateUpdate(this)
-    let {id, updated_at, ...updateParams} = this;
+    let {id, created_at, ...updateParams} = this;
     return {...this.error, ...helper.sanitizeObj(updateParams)}
   }
 }
