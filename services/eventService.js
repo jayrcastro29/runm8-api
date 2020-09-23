@@ -42,7 +42,7 @@ exports.getEventDetail = async (eventId) => {
   const participantCount = await eventRegService.getParticipantTotal(eventId)
   if(participantCount.error) return participantCount;
 
-  const images = await getEventImagesByEventId(eventId)
+  const images = await this.getEventImagesByEventId(eventId)
   if(images.error) return images;
 
   const categories = await getCategoriesByEventId(eventId)
@@ -136,7 +136,7 @@ const getAllEvents = async (userId, limit, offset, filters) => {
 const setEventImages = async (events, tempEvents = []) => {
   let currentEvent = events[0]
 
-  const images = await getEventImagesByEventId(currentEvent.id)
+  const images = await this.getEventImagesByEventId(currentEvent.id)
   if(images.error) return images
 
   tempEvents.push({ ...currentEvent, ...{ images: images.data[0] }})
@@ -222,7 +222,7 @@ const getCategoriesByEventId = async (eventId) => {
   return await helperService.getAllFromTable(categoryFields, 'event_category', categoryQuery, [eventId])
 }
 
-const getEventImagesByEventId = async (eventId) => {
+exports.getEventImagesByEventId = async (eventId) => {
   const imgField = ['id', 'primary_ref_id as event_id', 'src', 'position']
   const imgQuery = 'WHERE type = "event" AND primary_ref_id = ? ORDER BY position ASC'
   return await helperService.getAllFromTable(imgField, 'image', imgQuery, [eventId])
