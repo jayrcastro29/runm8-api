@@ -2,6 +2,7 @@ const pool = require('../config/db')
 const responseMsg = require('../helper/response')
 const helper = require('../helper')
 const helperService = require('./helperService')
+const eventService = require('./eventService')
 
 exports.getUserRegistration = async (eventId, userId) => {
 	try{
@@ -42,18 +43,13 @@ exports.createEventRegistration = async (eventParam) => {
 }
 
 exports.getRaces = async (userId) => {
-	try {
-		const query = `SELECT r.id, er.id as event_registration_id, er.user_id, er.event_id, er.registration_number, er.event_category_id, er.event_package_id,
-									r.total_distance, r.total_duration, r.pacing, r.is_completed, e.title, e.start_date, e.end_date, ec.distance as goal
-									FROM event_registration er LEFT JOIN event e ON er.event_id = e.id
-									LEFT JOIN race r ON er.id = r.event_registration_id
-									LEFT JOIN event_category ec ON ec.id = er.event_category_id
-									WHERE er.user_id = ? AND er.is_registered = 1 ORDER BY e.start_date DESC;`
-		const data = await pool.query(query, [userId])
-		return { data, status: 200 }
-	} catch (error) {
-		return { error: { message: error.sqlMessage, status: 500 } }
-	}
+	const races = await getUserActiveRaces(userId);
+	if(races.error || races.data.length === 0) return races;
+
+	const racesWithImage = await getRaceEventImages(races.data, []);
+	if(racesWithImage.error) return racesWithImage;
+
+	return { data: racesWithImage, status: 200, total_count: racesWithImage.length };
 }
 
 exports.getEventParticipants = async (eventId, query) => {
@@ -79,4 +75,34 @@ exports.getParticipantTotal = async (eventId) => {
   } catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
   }
+}
+
+const getUserActiveRaces = async (userId) => {
+	try {
+		const query = `SELECT r.id, er.registration_number, er.id as event_registration_id, er.event_id, er.event_category_id, er.event_package_id,
+									r.total_distance, r.total_duration, r.pacing, r.is_completed, e.title, e.start_date, e.end_date, ec.distance as goal
+									FROM event_registration er LEFT JOIN event e ON er.event_id = e.id
+									LEFT JOIN race r ON er.id = r.event_registration_id
+									LEFT JOIN event_category ec ON ec.id = er.event_category_id
+									WHERE er.user_id = ? AND er.is_registered = 1 ORDER BY e.start_date DESC;`
+		const data = await pool.query(query, [userId])
+		return { data, status: 200, total_count: data.length }
+	} catch (error) {
+		return { error: { message: error.sqlMessage, status: 500 } }
+	}
+}
+
+const getRaceEventImages = async (races, tempRaces = []) => {
+  let currentEvent = races[0]
+
+  const images = await eventService.getEventImagesByEventId(currentEvent.event_id)
+  if(images.error) return images
+
+  tempRaces.push({ ...currentEvent, ...{ images: images.data }})
+
+  races.shift()
+  if(races.length !== 0) {
+    await getRaceEventImages(races, tempRaces)
+  }
+  return tempRaces
 }
