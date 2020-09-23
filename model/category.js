@@ -15,7 +15,7 @@ const Category = function (category, event_id){
 const validate = (self) => {
   new Validation(self.event_id, self.error, 'category.event_id').required().notEmpty()
   new Validation(self.distance, self.error, 'category.distance').required().notEmpty()
-  new Validation(self.badge_url, self.error, 'category.badge_url').URL()
+  new Validation(self.badge_url, self.error, 'category.badge_url').required().URL()
 }
 
 module.exports = Category
