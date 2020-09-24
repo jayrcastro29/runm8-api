@@ -8,6 +8,8 @@ module.exports = (() => {
   route.get('/leaderboards', isAuth.authenticated, user.getLeaderboards )
 
   route.post('/following/:user_id', isAuth.authenticated, user.followUser )
+  
+  route.delete('/following/:user_id', isAuth.authenticated, user.unfollowUser )
 
   return route;
 })();

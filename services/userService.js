@@ -40,6 +40,20 @@ exports.followUser = async (userRelation) => {
 	return responseMsg().USER_FOLLOWED_SUCCESSFUL
 }
 
+exports.unfollowUser = async (userId, followingId) => {
+	if(followingId === userId) return responseMsg().ERROR_UNFOLLOWING_SELF
+
+	const query = 'WHERE user_id = ? AND following_user_id = ?'
+	const isFollowed = await getUserRelation(userId, followingId);
+	if(isFollowed.error) return isFollowed;
+	if(isFollowed.data.length === 0) return responseMsg().ERROR_NOT_FOLLOWED
+
+	const unfollowRes = await helperService.deleteByQuery('user_relation', query, [userId, followingId])
+	if(unfollowRes.error) return unfollowRes;
+
+	return responseMsg().USER_UNFOLLOWED_SUCCESSFUL
+}
+
 const getUserRelation = async (userId, followingId) => {
 	try {
 		const query = 'SELECT * FROM user_relation WHERE user_id = ? AND following_user_id = ?'

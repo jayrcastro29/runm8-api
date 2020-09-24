@@ -24,3 +24,9 @@ exports.followUser = async (req, res) => {
   if(followRes.error) return res.status(followRes.error.status).send(followRes)
   res.status(followRes.status).send(followRes)
 }
+
+exports.unfollowUser = async (req, res) => {
+  const unfollowRes = await userService.unfollowUser(req.currentUser.id, req.params.user_id)
+  if(unfollowRes.error) return res.status(unfollowRes.error.status).send(unfollowRes)
+  res.status(unfollowRes.status).send(unfollowRes)
+}
