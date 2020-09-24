@@ -15,5 +15,9 @@ module.exports = (() => {
 
   route.get('/followers', isAuth.authenticated, user.getFollowers )
 
+  route.get('/following', isAuth.authenticated, user.getFollowing )
+
+  route.get('/friends', isAuth.authenticated, user.getFriends )
+
   return route;
 })();
