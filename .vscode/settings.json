@@ -1,3 +1,4 @@
 {
-    "search.seedOnFocus": true
+    "search.seedOnFocus": true,
+    "editor.tabSize": 2
 }
