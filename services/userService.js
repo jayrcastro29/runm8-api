@@ -1,4 +1,6 @@
 const pool = require('../config/db');
+const helperService = require('../services/helperService')
+const responseMsg = require('../helper/response')
 
 exports.getLeaderboards = async (userId, limit, offset, filters) => {
 	let { category, gender } = filters;
@@ -20,4 +22,30 @@ exports.getLeaderboards = async (userId, limit, offset, filters) => {
   }catch(error){
     return { error: { message: error.sqlMessage, status: 500 } }
   }
+}
+
+exports.followUser = async (userRelation) => {
+	let { following_user_id, user_id } = userRelation;
+	if(following_user_id === user_id) return responseMsg().ERROR_FOLLOWING_SELF
+	const userRes = await helperService.getByField('user', 'id', following_user_id, 'User')
+	if(userRes.error) return userRes;
+
+	const isFollowed = await getUserRelation(user_id, following_user_id);
+	if(isFollowed.error) return isFollowed;
+	if(isFollowed.data.length > 0) return responseMsg().USER_ALREADY_FOLLOWED
+
+	const followRes = await helperService.singleInsert('user_relation', userRelation)
+	if(followRes.error) return followRes;
+	
+	return responseMsg().USER_FOLLOWED_SUCCESSFUL
+}
+
+const getUserRelation = async (userId, followingId) => {
+	try {
+		const query = 'SELECT * FROM user_relation WHERE user_id = ? AND following_user_id = ?'
+		const data = await pool.query(query, [userId, followingId])
+		return { status: 200, data }
+	} catch (error) {
+    return { error: { message: error.sqlMessage, status: 500 } }
+	}
 }

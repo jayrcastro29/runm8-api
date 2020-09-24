@@ -5,7 +5,9 @@ const user = require('../controller/user')
 
 module.exports = (() => {
 
-  route.get('/leaderboards', isAuth.authenticated, isAuth.authorized(['user', 'admin']), user.getLeaderboards )
+  route.get('/leaderboards', isAuth.authenticated, user.getLeaderboards )
+
+  route.post('/following/:user_id', isAuth.authenticated, user.followUser )
 
   return route;
 })();

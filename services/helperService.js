@@ -14,7 +14,6 @@ exports.insert = async (table, data) => {
 	}
 }
 
-
 exports.singleInsert = async (table, data) => {
 	try {
 		const query = `INSERT INTO ${table} SET ?`
