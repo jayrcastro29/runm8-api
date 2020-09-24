@@ -1,5 +1,6 @@
 const userService = require('../services/userService')
 const helper = require('../helper')
+const friendService = require('../services/friendService')
 const UserRelation = require('../model/user_relation')
 
 exports.getLeaderboards = async (req, res) => {
@@ -16,17 +17,24 @@ exports.getLeaderboards = async (req, res) => {
 }
 
 exports.followUser = async (req, res) => {
-  const userRelation = new UserRelation({ user_id: req.currentUser.id, following_user_id: req.params.user_id })
+  const userRelation = new UserRelation({ follower_id: req.currentUser.id, user_id: req.params.user_id })
   if(userRelation.error.length > 0) return res.status(422).send({ status: 422, error: userRelation.error })
 
   delete userRelation.error;
-  const followRes = await userService.followUser(userRelation)
+  const followRes = await friendService.followUser(userRelation)
   if(followRes.error) return res.status(followRes.error.status).send(followRes)
   res.status(followRes.status).send(followRes)
 }
 
 exports.unfollowUser = async (req, res) => {
-  const unfollowRes = await userService.unfollowUser(req.currentUser.id, req.params.user_id)
+  const unfollowRes = await friendService.unfollowUser(req.currentUser.id, req.params.user_id)
   if(unfollowRes.error) return res.status(unfollowRes.error.status).send(unfollowRes)
   res.status(unfollowRes.status).send(unfollowRes)
+}
+
+exports.getFollowers = async (req, res) => {
+  const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
+  const followers = await friendService.getFollowers(req.currentUser.id, limit, offset)
+  if(followers.error) return res.status(followers.error.status).send(followers)
+  res.status(followers.status).send(followers)
 }

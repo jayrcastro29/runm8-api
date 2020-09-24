@@ -11,5 +11,9 @@ module.exports = (() => {
   
   route.delete('/following/:user_id', isAuth.authenticated, user.unfollowUser )
 
+  route.delete('/following/:user_id', isAuth.authenticated, user.unfollowUser )
+
+  route.get('/followers', isAuth.authenticated, user.getFollowers )
+
   return route;
 })();
