@@ -38,3 +38,17 @@ exports.getFollowers = async (req, res) => {
   if(followers.error) return res.status(followers.error.status).send(followers)
   res.status(followers.status).send(followers)
 }
+
+exports.getFollowing = async (req, res) => {
+  const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
+  const following = await friendService.getFollowing(req.currentUser.id, limit, offset)
+  if(following.error) return res.status(following.error.status).send(following)
+  res.status(following.status).send(following)
+}
+
+exports.getFriends = async (req, res) => {
+  const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
+  const friends = await friendService.getFriends(req.currentUser.id, limit, offset)
+  if(friends.error) return res.status(friends.error.status).send(friends)
+  res.status(friends.status).send(friends)
+}
