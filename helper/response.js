@@ -57,5 +57,8 @@ module.exports = (field = '', field2 = '') => Object.freeze({
     message: 'Event registration pending. Please check your email for the instruction to complete your event registration.',
     status: 202
   },
-  INVALID_BADGE_TYPE: { field, message: 'Invalid reward type or reward type is not defined.' }
+  INVALID_BADGE_TYPE: { field, message: 'Invalid reward type or reward type is not defined.' },
+  USER_FOLLOWED_SUCCESSFUL: { message: 'User followed successfully.', status: 200 },
+  USER_ALREADY_FOLLOWED: { message: 'You already followed this user.', status: 409 },
+  ERROR_FOLLOWING_SELF: { message: 'You cannot follow yourself.', status: 500 }
 })
