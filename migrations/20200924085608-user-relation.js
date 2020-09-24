@@ -16,11 +16,11 @@ exports.setup = function(options, seedLink) {
 
 exports.up = function(db) {
   return db.createTable('user_relation', {
-    user_id: {
+    follower_id: {
       type: 'string',
       notNull: true,
       foreignKey: {
-        name: 'user_relation_user_id_fk',
+        name: 'user_relation_follower_id_fk',
         table: 'user',
         rules: {
           onDelete: 'CASCADE',
@@ -29,7 +29,7 @@ exports.up = function(db) {
         mapping: 'id'
       }
     },
-    following_user_id: {
+    user_id: {
       notNull: true,
       type: 'string'
     },

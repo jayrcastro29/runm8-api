@@ -1,0 +1,59 @@
+const pool = require('../config/db');
+const helperService = require('../services/helperService')
+const responseMsg = require('../helper/response')
+
+exports.followUser = async (userRelation) => {
+	let { follower_id, user_id } = userRelation;
+	if(user_id === follower_id) return responseMsg().ERROR_FOLLOWING_SELF
+	const userRes = await helperService.getByField('user', 'id', user_id, 'User')
+	if(userRes.error) return userRes;
+
+	const isFollowed = await getUserRelation(follower_id, user_id);
+	if(isFollowed.error) return isFollowed;
+	if(isFollowed.data.length > 0) return responseMsg().USER_ALREADY_FOLLOWED
+
+	const followRes = await helperService.singleInsert('user_relation', userRelation)
+	if(followRes.error) return followRes;
+	
+	return responseMsg().USER_FOLLOWED_SUCCESSFUL
+}
+
+exports.unfollowUser = async (followerId, userId) => {
+	if(userId === followerId) return responseMsg().ERROR_UNFOLLOWING_SELF
+
+	const isFollowed = await getUserRelation(followerId, userId);
+	if(isFollowed.error) return isFollowed;
+	if(isFollowed.data.length === 0) return responseMsg().ERROR_NOT_FOLLOWED
+
+	const query = 'WHERE follower_id = ? AND user_id = ?'
+	const unfollowRes = await helperService.deleteByQuery('user_relation', query, [followerId, userId])
+	if(unfollowRes.error) return unfollowRes;
+
+	return responseMsg().USER_UNFOLLOWED_SUCCESSFUL
+}
+
+const getUserRelation = async (followerId, userId) => {
+	try {
+		const query = 'SELECT * FROM user_relation WHERE follower_id = ? AND user_id = ?'
+		const data = await pool.query(query, [followerId, userId])
+		return { status: 200, data }
+	} catch (error) {
+    return { error: { message: error.sqlMessage, status: 500 } }
+	}
+}
+
+exports.getFollowers = async (userId, limit, offset) => {
+  try {
+    const query = `SELECT ur.user_id, ur.follower_id, u.bib_number, p.first_name, p.last_name, p.avatar_url FROM user_relation ur
+                  LEFT JOIN user u ON ur.follower_id = u.id
+                  LEFT JOIN person p ON p.user_id = u.id
+                  WHERE ur.user_id = ? AND u.id NOT IN (
+                    SELECT user_id FROM user_relation WHERE user_id = u.id AND follower_id = ?
+                  )
+                  ORDER BY p.first_name ASC, p.last_name ASC LIMIT ? OFFSET ?`
+    const data = await pool.query(query, [userId, userId, limit, offset])
+    return { status: 200, data, total_count: data.length }
+  } catch (error) {
+    return { error: { message: error.sqlMessage, status: 500 } }
+  }
+}
