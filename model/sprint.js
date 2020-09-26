@@ -28,6 +28,7 @@ const validate = (self) => {
   new Validation(self.saving_type, self.error, 'saving_type').sprintType()
 
   if(self.error.length === 0){
+    self.distance = parseFloat(self.distance)
     computeDuration(self)
     computePacing(self)
   }
@@ -44,6 +45,7 @@ const computePacing = (self) => {
   let seconds = self.duration / 1000; // convert duration milliseconds to seconds
   let hours = seconds / 3600; // convert seconds to hours
   self.pacing = self.distance / hours;
+  console.log(self.pacing)
 }
 
 module.exports = Sprint
