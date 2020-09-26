@@ -84,7 +84,8 @@ const getUserActiveRaces = async (userId) => {
 									FROM event_registration er LEFT JOIN event e ON er.event_id = e.id
 									LEFT JOIN race r ON er.id = r.event_registration_id
 									LEFT JOIN event_category ec ON ec.id = er.event_category_id
-									WHERE er.user_id = ? AND er.is_registered = 1 ORDER BY e.start_date DESC;`
+									WHERE er.user_id = ? AND er.is_registered = 1 AND UTC_TIMESTAMP() >= e.start_date AND UTC_TIMESTAMP < e.end_date
+									ORDER BY e.start_date DESC;`
 		const data = await pool.query(query, [userId])
 		return { data, status: 200, total_count: data.length }
 	} catch (error) {
