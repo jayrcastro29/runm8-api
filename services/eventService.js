@@ -95,7 +95,7 @@ exports.getEventSprints = async (userId, eventId, limit, offset) => {
                   AND ((r.is_completed = 1 AND s.created_at <= r.completed_at) OR (r.is_completed = 0 AND r.completed_at is NULL))
                   ORDER BY s.created_at DESC LIMIT ? OFFSET ?;
 
-                  SELECT COALESCE(SUM(s.distance), 0) as total_distance, COALESCE(AVG(s.pacing), 0) as average_pacing
+                  SELECT ROUND(COALESCE(SUM(s.distance), 0), 2) as total_distance, ROUND(COALESCE(AVG(s.pacing), 0), 2) as average_pacing
                   FROM sprint s LEFT JOIN event e ON s.created_at >= e.start_date AND s.created_at <= e.end_date
                   LEFT JOIN event_registration er ON er.event_id = e.id
                   LEFT JOIN race r ON r.event_registration_id = er.id

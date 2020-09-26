@@ -38,7 +38,7 @@ exports.editProfile = async (person, address, userId) => {
 
 exports.getStats = async (userId) => {
   try {
-    const query = 'SELECT COUNT(id) as total_count, COALESCE(SUM(distance), 0) as total_distance, COALESCE(AVG(pacing), 0) as average_pacing FROM sprint WHERE user_id = ?'
+    const query = 'SELECT COUNT(id) as total_count, ROUND(COALESCE(SUM(distance), 0), 2) as total_distance, ROUND(COALESCE(AVG(pacing), 0), 2) as average_pacing FROM sprint WHERE user_id = ?'
     const data = await pool.query(query, userId)
     if(data.length === 0){
       return { error: responseMsg('Profile statistics').ERROR_NOT_FOUND }
