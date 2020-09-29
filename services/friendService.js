@@ -47,19 +47,16 @@ exports.getFollowers = async (userId, limit, offset) => {
     const query = `SELECT u.id, u.bib_number, p.first_name, p.last_name, p.avatar_url FROM user_relation ur
                   LEFT JOIN user u ON u.id = ur.follower_id
                   LEFT JOIN person p ON p.user_id = u.id
-                  WHERE ur.user_id = ? AND u.id NOT IN (
-                    SELECT user_id FROM user_relation WHERE user_id = u.id AND follower_id = ?
-                  )
+                  WHERE ur.user_id = ?
 									ORDER BY p.first_name ASC, p.last_name ASC LIMIT ? OFFSET ?;
 									
 									SELECT COUNT(*) as total_count FROM user_relation ur
                   LEFT JOIN user u ON u.id = ur.follower_id
                   LEFT JOIN person p ON p.user_id = u.id
-                  WHERE ur.user_id = ? AND u.id NOT IN (
-                    SELECT user_id FROM user_relation WHERE user_id = u.id AND follower_id = ?
-                  )
-                  ORDER BY p.first_name ASC, p.last_name ASC;`
-    const data = await pool.query(query, [userId, userId, limit, offset, userId, userId])
+                  WHERE ur.user_id = ?
+									ORDER BY p.first_name ASC, p.last_name ASC;`
+		//AND u.id NOT IN (SELECT user_id FROM user_relation WHERE user_id = u.id AND follower_id = ?)
+    const data = await pool.query(query, [userId, limit, offset, userId])
     return { status: 200, data: data[0], total_count: data[1][0].total_count, count: data[0].length }
   } catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
@@ -71,19 +68,16 @@ exports.getFollowing = async (userId, limit, offset) => {
 		const query = `SELECT u.id, u.bib_number, p.first_name, p.last_name, p.avatar_url FROM user_relation ur
 									LEFT JOIN user u ON u.id = ur.user_id
 									LEFT JOIN person p ON p.user_id = u.id
-									WHERE ur.follower_id = ? AND u.id NOT IN (
-										SELECT follower_id FROM user_relation WHERE user_id = ? AND follower_id = u.id
-									)
+									WHERE ur.follower_id = ?
 									ORDER BY p.first_name ASC, p.last_name ASC LIMIT ? OFFSET ?;
 									
 									SELECT COUNT(*) as total_count FROM user_relation ur
 									LEFT JOIN user u ON u.id = ur.user_id
 									LEFT JOIN person p ON p.user_id = u.id
-									WHERE ur.follower_id = ? AND u.id NOT IN (
-										SELECT follower_id FROM user_relation WHERE user_id = ? AND follower_id = u.id
-									)
+									WHERE ur.follower_id = ?
 									ORDER BY p.first_name ASC, p.last_name ASC;`
-		const data = await pool.query(query, [userId, userId, limit, offset, userId, userId])
+		// AND u.id NOT IN ( SELECT follower_id FROM user_relation WHERE user_id = ? AND follower_id = u.id )
+		const data = await pool.query(query, [userId, limit, offset, userId])
   	return { status: 200, data: data[0], total_count: data[1][0].total_count, count: data[0].length }
   } catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
