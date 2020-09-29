@@ -30,7 +30,7 @@ exports.getLeaderboards = async (userId, limit, offset, filters) => {
 										(SELECT @rank := 0 as rank) rank ) A
 									WHERE id = ?`
 		const data = await pool.query(query, [limit, offset, userId])
-		return { status: 200, data: data[0], my_rank: data[1][0], total_count: data[0].length }
+		return { status: 200, data: data[0], my_rank: data[1][0], page_count: data[0].length }
   }catch(error){
     return { error: { message: error.sqlMessage, status: 500 } }
   }
