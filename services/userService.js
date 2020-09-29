@@ -34,16 +34,16 @@ exports.getLeaderboards = async (userId, limit, offset, filters) => {
   }
 }
 
-exports.searchUser = async (currentUserId, keyword, limit, offset) => {
+exports.searchUser = async (authUserId, keyword, limit, offset) => {
 	try {
-		const query = `SELECT u.id, u.bib_number, p.first_name, p.last_name, p.avatar_url, IF(ur.follower_id, 1,0) as is_following FROM person p
+		const query = `SELECT u.id, u.bib_number, p.first_name, p.last_name, p.avatar_url, IF(ur.user_id, 1,0) as is_following FROM person p
 									LEFT JOIN user u ON p.user_id = u.id
 									LEFT JOIN (
 										SELECT * FROM user_relation WHERE follower_id = ?
 									) ur ON ur.user_id = u.id
 									WHERE active = 1 AND first_name LIKE '%${keyword}%' OR last_name LIKE '%${keyword}%' OR bib_number = ?
 									ORDER BY p.first_name ASC, p.last_name ASC LIMIT ? OFFSET ?;`
-		const data = await pool.query(query, [currentUserId, keyword, limit, offset])
+		const data = await pool.query(query, [authUserId, keyword, limit, offset])
 		return { status: 200, data, page_count: data.length }
 	} catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }

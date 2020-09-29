@@ -15,5 +15,7 @@ module.exports = (() => {
 
   route.get('/badges', isAuth.authenticated, profile.getBadges )
 
+  route.get('/:user_id', isAuth.authenticated, profile.getUserProfile )
+
   return route;
 })();

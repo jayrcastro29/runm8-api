@@ -16,8 +16,9 @@ const ProfilePresenter = function (data)  {
     province: data.province ,
     zipcode: data.zipcode ,
     last_login_date: data.last_login_date,
-    created_at: data.created_at,
-    updated_at: data.updated_at
+    followers: data.followers,
+    following: data.following,
+    is_following: data.is_following
   },
   this.status = 200
 }

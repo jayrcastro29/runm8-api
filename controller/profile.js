@@ -9,8 +9,14 @@ const eventRegService = require('../services/eventRegService')
 exports.getProfile = async (req, res) => {
   const response = await profileService.getProfile(req.currentUser.id)
   if(response.error) return res.status(response.error.status).send(response)
-  delete req.currentUser.id
-  const presenter = new ProfilePresenter({...response, ...req.currentUser})
+  const presenter = new ProfilePresenter(response.data)
+	res.status(200).send(presenter)
+}
+
+exports.getUserProfile = async (req, res) => {
+  const response = await profileService.getUserProfile(req.currentUser.id, req.params.user_id)
+  if(response.error) return res.status(response.error.status).send(response)
+  const presenter = new ProfilePresenter(response.data)
 	res.status(200).send(presenter)
 }
 
