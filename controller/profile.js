@@ -6,15 +6,8 @@ const responseMsg = require('../helper/response')
 const helper = require('../helper')
 const eventRegService = require('../services/eventRegService')
 
-exports.getProfile = async (req, res) => {
+exports.getMyProfile = async (req, res) => {
   const response = await profileService.getProfile(req.currentUser.id)
-  if(response.error) return res.status(response.error.status).send(response)
-  const presenter = new ProfilePresenter(response.data)
-	res.status(200).send(presenter)
-}
-
-exports.getUserProfile = async (req, res) => {
-  const response = await profileService.getUserProfile(req.currentUser.id, req.params.user_id)
   if(response.error) return res.status(response.error.status).send(response)
   const presenter = new ProfilePresenter(response.data)
 	res.status(200).send(presenter)
@@ -34,24 +27,53 @@ exports.editProfile = async (req, res) => {
 	res.status(response.status).send(response)
 }
 
-exports.getStats = async (req, res) => {
+exports.getMyStats = async (req, res) => {
   const response = await profileService.getStats(req.currentUser.id)
   if(response.error) return res.status(response.error.status).send(response)
   res.status(response.status).send(response)
 }
 
-exports.getRaces = async (req, res) => {
+exports.getMyRaces = async (req, res) => {
   const response = await eventRegService.getRaces(req.currentUser.id)
   if(response.error) return res.status(response.error.status).send(response)
   res.status(response.status).send(response)
 }
 
-exports.getBadges = async (req, res) => {
+exports.getMyBadges = async (req, res) => {
   const filters = {
     type: req.query.type || null
   }
   const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
   const response = await profileService.getBadges(req.currentUser.id, limit, offset, filters)
+  if(response.error) return res.status(response.error.status).send(response)
+  res.status(response.status).send(response)
+}
+
+exports.getUserProfile = async (req, res) => {
+  const response = await profileService.getUserProfile(req.currentUser.id, req.params.user_id)
+  if(response.error) return res.status(response.error.status).send(response)
+  const presenter = new ProfilePresenter(response.data)
+	res.status(200).send(presenter)
+}
+
+exports.getUserStats = async (req, res) => {
+  const response = await profileService.getStats(req.params.user_id)
+  if(response.error) return res.status(response.error.status).send(response)
+  res.status(response.status).send(response)
+}
+
+exports.getUserRaces = async (req, res) => {
+  const response = await eventRegService.getRaces(req.params.user_id)
+  if(response.error) return res.status(response.error.status).send(response)
+  res.status(response.status).send(response)
+}
+
+exports.getUserBadges = async (req, res) => {
+  const filters = {
+    type: req.query.type || null
+  }
+  const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
+  const response = await profileService.getBadges(req.params.user_id, limit, offset, filters)
   if(response.error) return res.status(response.error.status).send(response)
   res.status(response.status).send(response)
 }
