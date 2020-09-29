@@ -52,3 +52,10 @@ exports.getFriends = async (req, res) => {
   if(friends.error) return res.status(friends.error.status).send(friends)
   res.status(friends.status).send(friends)
 }
+
+exports.searchUser = async (req, res) => {
+  const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
+  const users = await userService.searchUser(req.currentUser.id, req.query.keyword, limit, offset)
+  if(users.error) return res.status(users.error.status).send(users)
+  res.status(users.status).send(users)
+}

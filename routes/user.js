@@ -19,5 +19,7 @@ module.exports = (() => {
 
   route.get('/friends', isAuth.authenticated, user.getFriends )
 
+  route.get('/search', isAuth.authenticated, user.searchUser )
+
   return route;
 })();
