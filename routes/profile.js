@@ -9,19 +9,19 @@ module.exports = (() => {
 
   route.put('/me', isAuth.authenticated, profile.editProfile )
 
-  route.get('/stats/me', isAuth.authenticated, profile.getMyStats )
+  route.get('/me/stats', isAuth.authenticated, profile.getMyStats )
 
-  route.get('/races/me', isAuth.authenticated, profile.getMyRaces )
+  route.get('/me/races', isAuth.authenticated, profile.getMyRaces )
 
-  route.get('/badges/me', isAuth.authenticated, profile.getMyBadges )
+  route.get('/me/badges', isAuth.authenticated, profile.getMyBadges )
 
-  route.get('/user/:user_id', isAuth.authenticated, profile.getUserProfile )
+  route.get('/:user_id', isAuth.authenticated, profile.getUserProfile )
 
-  route.get('/stats/:user_id', isAuth.authenticated, profile.getUserStats )
+  route.get('/:user_id/stats', isAuth.authenticated, profile.getUserStats )
 
-  route.get('/races/:user_id', isAuth.authenticated, profile.getUserRaces )
+  route.get('/:user_id/races', isAuth.authenticated, profile.getUserRaces )
 
-  route.get('/badges/:user_id', isAuth.authenticated, profile.getUserBadges )
+  route.get('/:user_id/badges', isAuth.authenticated, profile.getUserBadges )
 
   return route;
 })();
