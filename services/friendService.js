@@ -141,3 +141,19 @@ exports.searchFollowing = async (authUserId, keyword, limit, offset) => {
     return { error: { message: error.sqlMessage, status: 500 } }
 	}
 }
+
+exports.searchFriend = async (authUserId, keyword, limit, offset) => {
+	try {
+		const query = `SELECT u.id, u.bib_number, p.first_name, p.last_name, p.avatar_url FROM user_relation ur
+									LEFT JOIN user u ON u.id = ur.user_id
+									LEFT JOIN person p ON p.user_id = u.id
+									WHERE ur.follower_id = ? AND u.id IN (
+										SELECT follower_id FROM user_relation WHERE user_id = ? AND follower_id = u.id
+									) AND active = 1 AND first_name LIKE '%${keyword}%' OR last_name LIKE '%${keyword}%' OR bib_number = ?
+									ORDER BY p.first_name ASC, p.last_name ASC LIMIT ? OFFSET ?;`
+		const data = await pool.query(query, [authUserId, authUserId, keyword, limit, offset])
+		return { status: 200, data, page_count: data.length }
+	} catch (error) {
+    return { error: { message: error.sqlMessage, status: 500 } }
+	}
+}
