@@ -34,21 +34,21 @@ exports.unfollowUser = async (req, res) => {
 
 exports.getMyFollowers = async (req, res) => {
   const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
-  const followers = await friendService.getFollowers(req.currentUser.id, limit, offset)
+  const followers = await friendService.getMyFollowers(req.currentUser.id, limit, offset)
   if(followers.error) return res.status(followers.error.status).send(followers)
   res.status(followers.status).send(followers)
 }
 
 exports.getMyFollowing = async (req, res) => {
   const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
-  const following = await friendService.getFollowing(req.currentUser.id, limit, offset)
+  const following = await friendService.getMyFollowing(req.currentUser.id, limit, offset)
   if(following.error) return res.status(following.error.status).send(following)
   res.status(following.status).send(following)
 }
 
 exports.getMyFriends = async (req, res) => {
   const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
-  const friends = await friendService.getFriends(req.currentUser.id, limit, offset)
+  const friends = await friendService.getMyFriends(req.currentUser.id, limit, offset)
   if(friends.error) return res.status(friends.error.status).send(friends)
   res.status(friends.status).send(friends)
 }
@@ -60,23 +60,23 @@ exports.searchUser = async (req, res) => {
   res.status(users.status).send(users)
 }
 
-exports.searchFollower = async (req, res) => {
+exports.searchMyFollower = async (req, res) => {
   const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
-  const users = await friendService.searchFollower(req.currentUser.id, req.query.keyword, limit, offset)
+  const users = await friendService.searchMyFollower(req.currentUser.id, req.query.keyword, limit, offset)
   if(users.error) return res.status(users.error.status).send(users)
   res.status(users.status).send(users)
 }
 
-exports.searchFollowing = async (req, res) => {
+exports.searchMyFollowing = async (req, res) => {
   const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
-  const users = await friendService.searchFollowing(req.currentUser.id, req.query.keyword, limit, offset)
+  const users = await friendService.searchMyFollowing(req.currentUser.id, req.query.keyword, limit, offset)
   if(users.error) return res.status(users.error.status).send(users)
   res.status(users.status).send(users)
 }
 
-exports.searchFriend = async (req, res) => {
+exports.searchMyFriend = async (req, res) => {
   const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
-  const users = await friendService.searchFriend(req.currentUser.id, req.query.keyword, limit, offset)
+  const users = await friendService.searchMyFriend(req.currentUser.id, req.query.keyword, limit, offset)
   if(users.error) return res.status(users.error.status).send(users)
   res.status(users.status).send(users)
 }

@@ -17,6 +17,12 @@ module.exports = (() => {
 
   route.get('/me/friends', isAuth.authenticated, user.getMyFriends )
 
+  route.get('/me/followers/search', isAuth.authenticated, user.searchMyFollower )
+
+  route.get('/me/following/search', isAuth.authenticated, user.searchMyFollowing )
+
+  route.get('/me/friends/search', isAuth.authenticated, user.searchMyFriend )
+
   route.get('/:user_id/followers', isAuth.authenticated, user.getUserFollowers )
 
   route.get('/:user_id/following', isAuth.authenticated, user.getUserFollowing )
@@ -25,11 +31,7 @@ module.exports = (() => {
 
   route.get('/search', isAuth.authenticated, user.searchUser )
 
-  route.get('/followers/search', isAuth.authenticated, user.searchFollower )
-
-  route.get('/following/search', isAuth.authenticated, user.searchFollowing )
-
-  route.get('/friends/search', isAuth.authenticated, user.searchFriend )
+  
 
   return route;
 })();

@@ -42,7 +42,7 @@ const getUserRelation = async (followerId, userId) => {
 	}
 }
 
-exports.getFollowers = async (userId, limit, offset) => {
+exports.getMyFollowers = async (userId, limit, offset) => {
   try {
     const query = `SELECT u.id, u.bib_number, p.first_name, p.last_name, p.avatar_url, IF(following.user_id IS NOT NULL, 1, 0) as is_following FROM user_relation ur
                   LEFT JOIN user u ON u.id = ur.follower_id
@@ -66,7 +66,7 @@ exports.getFollowers = async (userId, limit, offset) => {
   }
 }
 
-exports.getFollowing = async (userId, limit, offset) => {
+exports.getMyFollowing = async (userId, limit, offset) => {
 	try {
 		const query = `SELECT u.id, u.bib_number, p.first_name, p.last_name, p.avatar_url FROM user_relation ur
 									LEFT JOIN user u ON u.id = ur.user_id
@@ -87,7 +87,7 @@ exports.getFollowing = async (userId, limit, offset) => {
   }
 }
 
-exports.getFriends = async (userId, limit, offset) => {
+exports.getMyFriends = async (userId, limit, offset) => {
 	try {
 		const query = `SELECT u.id, u.bib_number, p.first_name, p.last_name, p.avatar_url FROM user_relation ur
 									LEFT JOIN user u ON u.id = ur.user_id
@@ -111,7 +111,7 @@ exports.getFriends = async (userId, limit, offset) => {
   }
 }
 
-exports.searchFollower = async (authUserId, keyword, limit, offset) => {
+exports.searchMyFollower = async (authUserId, keyword, limit, offset) => {
 	try {
 		const query = `SELECT u.id, u.bib_number, p.first_name, p.last_name, p.avatar_url, IF(following.user_id IS NOT NULL, 1, 0) as is_following FROM user_relation ur
 									LEFT JOIN user u ON u.id = ur.follower_id
@@ -128,7 +128,7 @@ exports.searchFollower = async (authUserId, keyword, limit, offset) => {
 	}
 }
 
-exports.searchFollowing = async (authUserId, keyword, limit, offset) => {
+exports.searchMyFollowing = async (authUserId, keyword, limit, offset) => {
 	try {
 		const query = `SELECT u.id, u.bib_number, p.first_name, p.last_name, p.avatar_url FROM user_relation ur
 									LEFT JOIN user u ON u.id = ur.user_id
@@ -142,7 +142,7 @@ exports.searchFollowing = async (authUserId, keyword, limit, offset) => {
 	}
 }
 
-exports.searchFriend = async (authUserId, keyword, limit, offset) => {
+exports.searchMyFriend = async (authUserId, keyword, limit, offset) => {
 	try {
 		const query = `SELECT u.id, u.bib_number, p.first_name, p.last_name, p.avatar_url FROM user_relation ur
 									LEFT JOIN user u ON u.id = ur.user_id
