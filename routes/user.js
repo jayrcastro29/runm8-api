@@ -11,11 +11,17 @@ module.exports = (() => {
   
   route.delete('/following/:user_id', isAuth.authenticated, user.unfollowUser )
 
-  route.get('/followers', isAuth.authenticated, user.getFollowers )
+  route.get('/me/followers', isAuth.authenticated, user.getMyFollowers )
 
-  route.get('/following', isAuth.authenticated, user.getFollowing )
+  route.get('/me/following', isAuth.authenticated, user.getMyFollowing )
 
-  route.get('/friends', isAuth.authenticated, user.getFriends )
+  route.get('/me/friends', isAuth.authenticated, user.getMyFriends )
+
+  route.get('/:user_id/followers', isAuth.authenticated, user.getUserFollowers )
+
+  route.get('/:user_id/following', isAuth.authenticated, user.getUserFollowing )
+
+  route.get('/:user_id/friends', isAuth.authenticated, user.getUserFriends )
 
   route.get('/search', isAuth.authenticated, user.searchUser )
 
