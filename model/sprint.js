@@ -45,7 +45,6 @@ const computePacing = (self) => {
   let seconds = self.duration / 1000; // convert duration milliseconds to seconds
   let hours = seconds / 3600; // convert seconds to hours
   self.pacing = self.distance / hours;
-  console.log(self.pacing)
 }
 
 module.exports = Sprint

@@ -66,3 +66,10 @@ exports.searchFollower = async (req, res) => {
   if(users.error) return res.status(users.error.status).send(users)
   res.status(users.status).send(users)
 }
+
+exports.searchFollowing = async (req, res) => {
+  const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
+  const users = await friendService.searchFollowing(req.currentUser.id, req.query.keyword, limit, offset)
+  if(users.error) return res.status(users.error.status).send(users)
+  res.status(users.status).send(users)
+}
