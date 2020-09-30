@@ -36,7 +36,7 @@ exports.getLeaderboards = async (userId, limit, offset, filters) => {
 
 exports.searchUser = async (authUserId, keyword, limit, offset) => {
 	try {
-		const query = `SELECT u.id, u.bib_number, p.first_name, p.last_name, p.avatar_url, IF(ur.user_id, 1,0) as is_following FROM person p
+		const query = `SELECT u.id, u.bib_number, p.first_name, p.last_name, p.avatar_url, IF(ur.user_id IS NOT NULL, 1,0) as is_following FROM person p
 									LEFT JOIN user u ON p.user_id = u.id
 									LEFT JOIN (
 										SELECT * FROM user_relation WHERE follower_id = ?
