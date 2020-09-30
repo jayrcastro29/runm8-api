@@ -44,7 +44,7 @@ const getUserRelation = async (followerId, userId) => {
 
 exports.getFollowers = async (userId, limit, offset) => {
   try {
-    const query = `SELECT u.id, u.bib_number, p.first_name, p.last_name, p.avatar_url, IF(following.user_id, 1, 0) as is_following FROM user_relation ur
+    const query = `SELECT u.id, u.bib_number, p.first_name, p.last_name, p.avatar_url, IF(following.user_id IS NOT NULL, 1, 0) as is_following FROM user_relation ur
                   LEFT JOIN user u ON u.id = ur.follower_id
 									LEFT JOIN person p ON p.user_id = u.id
 									LEFT JOIN (
@@ -59,7 +59,7 @@ exports.getFollowers = async (userId, limit, offset) => {
                   WHERE ur.user_id = ?
 									ORDER BY p.first_name ASC, p.last_name ASC;`
 		//AND u.id NOT IN (SELECT user_id FROM user_relation WHERE user_id = u.id AND follower_id = ?)
-    const data = await pool.query(query, [userId, userId, limit, offset, userId])
+		const data = await pool.query(query, [userId, userId, limit, offset, userId])
     return { status: 200, data: data[0], total_count: data[1][0].total_count, count: data[0].length }
   } catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
@@ -113,7 +113,7 @@ exports.getFriends = async (userId, limit, offset) => {
 
 exports.searchFollower = async (authUserId, keyword, limit, offset) => {
 	try {
-		const query = `SELECT u.id, u.bib_number, p.first_name, p.last_name, p.avatar_url, IF(following.user_id, 1, 0) as is_following FROM user_relation ur
+		const query = `SELECT u.id, u.bib_number, p.first_name, p.last_name, p.avatar_url, IF(following.user_id IS NOT NULL, 1, 0) as is_following FROM user_relation ur
 									LEFT JOIN user u ON u.id = ur.follower_id
 									LEFT JOIN person p ON p.user_id = u.id
 									LEFT JOIN (
