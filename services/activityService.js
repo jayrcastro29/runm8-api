@@ -18,8 +18,12 @@ exports.createSprint = async (sprint) => {
   if(updateRace.completedRaces.length > 0){
     const badgeRes = await createBadge(Object.assign([], updateRace.completedRaces ));
     if(badgeRes.error) return badgeRes;
-    // const logRes = createCompletedEventLog(updateRace.completedRaces)
+    const finishLogs = await saveFinishEventLog(Object.assign([], updateRace.completedRaces ));
+    if(finishLogs.error) return finishLogs;
   }
+
+  const runLog = await createRunEventLog(sprint);
+  if(runLog.error) return runLog;
 
   return responseMsg().SPRINT_CREATED_SUCCESSFUL
 }
@@ -47,7 +51,7 @@ exports.joinEvent = async (eventParam, participant, race) => {
   if(raceREs.error) return raceREs;
 
   if(eventCategoryPack.data.is_free){
-    const logRes = await createJoinEventLog(eventParam, eventCategoryPack.data);
+    const logRes = await createJoinEventLog(eventParam.user_id, eventCategoryPack.data);
     if(logRes.error) return logRes;
     return responseMsg().EVENT_REGISTRATION_SUCCESSFUL
   }
@@ -84,14 +88,51 @@ const createBadge = async (completedRaces) => {
   return await helperService.insert('user_badge', badges.list)
 }
 
-const createJoinEventLog = async (event, data) => {
+const createJoinEventLog = async (userId, event) => {
   const logs = new ActivityLog({
-    user_id: event.user_id,
-    reference_id: event.event_id,
+    user_id: userId,
+    reference_id: event.id,
     log_type: 'join_event',
-    description: CONSTANTS().join_event(data.name)
+    description: CONSTANTS().join_event(event.name)
   })
-  if(logs.error.length > 0) return { status: 500, error: logs.error }
+  if(logs.error.length > 0) return { error: responseMsg('join_event').ERROR_CREATING_LOG }
   delete logs.error;
   return await helperService.singleInsert('activity_log', logs)
+}
+
+const createRunEventLog = async (sprint) => {
+  const log = new ActivityLog({
+    user_id: sprint.user_id,
+    reference_id: sprint.id,
+    log_type: 'finish_run',
+    description: CONSTANTS().finish_run(sprint.distance)
+  })
+  if(log.error.length > 0) return { error: responseMsg('finish_run').ERROR_CREATING_LOG }
+  delete log.error;
+  return await helperService.singleInsert('activity_log', log)
+}
+
+const saveFinishEventLog = async (races) => {
+  const raceLogs = createFinishEventLog(races);
+  if(raceLogs.error.length > 0) return { error: responseMsg('finish_event').ERROR_CREATING_LOG }
+  delete raceLogs.error;
+  return await helperService.insert('activity_log', raceLogs.logs)
+}
+
+const createFinishEventLog = (races, logs = [], error = []) => {
+  if(races.length === 0) return { error, logs };
+  let currentRace = races[0];
+  let log = new ActivityLog({
+    user_id: currentRace.user_id,
+    reference_id: currentRace.reference_id,
+    log_type: 'finish_event',
+    description: CONSTANTS().finish_event(currentRace.name)
+  })
+
+  error = [...error, ...log.error]
+  delete log.error;
+  logs.push(log)
+
+  races.shift()
+  return createFinishEventLog(races, logs, error)
 }
