@@ -52,16 +52,21 @@ exports.getRaces = async (userId) => {
 	return { data: racesWithImage, status: 200, total_count: racesWithImage.length };
 }
 
-exports.getEventParticipants = async (eventId, query) => {
+exports.getEventParticipants = async (authUserId, eventId, query) => {
 	let tempLimit = query.limit || 10
 	let tempPage = query.page || 1
 	let { limit, offset } = helper.limitPage(tempLimit, tempPage)
 	try {
-		const query = `SELECT u.id, u.bib_number, p.first_name, p.last_name, p.avatar_url FROM event_registration er
+		const query = `SELECT u.id, u.bib_number, p.first_name, p.last_name, p.avatar_url,
+										IF(following.user_id IS NOT NULL, 1, 0) as is_following,
+										IF(u.id = ?, 1, 0) as is_me FROM event_registration er
 									LEFT JOIN user u ON u.id = er.user_id
 									LEFT JOIN person p ON p.user_id = er.user_id
+									LEFT JOIN (
+										SELECT * FROM user_relation WHERE follower_id = ?
+									) following ON following.user_id = u.id
 									WHERE er.event_id = ? AND er.is_registered = 1 ORDER BY er.created_at DESC LIMIT ? OFFSET ?`
-		const data = await pool.query(query, [eventId, limit, offset])
+		const data = await pool.query(query, [authUserId, authUserId, eventId, limit, offset])
 		return { data, total_count: data.length, status: 200 }
 	} catch (error) {
 		return { error: { message: error.sqlMessage, status: 500 } }

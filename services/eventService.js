@@ -32,11 +32,11 @@ exports.getEvents = async (userId, limit, offset, filters) => {
   return { data, total_count: data.length, status: 200 }
 }
 
-exports.getEventDetail = async (eventId) => {
+exports.getEventDetail = async (authUserId, eventId) => {
   const event = await getEventById(eventId)
   if(event.error) return event;
 
-  const participants = await eventRegService.getEventParticipants(eventId, { limit: 10, page: 1 });
+  const participants = await eventRegService.getEventParticipants(authUserId, eventId, { limit: 10, page: 1 });
   if(participants.error) return participants;
 
   const participantCount = await eventRegService.getParticipantTotal(eventId)
