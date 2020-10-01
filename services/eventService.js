@@ -154,7 +154,7 @@ const setEventImages = async (events, tempEvents = []) => {
   const images = await this.getEventImagesByEventId(currentEvent.id)
   if(images.error) return images
 
-  tempEvents.push({ ...currentEvent, ...{ images: images.data[0] }})
+  tempEvents.push({ ...currentEvent, ...{ image: images.data[0] }})
 
   events.shift()
   if(events.length !== 0) {
