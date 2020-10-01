@@ -79,6 +79,10 @@ const Validation = function (data, error, field) {
     if(data !== undefined && !helper.isBadgeType(data) ) error.push(responseMsg(field).INVALID_BADGE_TYPE)
     return this;
   }
+  this.logType = () => {
+    if(data !== undefined && !helper.logType(data) ) error.push(responseMsg(field).INVALID_LOG_TYPE)
+    return this;
+  }
 }
 
 module.exports = Validation

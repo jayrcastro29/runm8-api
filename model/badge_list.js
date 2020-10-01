@@ -11,7 +11,7 @@ const BadgeList = function (badges, badge_type){
 
 const validate = (self) => {
   new Validation(self.badges, self.error, 'badges').required().array()
-  new Validation(self.badge_type, self.error, 'badge_type').required()
+  new Validation(self.badge_type, self.error, 'badge_type').badgeType().required()
   if(self.error.length > 0) return
   getList(self)
 }

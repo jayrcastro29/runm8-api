@@ -1,8 +1,10 @@
 const pool = require('../config/db');
 const responseMsg = require('../helper/response');
 const BadgeList = require('../model/badge_list');
+const ActivityLog = require('../model/activity_log');
 const eventRegService = require('./eventRegService')
 const helperService = require('./helperService')
+const CONSTANTS = require('../helper/constants')
 
 exports.createSprint = async (sprint) => {
   delete sprint.error;
@@ -14,10 +16,9 @@ exports.createSprint = async (sprint) => {
   if(updateRace.error) return updateRace;
 
   if(updateRace.completedRaces.length > 0){
-    const badges = new BadgeList(updateRace.completedRaces, 'event')
-    if(badges.error.length > 0) return { error: { errors: badges.error, status: 200 } }
-    const badgeRes = await helperService.insert('user_badge', badges.list)
+    const badgeRes = await createBadge(Object.assign([], updateRace.completedRaces ));
     if(badgeRes.error) return badgeRes;
+    // const logRes = createCompletedEventLog(updateRace.completedRaces)
   }
 
   return responseMsg().SPRINT_CREATED_SUCCESSFUL
@@ -29,13 +30,13 @@ exports.joinEvent = async (eventParam, participant, race) => {
   delete race.error;
 
   let { event_id, event_category_id, event_package_id } = eventParam;
-  const eventCategory = await eventRegService.getEventCategoryPackage(event_id, event_category_id, event_package_id);
-  if(eventCategory.error) return eventCategory;
+  const eventCategoryPack = await eventRegService.getEventCategoryPackage(event_id, event_category_id, event_package_id);
+  if(eventCategoryPack.error) return eventCategoryPack;
 
   const regData = await eventRegService.getUserRegistration(eventParam.event_id, eventParam.user_id)
   if(regData.error || regData.status === 409) return regData;
 
-  eventParam.is_registered = eventCategory.data.is_free
+  eventParam.is_registered = eventCategoryPack.data.is_free
   const joinRes = await eventRegService.createEventRegistration(eventParam);
   if(joinRes.error) return joinRes;
 
@@ -45,7 +46,9 @@ exports.joinEvent = async (eventParam, participant, race) => {
 	const raceREs = await helperService.singleInsert('race', race)
   if(raceREs.error) return raceREs;
 
-  if(eventCategory.data.is_free){
+  if(eventCategoryPack.data.is_free){
+    const logRes = await createJoinEventLog(eventParam, eventCategoryPack.data);
+    if(logRes.error) return logRes;
     return responseMsg().EVENT_REGISTRATION_SUCCESSFUL
   }
   return responseMsg().EVENT_REGISTRATION_PENDING
@@ -69,8 +72,26 @@ const updateUserRaces = async (sprint) => {
                   LEFT JOIN event_category ec ON ec.id = er.event_category_id
                   WHERE r.updated_at = @now AND er.user_id = @user_id AND r.is_completed = 1;`
     const data = await pool.query(query, [user_id, distance, duration])
-    return { completedRaces: data[data.length-1] }
+    return { completedRaces: data[data.length-1], status: 200 }
   }catch(error){
 		return { error: { message: error.sqlMessage, status: 500 } }
   }
+}
+
+const createBadge = async (completedRaces) => {
+  const badges = new BadgeList(completedRaces, 'event')
+  if(badges.error.length > 0) return { error: { errors: badges.error, status: 200 } }
+  return await helperService.insert('user_badge', badges.list)
+}
+
+const createJoinEventLog = async (event, data) => {
+  const logs = new ActivityLog({
+    user_id: event.user_id,
+    reference_id: event.event_id,
+    log_type: 'join_event',
+    description: CONSTANTS().join_event(data.name)
+  })
+  if(logs.error.length > 0) return { status: 500, error: logs.error }
+  delete logs.error;
+  return await helperService.singleInsert('activity_log', logs)
 }
