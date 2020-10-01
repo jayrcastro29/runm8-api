@@ -149,7 +149,7 @@ const getPersonalLogs = async (authUserId, limit, offset, type) => {
                   LEFT JOIN person p ON p.user_id = al.user_id
                   WHERE al.user_id = ? ${filter} ORDER BY created_at DESC LIMIT ? OFFSET ?;`
     const data = await pool.query(query, [authUserId, limit, offset])
-    return { status: 200, data, page_count: data.length }
+    return { status: 200, data, count: data.length }
   } catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
   }
@@ -173,7 +173,7 @@ const getFriendsMelogs = async (authUserId, limit, offset, type) => {
                   ) ${filter}
                   ORDER BY al.created_at DESC LIMIT ? OFFSET ?;`
     const data = await pool.query(query, [authUserId, authUserId, authUserId, authUserId, limit, offset])
-    return { status: 200, data, page_count: data.length }
+    return { status: 200, data, count: data.length }
   } catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
   }

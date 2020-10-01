@@ -17,7 +17,7 @@ exports.searchUser = async (authUserId, keyword, limit, offset) => {
 									WHERE first_name LIKE '%${keyword}%' OR last_name LIKE '%${keyword}%' OR bib_number = ?
 									ORDER BY p.first_name ASC, p.last_name ASC LIMIT ? OFFSET ?;`
 		const data = await pool.query(query, [authUserId, authUserId, keyword, limit, offset])
-		return { status: 200, data, page_count: data.length }
+		return { status: 200, data, count: data.length }
 	} catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
 	}
@@ -53,7 +53,7 @@ const getGlobalRanking = async (userId, limit, offset, filters) => {
 										) A
 									WHERE id = @user_id`
 		const data = await pool.query(query, [userId, limit, offset])
-		return { status: 200, my_rank: data[2][0], data: data[1], page_count: data[1].length }
+		return { status: 200, my_rank: data[2][0], data: data[1], count: data[1].length }
   }catch(error){
     return { error: { message: error.sqlMessage, status: 500 } }
   }
@@ -110,7 +110,7 @@ const getFriendsRanking = async (authUserId, limit, offset, filters) => {
 											) A
 										WHERE id = @user_id;`
 		const data = await pool.query(query, [authUserId, limit, offset])
-		return { status: 200, my_rank: data[2][0], data: data[1], page_count: data[1].length, }
+		return { status: 200, my_rank: data[2][0], data: data[1], count: data[1].length, }
 	} catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
 	}
