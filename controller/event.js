@@ -34,7 +34,7 @@ exports.getEvents = async (req, res) => {
 }
 
 exports.getEventDetail = async (req, res) => {
-  const eventRes = await eventService.getEventDetail(req.params.id)
+  const eventRes = await eventService.getEventDetail(req.currentUser.id, req.params.id)
   if(eventRes.error) return res.status(eventRes.error.status).send(eventRes)
   res.status(eventRes.status).send(eventRes)
 }
