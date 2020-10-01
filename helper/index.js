@@ -113,5 +113,9 @@ module.exports = {
   isBadgeType: function (type){
     if(type === null || type === '') return false
     return ['event', 'challenge'].includes(type)
-  }
+  },
+  logType: function (type){
+    if(type === null || type === '') return false
+    return ['join_event', 'finish_event', 'finish_run'].includes(type)
+  },
 }
