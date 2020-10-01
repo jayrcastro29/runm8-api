@@ -101,3 +101,24 @@ exports.getUserFriends = async (req, res) => {
   if(friends.error) return res.status(friends.error.status).send(friends)
   res.status(friends.status).send(friends)
 }
+
+exports.searchUserFollower = async (req, res) => {
+  const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
+  const users = await friendService.searchUserFollower(req.params.user_id, req.currentUser.id, req.query.keyword, limit, offset)
+  if(users.error) return res.status(users.error.status).send(users)
+  res.status(users.status).send(users)
+}
+
+exports.searchUserFollowing = async (req, res) => {
+  const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
+  const users = await friendService.searchUserFollowing(req.params.user_id, req.currentUser.id, req.query.keyword, limit, offset)
+  if(users.error) return res.status(users.error.status).send(users)
+  res.status(users.status).send(users)
+}
+
+exports.searchUserFriend = async (req, res) => {
+  const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
+  const users = await friendService.searchUserFriend(req.params.user_id, req.currentUser.id, req.query.keyword, limit, offset)
+  if(users.error) return res.status(users.error.status).send(users)
+  res.status(users.status).send(users)
+}

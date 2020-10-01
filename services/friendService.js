@@ -113,15 +113,17 @@ exports.getMyFriends = async (userId, limit, offset) => {
 
 exports.searchMyFollower = async (authUserId, keyword, limit, offset) => {
 	try {
-		const query = `SELECT u.id, u.bib_number, p.first_name, p.last_name, p.avatar_url, IF(following.user_id IS NOT NULL, 1, 0) as is_following FROM user_relation ur
-									LEFT JOIN user u ON u.id = ur.follower_id
-									LEFT JOIN person p ON p.user_id = u.id
+		const query = `SELECT u.id, u.bib_number, p.first_name, p.last_name, p.avatar_url,
+										IF(following.user_id IS NOT NULL, 1,0) as is_following FROM person p
+									LEFT JOIN user u ON p.user_id = u.id
 									LEFT JOIN (
 										SELECT * FROM user_relation WHERE follower_id = ?
 									) following ON following.user_id = u.id
-									WHERE ur.user_id = ? AND active = 1 AND first_name LIKE '%${keyword}%' OR last_name LIKE '%${keyword}%' OR bib_number = ?
+									WHERE (p.first_name LIKE '%${keyword}%' OR p.last_name LIKE '%${keyword}%' OR u.bib_number = ?) AND u.id IN (
+										SELECT follower_id FROM user_relation WHERE user_id = ?
+									)
 									ORDER BY p.first_name ASC, p.last_name ASC LIMIT ? OFFSET ?;`
-		const data = await pool.query(query, [authUserId, authUserId, keyword, limit, offset])
+		const data = await pool.query(query, [authUserId, keyword, authUserId, limit, offset])
 		return { status: 200, data, page_count: data.length }
 	} catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
@@ -130,12 +132,13 @@ exports.searchMyFollower = async (authUserId, keyword, limit, offset) => {
 
 exports.searchMyFollowing = async (authUserId, keyword, limit, offset) => {
 	try {
-		const query = `SELECT u.id, u.bib_number, p.first_name, p.last_name, p.avatar_url FROM user_relation ur
-									LEFT JOIN user u ON u.id = ur.user_id
-									LEFT JOIN person p ON p.user_id = ur.user_id
-									WHERE ur.follower_id = ? AND active = 1 AND first_name LIKE '%${keyword}%' OR last_name LIKE '%${keyword}%' OR bib_number = ?
+		const query = `SELECT u.id, u.bib_number, p.first_name, p.last_name, p.avatar_url FROM person p
+									LEFT JOIN user u ON p.user_id = u.id
+									WHERE (p.first_name LIKE '%${keyword}%' OR p.last_name LIKE '%${keyword}%' OR u.bib_number = ?) AND u.id IN (
+										SELECT user_id FROM user_relation WHERE follower_id = ?
+									)
 									ORDER BY p.first_name ASC, p.last_name ASC LIMIT ? OFFSET ?;`
-		const data = await pool.query(query, [authUserId, keyword, limit, offset])
+		const data = await pool.query(query, [keyword, authUserId, limit, offset])
 		return { status: 200, data, page_count: data.length }
 	} catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
@@ -147,9 +150,9 @@ exports.searchMyFriend = async (authUserId, keyword, limit, offset) => {
 		const query = `SELECT u.id, u.bib_number, p.first_name, p.last_name, p.avatar_url FROM user_relation ur
 									LEFT JOIN user u ON u.id = ur.user_id
 									LEFT JOIN person p ON p.user_id = u.id
-									WHERE ur.follower_id = ? AND u.id IN (
+									WHERE ur.follower_id = ? AND ur.user_id IN (
 										SELECT follower_id FROM user_relation WHERE user_id = ? AND follower_id = u.id
-									) AND active = 1 AND first_name LIKE '%${keyword}%' OR last_name LIKE '%${keyword}%' OR bib_number = ?
+									) AND (p.first_name LIKE '%${keyword}%' OR p.last_name LIKE '%${keyword}%' OR u.bib_number = ?)
 									ORDER BY p.first_name ASC, p.last_name ASC LIMIT ? OFFSET ?;`
 		const data = await pool.query(query, [authUserId, authUserId, keyword, limit, offset])
 		return { status: 200, data, page_count: data.length }
@@ -236,4 +239,65 @@ exports.getUserFriends = async (userId, authUserId, limit, offset) => {
   } catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
   }
+}
+
+exports.searchUserFollower = async (userId, authUserId, keyword, limit, offset) => {
+	try {
+		const query = `SELECT u.id, u.bib_number, p.first_name, p.last_name, p.avatar_url,
+										IF(following.user_id IS NOT NULL, 1,0) as is_following,
+										IF(u.id = ?, 1, 0) as is_me FROM person p
+									LEFT JOIN user u ON p.user_id = u.id
+									LEFT JOIN (
+										SELECT * FROM user_relation WHERE follower_id = ?
+									) following ON following.user_id = u.id
+									WHERE (p.first_name LIKE '%${keyword}%' OR p.last_name LIKE '%${keyword}%' OR u.bib_number = ?) AND u.id IN (
+										SELECT follower_id FROM user_relation WHERE user_id = ?
+									)
+									ORDER BY p.first_name ASC, p.last_name ASC LIMIT ? OFFSET ?;`
+		const data = await pool.query(query, [authUserId, authUserId, keyword, userId, limit, offset])
+		return { status: 200, data, page_count: data.length }
+	} catch (error) {
+    return { error: { message: error.sqlMessage, status: 500 } }
+	}
+}
+
+exports.searchUserFollowing = async (userId, authUserId, keyword, limit, offset) => {
+	try {
+		const query = `SELECT u.id, u.bib_number, p.first_name, p.last_name, p.avatar_url,
+										IF(following.user_id IS NOT NULL, 1,0) as is_following,
+										IF(u.id = ?, 1, 0) as is_me FROM person p
+									LEFT JOIN user u ON p.user_id = u.id
+									LEFT JOIN (
+										SELECT * FROM user_relation WHERE follower_id = ?
+									) following ON following.user_id = u.id
+									WHERE (p.first_name LIKE '%${keyword}%' OR p.last_name LIKE '%${keyword}%' OR u.bib_number = ?) AND u.id IN (
+										SELECT user_id FROM user_relation WHERE follower_id = ?
+									)
+									ORDER BY p.first_name ASC, p.last_name ASC LIMIT ? OFFSET ?;`
+		const data = await pool.query(query, [authUserId, authUserId, keyword, userId, limit, offset])
+		return { status: 200, data, page_count: data.length }
+	} catch (error) {
+    return { error: { message: error.sqlMessage, status: 500 } }
+	}
+}
+
+exports.searchUserFriend = async (userId, authUserId, keyword, limit, offset) => {
+	try {
+		const query = `SELECT u.id, u.bib_number, p.first_name, p.last_name, p.avatar_url,
+										IF(following.user_id IS NOT NULL, 1,0) as is_following,
+										IF(u.id = ?, 1, 0) as is_me FROM user_relation ur
+									LEFT JOIN user u ON u.id = ur.user_id
+									LEFT JOIN person p ON p.user_id = u.id
+									LEFT JOIN (
+										SELECT * FROM user_relation WHERE follower_id = ?
+									) following ON following.user_id = u.id
+									WHERE ur.follower_id = ? AND ur.user_id IN (
+										SELECT follower_id FROM user_relation WHERE user_id = ? AND follower_id = u.id
+									) AND (p.first_name LIKE '%${keyword}%' OR p.last_name LIKE '%${keyword}%' OR u.bib_number = ?)
+									ORDER BY p.first_name ASC, p.last_name ASC LIMIT ? OFFSET ?;`
+		const data = await pool.query(query, [authUserId, authUserId, userId, userId, keyword, limit, offset])
+		return { status: 200, data, page_count: data.length }
+	} catch (error) {
+    return { error: { message: error.sqlMessage, status: 500 } }
+	}
 }
