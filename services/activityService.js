@@ -58,6 +58,11 @@ exports.joinEvent = async (eventParam, participant, race) => {
   return responseMsg().EVENT_REGISTRATION_PENDING
 }
 
+exports.getActivityLogs = async (authUserId, limit, offset, filters) => {
+  if(filters.scope === 'everyone') return await getFriendsMelogs(authUserId, limit, offset, filters.type)
+  return await getPersonalLogs(authUserId, limit, offset, filters.type)
+}
+
 const updateUserRaces = async (sprint) => {
   try{
     let { user_id, distance, duration } = sprint;
@@ -135,4 +140,41 @@ const createFinishEventLog = (races, logs = [], error = []) => {
 
   races.shift()
   return createFinishEventLog(races, logs, error)
+}
+
+const getPersonalLogs = async (authUserId, limit, offset, type) => {
+  try {
+    let filter = type ? `AND log_type = '${type}'` : ''
+    const query = `SELECT al.*, p.avatar_url FROM activity_log al
+                  LEFT JOIN person p ON p.user_id = al.user_id
+                  WHERE al.user_id = ? ${filter} ORDER BY created_at DESC LIMIT ? OFFSET ?;`
+    const data = await pool.query(query, [authUserId, limit, offset])
+    return { status: 200, data, page_count: data.length }
+  } catch (error) {
+    return { error: { message: error.sqlMessage, status: 500 } }
+  }
+}
+
+const getFriendsMelogs = async (authUserId, limit, offset, type) => {
+  try {
+    let filter = type ? `AND log_type = '${type}'` : ''
+    const query = `SELECT al.*, p.avatar_url, p.first_name, p.last_name,
+                    IF(al.user_id = ?, 1, 0) as is_me FROM activity_log al
+                  LEFT JOIN person p ON p.user_id = al.user_id
+                  LEFT JOIN user u ON u.id = al.user_id
+                  WHERE (
+                    al.user_id = ? OR (
+                      al.user_id IN (
+                        SELECT follower_id FROM user_relation WHERE user_id = ?
+                      ) AND al.user_id IN (
+                        SELECT user_id FROM user_relation WHERE follower_id = ?
+                      )
+                    )
+                  ) ${filter}
+                  ORDER BY al.created_at DESC LIMIT ? OFFSET ?;`
+    const data = await pool.query(query, [authUserId, authUserId, authUserId, authUserId, limit, offset])
+    return { status: 200, data, page_count: data.length }
+  } catch (error) {
+    return { error: { message: error.sqlMessage, status: 500 } }
+  }
 }

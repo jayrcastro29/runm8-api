@@ -6,6 +6,7 @@ const emailService = new EmailService();
 const EventRegistration = require('../model/event_registration');
 const Participant = require('../model/participant');
 const Race = require('../model/race');
+const helper = require('../helper')
 
 exports.createSprint = async (req, res) => {
   const sprint = new Sprint({...req.body, ...{ user_id: req.currentUser.id } })
@@ -37,4 +38,15 @@ exports.joinEvent = async (req, res) => {
   }
 
   res.status(joinRes.status).send(joinRes)
+}
+
+exports.getActivityLogs = async (req, res) => {
+  const filter = {
+    type: req.query.type ? req.query.type : '',
+    scope: req.query.scope ? req.query.scope : ''
+  }
+  const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
+  const logs = await activityService.getActivityLogs(req.currentUser.id, limit, offset, filter)
+  if(logs.error) return res.status(logs.error.status).send(logs)
+  res.status(logs.status).send(logs)
 }
