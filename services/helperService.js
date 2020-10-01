@@ -4,7 +4,7 @@ const responseMsg = require('../helper/response')
 
 exports.insert = async (table, data) => {
 	try {
-		if(!Array.isArray(data) || !data || data.length === 0) return {}
+		if(!Array.isArray(data) || !data || data.length === 0) return { error: responseMsg().DATA_ARRAY_ERROR }
 		let keys = helper.getColumns(data[0])
 		let values = helper.getValues(data)
 
