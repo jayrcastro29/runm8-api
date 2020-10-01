@@ -124,7 +124,7 @@ exports.searchMyFollower = async (authUserId, keyword, limit, offset) => {
 									)
 									ORDER BY p.first_name ASC, p.last_name ASC LIMIT ? OFFSET ?;`
 		const data = await pool.query(query, [authUserId, keyword, authUserId, limit, offset])
-		return { status: 200, data, page_count: data.length }
+		return { status: 200, data, count: data.length }
 	} catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
 	}
@@ -139,7 +139,7 @@ exports.searchMyFollowing = async (authUserId, keyword, limit, offset) => {
 									)
 									ORDER BY p.first_name ASC, p.last_name ASC LIMIT ? OFFSET ?;`
 		const data = await pool.query(query, [keyword, authUserId, limit, offset])
-		return { status: 200, data, page_count: data.length }
+		return { status: 200, data, count: data.length }
 	} catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
 	}
@@ -155,7 +155,7 @@ exports.searchMyFriend = async (authUserId, keyword, limit, offset) => {
 									) AND (p.first_name LIKE '%${keyword}%' OR p.last_name LIKE '%${keyword}%' OR u.bib_number = ?)
 									ORDER BY p.first_name ASC, p.last_name ASC LIMIT ? OFFSET ?;`
 		const data = await pool.query(query, [authUserId, authUserId, keyword, limit, offset])
-		return { status: 200, data, page_count: data.length }
+		return { status: 200, data, count: data.length }
 	} catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
 	}
@@ -255,7 +255,7 @@ exports.searchUserFollower = async (userId, authUserId, keyword, limit, offset) 
 									)
 									ORDER BY p.first_name ASC, p.last_name ASC LIMIT ? OFFSET ?;`
 		const data = await pool.query(query, [authUserId, authUserId, keyword, userId, limit, offset])
-		return { status: 200, data, page_count: data.length }
+		return { status: 200, data, count: data.length }
 	} catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
 	}
@@ -275,7 +275,7 @@ exports.searchUserFollowing = async (userId, authUserId, keyword, limit, offset)
 									)
 									ORDER BY p.first_name ASC, p.last_name ASC LIMIT ? OFFSET ?;`
 		const data = await pool.query(query, [authUserId, authUserId, keyword, userId, limit, offset])
-		return { status: 200, data, page_count: data.length }
+		return { status: 200, data, count: data.length }
 	} catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
 	}
@@ -296,7 +296,7 @@ exports.searchUserFriend = async (userId, authUserId, keyword, limit, offset) =>
 									) AND (p.first_name LIKE '%${keyword}%' OR p.last_name LIKE '%${keyword}%' OR u.bib_number = ?)
 									ORDER BY p.first_name ASC, p.last_name ASC LIMIT ? OFFSET ?;`
 		const data = await pool.query(query, [authUserId, authUserId, userId, userId, keyword, limit, offset])
-		return { status: 200, data, page_count: data.length }
+		return { status: 200, data, count: data.length }
 	} catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
 	}
