@@ -2,7 +2,9 @@ const pool = require('../config/db');
 const responseMsg = require('../helper/response');
 const BadgeList = require('../model/badge_list');
 const ActivityLog = require('../model/activity_log');
+const ParticipantRewardList = require('../model/participant_reward_list');
 const eventRegService = require('./eventRegService')
+const eventService = require('./eventService')
 const helperService = require('./helperService')
 const CONSTANTS = require('../helper/constants')
 
@@ -28,7 +30,7 @@ exports.createSprint = async (sprint) => {
   return responseMsg().SPRINT_CREATED_SUCCESSFUL
 }
 
-exports.joinEvent = async (eventParam, participant, race) => {
+exports.joinEvent = async (eventParam, participant, race, rewards) => {
   delete eventParam.error;
   delete participant.error;
   delete race.error;
@@ -40,6 +42,9 @@ exports.joinEvent = async (eventParam, participant, race) => {
   const regData = await eventRegService.getUserRegistration(eventParam.event_id, eventParam.user_id)
   if(regData.error || regData.status === 409) return regData;
 
+  const rewardData = await createParticipantRewards(event_package_id, participant.id, rewards)
+  if(rewardData.error) return rewardData;
+
   eventParam.is_registered = eventCategoryPack.data.is_free
   const joinRes = await eventRegService.createEventRegistration(eventParam);
   if(joinRes.error) return joinRes;
@@ -49,6 +54,9 @@ exports.joinEvent = async (eventParam, participant, race) => {
 
 	const raceREs = await helperService.singleInsert('race', race)
   if(raceREs.error) return raceREs;
+
+  const rewardRes = helperService.insert('participant_reward', rewardData.list)
+  if(rewardRes.error) return rewardRes;
 
   if(eventCategoryPack.data.is_free){
     const logRes = await createJoinEventLog(eventParam.user_id, eventCategoryPack.data);
@@ -61,6 +69,30 @@ exports.joinEvent = async (eventParam, participant, race) => {
 exports.getActivityLogs = async (authUserId, limit, offset, filters) => {
   if(filters.scope === 'everyone') return await getFriendsMelogs(authUserId, limit, offset, filters.type)
   return await getPersonalLogs(authUserId, limit, offset, filters.type)
+}
+
+const createParticipantRewards = async (packageId, participantId, paramRewards) => {
+  const rewards = await eventService.getRewardsByPackageId(packageId);
+  if(rewards.error) return rewards
+
+  const err = await validateParticipantRewards(rewards.data, Object.assign([], paramRewards) )
+  if(err.error) return err
+
+  const participantRewards = new ParticipantRewardList({ list: paramRewards, participant_id: participantId })
+  if(participantRewards.error.length >0 ) return { error: { status: 422, error: participantRewards.error }}
+  delete participantRewards.error;
+  return participantRewards;
+}
+
+const validateParticipantRewards = async (rewards, paramRewards, error = []) => {
+  if(paramRewards.length === 0) return error.length === 0 ? {} : { error: { status: 422, error } }
+  let currentReward = paramRewards[0];
+  const result = rewards.find(a => a.id === currentReward.reward_id)
+  if (!result) {
+    error.push( { field: 'reward_id', message: `Invalid reward id: ${currentReward.reward_id}` })
+  }
+  paramRewards.shift();
+  return validateParticipantRewards(rewards, paramRewards, error)
 }
 
 const updateUserRaces = async (sprint) => {
