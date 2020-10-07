@@ -66,5 +66,6 @@ module.exports = (field = '', field2 = '') => Object.freeze({
   ERROR_UNFOLLOWING_SELF: { message: 'Cannot unfollow user.', status: 500 },
   INVALID_LOG_TYPE: { field, message: 'Invalid log type or log type is not defined.' },
   ERROR_CREATING_LOG: { message: `Error creating ${field} log.`, status: 500 },
-  DATA_ARRAY_ERROR: { message: 'Data should be in array type.', status: 500 } 
+  DATA_ARRAY_ERROR: { message: 'Data should be in array type.', status: 500 },
+  ANNOUNCEMENT_CREATED_SUCCESSFULLY: { message: 'Announcement has been created successfully.', status: 200 },
 })
