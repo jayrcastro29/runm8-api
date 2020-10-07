@@ -23,7 +23,7 @@ exports.joinEvent = async (req, res) => {
   const errors = [...eventReg.error, ...participant.error]
   if(errors.length > 0) return res.status(422).send({ error: errors, status: 422 })
 
-  const joinRes = await activityService.joinEvent(eventReg, participant, race)
+  const joinRes = await activityService.joinEvent(eventReg, participant, race, req.body.rewards)
   if(joinRes.error) return res.status(joinRes.error.status).send(joinRes);
 
   if(joinRes.status === 202){

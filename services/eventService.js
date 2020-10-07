@@ -164,7 +164,7 @@ const setEventImages = async (events, tempEvents = []) => {
 }
 
 const setPackageRewards = async (packages, tempPackages = []) => {
-  const rewards = await getRewardsByPackageId(packages[0].id)
+  const rewards = await this.getRewardsByPackageId(packages[0].id)
   if(rewards.error) return rewards
 
   const rewardAttribute = await setRewardAttrImg(rewards.data);
@@ -207,7 +207,7 @@ const getPackagesByEventId = async (eventId) => {
   return await helperService.getAllFromTable(packFields, 'event_package', query, [eventId])
 }
 
-const getRewardsByPackageId = async (packageId) => {
+exports.getRewardsByPackageId = async (packageId) => {
   const rewardFields = ['id', 'event_id', 'event_package_id', 'name']
   const query = 'WHERE event_package_id = ?'
   return await helperService.getAllFromTable(rewardFields, 'event_reward', query, [packageId])
