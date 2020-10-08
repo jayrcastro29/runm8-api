@@ -102,7 +102,7 @@ const deleteEventOnError = async (id, error) => {
 
 const createEvent = async (event, packages) => {
   try {
-    event.is_free = packages.reduce(function(initial,b) { return initial + b.package_fee }, 0) === 0
+    event.has_free_package = packages.find((package) => package.package_fee == 0) !== undefined ? 1 : 0
     delete event.error;
     return await pool.query('INSERT INTO event SET ?', event)
   } catch (error) {
