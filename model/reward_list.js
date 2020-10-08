@@ -12,7 +12,7 @@ const RewardList = function (package){
 }
 
 const validate = (self) => {
-  new Validation(self.rewards, self.error, 'package.rewards').required().array(1)
+  new Validation(self.rewards, self.error, 'package.rewards').array(0)
   if(self.rewards === undefined || self.rewards.length === 0) return
   if(new Set(self.rewards.map(item => item.name )).size !== self.rewards.length ){
     self.error.push(responseMsg('reward.name').DUPLICATE_VALUE_ERROR)
