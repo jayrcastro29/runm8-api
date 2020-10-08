@@ -14,14 +14,16 @@ exports.saveEvent = async (event, packages, categories, images, rewardAttr) => {
   const packagesRes = await helperService.insert('event_package', packages.list)
   if(packagesRes.error) return await deleteEventOnError(event.id, packagesRes)
 
-  const rewardRes = await helperService.insert('event_reward', rewardAttr.rewards)
-  if(rewardRes.error) return await deleteEventOnError(event.id, rewardRes)
+  if(rewardAttr.rewards.length > 0) {
+    const rewardRes = await helperService.insert('event_reward', rewardAttr.rewards)
+    if(rewardRes.error) return await deleteEventOnError(event.id, rewardRes)
+    
+    const attrRes = await helperService.insert('reward_attribute', rewardAttr.attributes)
+    if(attrRes.error) return await deleteEventOnError(event.id, attrRes)
+  }
   
   const imagesRes = await helperService.insert('image', [...images.list, ...rewardAttr.images])
   if(imagesRes.error) return await deleteEventOnError(event.id, imagesRes)
-
-  const attrRes = await helperService.insert('reward_attribute', rewardAttr.attributes)
-  if(attrRes.error) return await deleteEventOnError(event.id, attrRes)
 
   return responseMsg().EVENT_CREATED_SUCCESSFUL
 }
@@ -53,6 +55,8 @@ exports.getEventDetail = async (authUserId, eventId) => {
   const rewards = await getRewardImagesByEventId(eventId);
   if(rewards.error) return rewards;
 
+  let badges = categories.data.map( (data) => { return { src: data.src } })
+  
   return {
     data: {
       ...event.data,
@@ -60,7 +64,7 @@ exports.getEventDetail = async (authUserId, eventId) => {
       total_participants: participantCount.total_count,
       images: images.data,
       categories: categories.data,
-      entitlements: rewards.data },
+      entitlements: [...rewards.data, ...badges] },
     status: 200
   }
 }
@@ -110,8 +114,9 @@ const getAllEvents = async (userId, limit, offset, filters) => {
   let query = '';
   let filter = eventFilter(filters)
 
-  query = `SELECT e.*, er.is_registered FROM event e LEFT JOIN event_registration er ON er.user_id = ? AND e.id = er.event_id
-    ${filter} ORDER BY created_at DESC LIMIT ? OFFSET ?`
+  query = `SELECT e.*, COALESCE(er.is_registered, 0) as is_registered FROM event e
+          LEFT JOIN event_registration er ON er.user_id = ? AND e.id = er.event_id
+          ${filter} ORDER BY created_at DESC LIMIT ? OFFSET ?`
 
   try{
     const data = await pool.query(query, [userId, limit, offset])
@@ -142,14 +147,15 @@ const setPackageRewards = async (packages, tempPackages = []) => {
 
   const rewardAttribute = await setRewardAttrImg(rewards.data);
   if(rewardAttribute.error) return rewardAttribute
-
   tempPackages.push({...packages[0], rewards: rewardAttribute})
+
   packages.shift()
   if(packages.length !== 0) return await setPackageRewards(packages, tempPackages)
   return tempPackages
 }
 
 const setRewardAttrImg = async (rewards, tempRewardAttr = []) => {
+  if(rewards.length === 0) return tempRewardAttr
   const rewardAttribute = await getRewardAttrByRewardId(rewards[0].id)
   if(rewardAttribute.error) return rewardAttribute
 
@@ -199,7 +205,7 @@ const getRewardImagesByRewardId = async (rewardId) => {
 }
 
 const getRewardImagesByEventId = async (eventId) => {
-  const categoryFields = ['id', 'primary_ref_id as reward_id', 'secondary_ref_id as event_id', 'src', 'position']
+  const categoryFields = ['src']
   const categoryQuery = `WHERE secondary_ref_id = ? AND type = 'reward' ORDER BY position ASC`
   return await helperService.getAllFromTable(categoryFields, 'image', categoryQuery, [eventId])
 }

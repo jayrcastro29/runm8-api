@@ -63,7 +63,6 @@ const getRewardList = (packages, origPackages, rewards = [], attributes = [], im
   let tempAttributes = getAttributeList(merge([], tempReward.list), merge([], origPackages[0].rewards) )
   let tempImages = getImagesList(merge([], tempReward.list), merge([], origPackages[0].rewards) )
 
-
   error = [...error, ...tempReward.error, ...tempAttributes.error, ...tempImages.error]
   delete tempAttributes.error
   delete tempReward.error
