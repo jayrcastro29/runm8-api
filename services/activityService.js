@@ -92,7 +92,7 @@ exports.getEventSprints = async (userId, eventId, limit, offset) => {
       data: data[0],
       total_distance: data[1][0].total_distance,
       average_pacing: data[1][0].average_pacing,
-      total_count: data[0].length,
+      count: data[0].length,
       status: 200
     }
   } catch (error) {

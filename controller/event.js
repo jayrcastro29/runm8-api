@@ -7,6 +7,7 @@ const RewardList = require('../model/reward_list')
 const AttributeList = require('../model/attribute_list')
 var merge = require('lodash.merge');
 const helper = require('../helper')
+const eventRegService = require('../services/eventRegService')
 
 exports.createEvent = async (req, res) => {
   const event = new Event(req.body)
@@ -43,6 +44,16 @@ exports.getEventEntitlements = async (req, res) => {
   const eventRes = await eventService.getEventEntitlements(req.params.id)
   if(eventRes.error) return res.status(eventRes.error.status).send(eventRes)
   res.status(eventRes.status).send(eventRes)
+}
+
+exports.getEventParticipants = async (req, res) => {
+  const event = await eventService.getEventById(req.params.id)
+  if(event.error) return res.status(event.error.status).send(event)
+
+  let { limit, offset } = helper.limitPage(req.query.limit, req.query.page)
+  const participants = await eventRegService.getEventParticipants(req.currentUser.id, req.params.id, limit, offset);
+  if(participants.error) return res.status(participants.error.status).send(participants)
+  res.status(participants.status).send(participants)
 }
 
 const getRewardList = (packages, origPackages, rewards = [], attributes = [], images = [], error = []) => {
