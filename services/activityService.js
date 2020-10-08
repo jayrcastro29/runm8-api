@@ -11,13 +11,16 @@ const CONSTANTS = require('../helper/constants')
 exports.createSprint = async (sprint) => {
   delete sprint.error;
 
+  const isPublic = sprint.is_public;
+  delete sprint.is_public;
+
   const sprintRes = await helperService.singleInsert('sprint', sprint)
   if(sprintRes.error) return sprintRes;
 
   const updateRace = await updateUserRaces(sprint)
   if(updateRace.error) return updateRace;
 
-  const runLog = await createRunEventLog(sprint);
+  const runLog = await createRunEventLog(sprint, isPublic);
   if(runLog.error) return runLog;
 
   if(updateRace.completedRaces.length > 0){
@@ -176,12 +179,13 @@ const createJoinEventLog = async (userId, event) => {
   return await helperService.singleInsert('activity_log', logs)
 }
 
-const createRunEventLog = async (sprint) => {
+const createRunEventLog = async (sprint, isPublic) => {
   const log = new ActivityLog({
     user_id: sprint.user_id,
     reference_id: sprint.id,
     log_type: 'finish_run',
-    description: CONSTANTS().finish_run(sprint.distance)
+    description: CONSTANTS().finish_run(sprint.distance),
+    is_public: isPublic
   })
   if(log.error.length > 0) return { error: responseMsg('finish_run').ERROR_CREATING_LOG }
   delete log.error;
@@ -235,10 +239,12 @@ const getFriendsMelogs = async (authUserId, limit, offset, type) => {
                   LEFT JOIN user u ON u.id = al.user_id
                   WHERE (
                     al.user_id = ? OR (
-                      al.user_id IN (
-                        SELECT follower_id FROM user_relation WHERE user_id = ?
-                      ) AND al.user_id IN (
-                        SELECT user_id FROM user_relation WHERE follower_id = ?
+                      al.is_public = 1 AND (
+                        al.user_id IN (
+                          SELECT follower_id FROM user_relation WHERE user_id = ?
+                        ) AND al.user_id IN (
+                          SELECT user_id FROM user_relation WHERE follower_id = ?
+                        )
                       )
                     )
                   ) ${filter}
