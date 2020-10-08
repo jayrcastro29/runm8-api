@@ -18,7 +18,8 @@ exports.getUserRegistration = async (eventId, userId) => {
 
 exports.getEventCategoryPackage = async (eventId, categoryId, packageId) => {
 	try {
-		const query = `SELECT e.*, CONCAT('(', ROUND(ec.distance), 'K) ', e.title) as name FROM event e LEFT JOIN event_category ec ON ec.event_id = e.id
+		const query = `SELECT e.*, CONCAT('(', ROUND(ec.distance), 'K) ', e.title) as name, ep.package_fee FROM event e
+					LEFT JOIN event_category ec ON ec.event_id = e.id
 					LEFT JOIN event_package ep ON ep.event_id = e.id
 					WHERE e.id = ? AND ec.id = ? AND ep.id = ? AND UTC_TIMESTAMP() >= e.reg_start_date AND UTC_TIMESTAMP() <= e.reg_end_date`
 		const data = await pool.query(query, [eventId, categoryId, packageId])

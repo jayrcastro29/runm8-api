@@ -13,7 +13,7 @@ const validate = (images, primary_id, secondary_id, type, isOptional, self) => {
   if(isOptional === 'required'){
     new Validation(images, self.error, 'event.images').required().array(1)
   }else{
-    if(images === undefined && images.length === 0) return
+    if(images === undefined || images.length === 0) return
     new Validation(images, self.error, 'event.images').array()
   }
 
