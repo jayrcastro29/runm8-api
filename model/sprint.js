@@ -12,7 +12,7 @@ const Sprint = function (sprint){
   this.distance = sprint.distance
   this.duration = sprint.duration
   this.pacing = null
-  this.saving_type = sprint.saving_type || 'public'
+  this.is_public = sprint.is_public === undefined ? 1 : 0
   this.created_at = new Date()
   this.updated_at = new Date()
   this.error = []
@@ -26,7 +26,7 @@ const validate = (self) => {
   new Validation(self.end_location, self.error, 'end_location').latLng()
   new Validation(self.distance, self.error, 'distance').required().naturalNumber()
   new Validation(self.duration, self.error, 'duration').required().naturalNumber()
-  new Validation(self.saving_type, self.error, 'saving_type').sprintType()
+  new Validation(self.is_public, self.error, 'is_public').boolean()
 
   if(self.error.length === 0){
     computePacing(self)
