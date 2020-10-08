@@ -34,7 +34,7 @@ exports.getEvents = async (userId, limit, offset, filters) => {
 }
 
 exports.getEventDetail = async (authUserId, eventId) => {
-  const event = await getEventById(eventId)
+  const event = await this.getEventById(eventId)
   if(event.error) return event;
 
 	let { limit, offset } = helper.limitPage()
@@ -66,7 +66,7 @@ exports.getEventDetail = async (authUserId, eventId) => {
 }
 
 exports.getEventEntitlements = async (eventId) => {
-  const event = await getEventById(eventId)
+  const event = await this.getEventById(eventId)
   if(event.error) return event;
 
   const categories = await getCategoriesByEventId(eventId)
@@ -162,7 +162,7 @@ const setRewardAttrImg = async (rewards, tempRewardAttr = []) => {
   return tempRewardAttr
 }
 
-const getEventById = async (eventId) => {
+exports.getEventById = async (eventId) => {
   try{
     const data = await pool.query('SELECT * FROM event WHERE id = ?', [eventId])
     if(data.length === 0){

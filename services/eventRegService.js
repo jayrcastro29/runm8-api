@@ -63,7 +63,7 @@ exports.getEventParticipants = async (authUserId, eventId, limit, offset) => {
 									) following ON following.user_id = u.id
 									WHERE er.event_id = ? AND er.is_registered = 1 ORDER BY er.created_at DESC LIMIT ? OFFSET ?`
 		const data = await pool.query(query, [authUserId, authUserId, eventId, limit, offset])
-		return { data, total_count: data.length, status: 200 }
+		return { data, count: data.length, status: 200 }
 	} catch (error) {
 		return { error: { message: error.sqlMessage, status: 500 } }
 	}
