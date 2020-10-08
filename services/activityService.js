@@ -17,6 +17,9 @@ exports.createSprint = async (sprint) => {
   const updateRace = await updateUserRaces(sprint)
   if(updateRace.error) return updateRace;
 
+  const runLog = await createRunEventLog(sprint);
+  if(runLog.error) return runLog;
+
   if(updateRace.completedRaces.length > 0){
     const badgeRes = await createBadge(Object.assign([], updateRace.completedRaces ));
     if(badgeRes.error) return badgeRes;
@@ -24,10 +27,17 @@ exports.createSprint = async (sprint) => {
     if(finishLogs.error) return finishLogs;
   }
 
-  const runLog = await createRunEventLog(sprint);
-  if(runLog.error) return runLog;
-
   return responseMsg().SPRINT_CREATED_SUCCESSFUL
+}
+
+exports.getAllSprints = async (authUserId, limit, offset) => {
+  try {
+    const query = `SELECT * FROM sprint WHERE user_id = ? ORDER BY created_at DESC LIMIT ? OFFSET ?;`
+    const data = await pool.query(query, [authUserId, limit, offset]);
+    return { status: 200, data, count: data.length }
+  } catch (error) {
+		return { error: { message: error.sqlMessage, status: 500 } }
+  }
 }
 
 exports.joinEvent = async (eventParam, participant, race, rewards) => {

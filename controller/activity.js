@@ -16,6 +16,13 @@ exports.createSprint = async (req, res) => {
   res.status(sprintRes.status).send(sprintRes)
 }
 
+exports.getAllSprints = async (req, res) => {
+  const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
+  const sprints = await activityService.getAllSprints(req.currentUser.id, limit, offset)
+  if(sprints.error) return res.status(sprints.error.status).send(sprints)
+  res.status(sprints.status).send(sprints)
+}
+
 exports.joinEvent = async (req, res) => {
   const eventReg = new EventRegistration({...req.params, ...{ user_id: req.currentUser.id } })
   const participant = new Participant({...req.body, ...{ event_registration_id: eventReg.id } })
