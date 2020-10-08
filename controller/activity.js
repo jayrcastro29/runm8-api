@@ -50,3 +50,10 @@ exports.getActivityLogs = async (req, res) => {
   if(logs.error) return res.status(logs.error.status).send(logs)
   res.status(logs.status).send(logs)
 }
+
+exports.getEventSprints = async (req, res) => {
+  const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
+  const response = await activityService.getEventSprints(req.currentUser.id, req.params.id, limit, offset)
+  if(response.error) return res.status(response.error.status).send(response)
+  res.status(response.status).send(response)
+}

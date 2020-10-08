@@ -2,6 +2,7 @@ const pool = require('../config/db');
 const responseMsg = require('../helper/response')
 const eventRegService = require('./eventRegService')
 const helperService = require('./helperService')
+const helper = require('../helper')
 
 exports.saveEvent = async (event, packages, categories, images, rewardAttr) => {
   const eventRes = await createEvent(event, packages.list)
@@ -36,7 +37,8 @@ exports.getEventDetail = async (authUserId, eventId) => {
   const event = await getEventById(eventId)
   if(event.error) return event;
 
-  const participants = await eventRegService.getEventParticipants(authUserId, eventId, { limit: 10, page: 1 });
+	let { limit, offset } = helper.limitPage()
+  const participants = await eventRegService.getEventParticipants(authUserId, eventId, limit, offset);
   if(participants.error) return participants;
 
   const participantCount = await eventRegService.getParticipantTotal(eventId)
@@ -83,35 +85,6 @@ exports.getEventEntitlements = async (eventId) => {
     },
     total_count: data.length,
     status: 200
-  }
-}
-
-exports.getEventSprints = async (userId, eventId, limit, offset) => {
-  try {
-    const query = `SELECT s.* FROM sprint s LEFT JOIN event e ON s.created_at >= e.start_date AND s.created_at <= e.end_date
-                  LEFT JOIN event_registration er ON er.event_id = e.id
-                  LEFT JOIN race r ON r.event_registration_id = er.id
-                  WHERE s.user_id = ? AND e.id = ? AND UTC_TIMESTAMP() >= e.start_date AND UTC_TIMESTAMP() <= e.end_date
-                  AND ((r.is_completed = 1 AND s.created_at <= r.completed_at) OR (r.is_completed = 0 AND r.completed_at is NULL))
-                  ORDER BY s.created_at DESC LIMIT ? OFFSET ?;
-
-                  SELECT ROUND(COALESCE(SUM(s.distance), 0), 2) as total_distance, ROUND(COALESCE(AVG(s.pacing), 0), 2) as average_pacing
-                  FROM sprint s LEFT JOIN event e ON s.created_at >= e.start_date AND s.created_at <= e.end_date
-                  LEFT JOIN event_registration er ON er.event_id = e.id
-                  LEFT JOIN race r ON r.event_registration_id = er.id
-                  WHERE s.user_id = ? AND e.id = ? AND UTC_TIMESTAMP() >= e.start_date AND UTC_TIMESTAMP() <= e.end_date
-                  AND ((r.is_completed = 1 AND s.created_at <= r.completed_at) OR (r.is_completed = 0 AND r.completed_at is NULL))
-                  ORDER BY s.created_at DESC;`
-    const data = await pool.query(query, [userId, eventId, limit, offset, userId, eventId,])
-    return {
-      data: data[0],
-      total_distance: data[1][0].total_distance,
-      average_pacing: data[1][0].average_pacing,
-      total_count: data[0].length,
-      status: 200
-    }
-  } catch (error) {
-		return { error: { message: error.sqlMessage, status: 500 } }
   }
 }
 

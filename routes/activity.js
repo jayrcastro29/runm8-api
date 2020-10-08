@@ -13,5 +13,7 @@ module.exports = (() => {
 
   route.get('/logs', isAuth.authenticated, isAuth.authorized(['user', 'admin']), activity.getActivityLogs )
   
+  route.get('/race/:id', isAuth.authenticated, isAuth.authorized(['user', 'admin']), activity.getEventSprints )
+
   return route;
 })();

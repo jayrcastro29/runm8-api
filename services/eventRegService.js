@@ -1,6 +1,5 @@
 const pool = require('../config/db')
 const responseMsg = require('../helper/response')
-const helper = require('../helper')
 const helperService = require('./helperService')
 const eventService = require('./eventService')
 
@@ -52,10 +51,7 @@ exports.getRaces = async (userId) => {
 	return { data: racesWithImage, status: 200, total_count: racesWithImage.length };
 }
 
-exports.getEventParticipants = async (authUserId, eventId, query) => {
-	let tempLimit = query.limit || 10
-	let tempPage = query.page || 1
-	let { limit, offset } = helper.limitPage(tempLimit, tempPage)
+exports.getEventParticipants = async (authUserId, eventId, limit, offset) => {
 	try {
 		const query = `SELECT u.id, u.bib_number, p.first_name, p.last_name, p.avatar_url,
 										IF(following.user_id IS NOT NULL, 1, 0) as is_following,

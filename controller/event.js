@@ -45,13 +45,6 @@ exports.getEventEntitlements = async (req, res) => {
   res.status(eventRes.status).send(eventRes)
 }
 
-exports.getEventSprints = async (req, res) => {
-  const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
-  const response = await eventService.getEventSprints(req.currentUser.id, req.params.id, limit, offset)
-  if(response.error) return res.status(response.error.status).send(response)
-  res.status(response.status).send(response)
-}
-
 const getRewardList = (packages, origPackages, rewards = [], attributes = [], images = [], error = []) => {
   if(packages.length === 0) return { rewards, attributes, images, error };
 
