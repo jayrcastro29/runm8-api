@@ -55,7 +55,7 @@ exports.joinEvent = async (eventParam, participant, race, rewards) => {
   const rewardData = await createParticipantRewards(event_package_id, participant.id, rewards)
   if(rewardData.error) return rewardData;
 
-  eventParam.is_registered = eventCategoryPack.data.is_free
+  eventParam.is_registered = eventCategoryPack.data.package_fee === 0
   const joinRes = await eventRegService.createEventRegistration(eventParam);
   if(joinRes.error) return joinRes;
 
@@ -68,7 +68,7 @@ exports.joinEvent = async (eventParam, participant, race, rewards) => {
   const rewardRes = helperService.insert('participant_reward', rewardData.list)
   if(rewardRes.error) return rewardRes;
 
-  if(eventCategoryPack.data.is_free){
+  if(eventParam.is_registered){
     const logRes = await createJoinEventLog(eventParam.user_id, eventCategoryPack.data);
     if(logRes.error) return logRes;
     return responseMsg().EVENT_REGISTRATION_SUCCESSFUL
@@ -118,7 +118,7 @@ const createParticipantRewards = async (packageId, participantId, paramRewards) 
   if(err.error) return err
 
   const participantRewards = new ParticipantRewardList({ list: paramRewards, participant_id: participantId })
-  if(participantRewards.error.length >0 ) return { error: { status: 422, error: participantRewards.error }}
+  if(participantRewards.error.length > 0 ) return { error: { status: 422, error: participantRewards.error }}
   delete participantRewards.error;
   return participantRewards;
 }
