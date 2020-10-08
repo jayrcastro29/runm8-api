@@ -68,4 +68,5 @@ module.exports = (field = '', field2 = '') => Object.freeze({
   ERROR_CREATING_LOG: { message: `Error creating ${field} log.`, status: 500 },
   DATA_ARRAY_ERROR: { message: 'Data should be in array type.', status: 500 },
   ANNOUNCEMENT_CREATED_SUCCESSFULLY: { message: 'Announcement has been created successfully.', status: 200 },
+  DURATION_ERROR: { field, message: 'Invalid duration or duration is longer than the started date and end date duration.' }
 })
