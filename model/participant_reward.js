@@ -15,7 +15,7 @@ const ParticipantReward = function (reward){
 const validate = (self) => {
   new Validation(self.participant_id, self.error, 'participant_id' ).required().notEmpty()
   new Validation(self.reward_id, self.error, 'reward_id').notEmpty().required()
-  new Validation(self.attributes, self.error, 'attributes').array(1)
+  new Validation(self.attributes, self.error, 'attributes').array(0)
   if(self.error.length > 0) return
   if(self.attributes){
     if(typeof self.attributes !== 'string'){

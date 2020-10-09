@@ -68,8 +68,10 @@ exports.joinEvent = async (eventParam, participant, race, rewards) => {
 	const raceREs = await helperService.singleInsert('race', race)
   if(raceREs.error) return raceREs;
 
-  const rewardRes = helperService.insert('participant_reward', rewardData.list)
-  if(rewardRes.error) return rewardRes;
+  if(rewardData.list){
+    const rewardRes = helperService.insert('participant_reward', rewardData.list)
+    if(rewardRes.error) return rewardRes;
+  }
 
   if(eventParam.is_registered){
     const logRes = await createJoinEventLog(eventParam.user_id, eventCategoryPack.data);
@@ -117,24 +119,57 @@ const createParticipantRewards = async (packageId, participantId, paramRewards) 
   const rewards = await eventService.getRewardsByPackageId(packageId);
   if(rewards.error) return rewards
 
-  const err = await validateParticipantRewards(rewards.data, Object.assign([], paramRewards) )
+  if(rewards.data.length === 0) return null
+  if(!paramRewards || typeof paramRewards !== 'object' || Object.keys(paramRewards).length === 0 ){
+    return { error: { status: 422, error: [responseMsg('package.rewards').FIELD_REQUIRE] } }
+  }
+
+  const err = await validateParticipantRewards( Object.assign([], rewards.data), Object.assign([], paramRewards) )
   if(err.error) return err
 
-  const participantRewards = new ParticipantRewardList({ list: paramRewards, participant_id: participantId })
+  let rewardParam = rewards.data.map(reward => { return { reward_id: reward.id, attribute: paramRewards[reward.id] } })
+  const participantRewards = new ParticipantRewardList({ list: rewardParam, participant_id: participantId })
+
   if(participantRewards.error.length > 0 ) return { error: { status: 422, error: participantRewards.error }}
   delete participantRewards.error;
   return participantRewards;
 }
 
 const validateParticipantRewards = async (rewards, paramRewards, error = []) => {
-  if(paramRewards.length === 0) return error.length === 0 ? {} : { error: { status: 422, error } }
-  let currentReward = paramRewards[0];
-  const result = rewards.find(a => a.id === currentReward.reward_id)
-  if (!result) {
-    error.push( { field: 'reward_id', message: `Invalid reward id: ${currentReward.reward_id}` })
+  if(rewards.length === 0) return error.length > 0 ? { error: { status: 422, error } } : {}
+
+  let currentReward = rewards[0]
+  let userReward = paramRewards[currentReward.id]
+
+  const attrs = await eventService.getRewardAttrByRewardId(currentReward.id)
+  if(attrs.error) return attrs;
+
+  if(attrs.data.length !== 0){
+    if(!userReward || userReward.length === 0){
+      error.push( { field: 'reward.attribute', message: `Attribute for reward id '${currentReward.id}' is required.` })
+    }else{
+      const attrError = await validateRewardAttribute(attrs.data, userReward, currentReward.id)
+      error = [...error, ...attrError]
+    }
   }
-  paramRewards.shift();
+
+  rewards.shift();
   return validateParticipantRewards(rewards, paramRewards, error)
+}
+
+const validateRewardAttribute = (rewardAttr, userAttr, rewardId, error = []) => {
+  let options = []
+  rewardAttr.map((attr) => {
+    options =[...options, ...JSON.parse(attr.options)]
+  })
+  options = options.map(value => value.toLowerCase() )
+  if(rewardAttr.length != userAttr.length) return [{ field: 'reward.attribute', message: 'Reward attribute length does not match.' }]
+  userAttr.map((attr) => {
+    if(!options.includes(attr.toLowerCase())){
+      error.push({ field: 'reward.attribute', message: `Invalid attribute for reward id '${rewardId}'.` })
+    }
+  })
+  return error
 }
 
 const updateUserRaces = async (sprint) => {
