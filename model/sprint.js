@@ -24,8 +24,8 @@ const validate = (self) => {
   new Validation(self.ended_at, self.error, 'ended_at').date().required()
   new Validation(self.start_location, self.error, 'start_location').latLng()
   new Validation(self.end_location, self.error, 'end_location').latLng()
-  new Validation(self.distance, self.error, 'distance').required().naturalNumber()
-  new Validation(self.duration, self.error, 'duration').required().naturalNumber()
+  new Validation(self.distance, self.error, 'distance').required().positiveNumber()
+  new Validation(self.duration, self.error, 'duration').required().positiveNumber()
   new Validation(self.is_public, self.error, 'is_public').boolean()
 
   if(self.error.length === 0){
