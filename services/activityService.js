@@ -86,10 +86,11 @@ exports.getActivityLogs = async (authUserId, limit, offset, filters) => {
 
 exports.getEventSprints = async (userId, eventId, limit, offset) => {
   try {
-    const query = `SELECT s.* FROM sprint s LEFT JOIN event e ON s.created_at >= e.start_date AND s.created_at <= e.end_date
+    const query = `SET @user_id := ?, @event_id := ?;
+                  SELECT s.* FROM sprint s LEFT JOIN event e ON s.created_at >= e.start_date AND s.created_at <= e.end_date
                   LEFT JOIN event_registration er ON er.event_id = e.id
                   LEFT JOIN race r ON r.event_registration_id = er.id
-                  WHERE s.user_id = ? AND e.id = ? AND UTC_TIMESTAMP() >= e.start_date AND UTC_TIMESTAMP() <= e.end_date
+                  WHERE (s.user_id = @user_id AND er.user_id = @user_id AND e.id = @event_id AND UTC_TIMESTAMP() >= e.start_date AND UTC_TIMESTAMP() <= e.end_date)
                   AND ((r.is_completed = 1 AND s.created_at <= r.completed_at) OR (r.is_completed = 0 AND r.completed_at is NULL))
                   ORDER BY s.created_at DESC LIMIT ? OFFSET ?;
 
@@ -97,15 +98,14 @@ exports.getEventSprints = async (userId, eventId, limit, offset) => {
                   FROM sprint s LEFT JOIN event e ON s.created_at >= e.start_date AND s.created_at <= e.end_date
                   LEFT JOIN event_registration er ON er.event_id = e.id
                   LEFT JOIN race r ON r.event_registration_id = er.id
-                  WHERE s.user_id = ? AND e.id = ? AND UTC_TIMESTAMP() >= e.start_date AND UTC_TIMESTAMP() <= e.end_date
-                  AND ((r.is_completed = 1 AND s.created_at <= r.completed_at) OR (r.is_completed = 0 AND r.completed_at is NULL))
+                  WHERE s.user_id = @user_id AND er.user_id = @user_id AND e.id = @event_id AND UTC_TIMESTAMP() >= e.start_date AND UTC_TIMESTAMP() <= e.end_date
                   ORDER BY s.created_at DESC;`
-    const data = await pool.query(query, [userId, eventId, limit, offset, userId, eventId,])
+    const data = await pool.query(query, [userId, eventId, limit, offset])
     return {
-      data: data[0],
-      total_distance: data[1][0].total_distance,
-      average_pacing: data[1][0].average_pacing,
-      count: data[0].length,
+      data: data[1],
+      total_distance: data[2][0].total_distance,
+      average_pacing: data[2][0].average_pacing,
+      count: data[1].length,
       status: 200
     }
   } catch (error) {
