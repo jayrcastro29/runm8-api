@@ -127,7 +127,7 @@ const createParticipantRewards = async (packageId, participantId, paramRewards) 
   const err = await validateParticipantRewards( Object.assign([], rewards.data), Object.assign([], paramRewards) )
   if(err.error) return err
 
-  let rewardParam = rewards.data.map(reward => { return { reward_id: reward.id, attribute: paramRewards[reward.id] } })
+  let rewardParam = rewards.data.map(reward => { return { reward_id: reward.id, attributes: paramRewards[reward.id] } })
   const participantRewards = new ParticipantRewardList({ list: rewardParam, participant_id: participantId })
 
   if(participantRewards.error.length > 0 ) return { error: { status: 422, error: participantRewards.error }}
@@ -145,11 +145,15 @@ const validateParticipantRewards = async (rewards, paramRewards, error = []) => 
   if(attrs.error) return attrs;
 
   if(attrs.data.length !== 0){
-    if(!userReward || userReward.length === 0){
+    if(!userReward){
       error.push( { field: 'reward.attribute', message: `Attribute for reward id '${currentReward.id}' is required.` })
     }else{
-      const attrError = await validateRewardAttribute(attrs.data, userReward, currentReward.id)
-      error = [...error, ...attrError]
+      if(userReward.constructor !== ({}).constructor) {
+        error.push( { field: 'reward.attribute', message: `Invalid object data for reward id '${currentReward.id}'.` })
+      }else{
+        const attrError = await validateRewardAttribute(attrs.data, userReward, currentReward.id)
+        error = [...error, ...attrError]
+      }
     }
   }
 
@@ -158,15 +162,13 @@ const validateParticipantRewards = async (rewards, paramRewards, error = []) => 
 }
 
 const validateRewardAttribute = (rewardAttr, userAttr, rewardId, error = []) => {
-  let options = []
   rewardAttr.map((attr) => {
-    options =[...options, ...JSON.parse(attr.options)]
-  })
-  options = options.map(value => value.toLowerCase() )
-  if(rewardAttr.length != userAttr.length) return [{ field: 'reward.attribute', message: 'Reward attribute length does not match.' }]
-  userAttr.map((attr) => {
-    if(!options.includes(attr.toLowerCase())){
-      error.push({ field: 'reward.attribute', message: `Invalid attribute for reward id '${rewardId}'.` })
+    if(!userAttr[attr.name]){
+      error.push({ field: 'reward.attribute', message: `Attribute '${attr.name}' for reward '${rewardId}' is required.` })
+    }else{
+      if(!JSON.parse(attr.options).includes(userAttr[attr.name])){
+        error.push({ field: 'reward.attribute', message: `Invalid '${attr.name}' for reward id '${rewardId}'.` })
+      }
     }
   })
   return error
