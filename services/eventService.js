@@ -21,7 +21,7 @@ exports.saveEvent = async (event, packages, categories, images, rewardAttr) => {
     const attrRes = await helperService.insert('reward_attribute', rewardAttr.attributes)
     if(attrRes.error) return await deleteEventOnError(event.id, attrRes)
   }
-  
+
   const imagesRes = await helperService.insert('image', [...images.list, ...rewardAttr.images])
   if(imagesRes.error) return await deleteEventOnError(event.id, imagesRes)
 

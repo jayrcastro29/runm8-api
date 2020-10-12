@@ -89,7 +89,7 @@ const getImagesList = (rewards, origRewards, img = [], error = []) => {
   rewards.shift()
   origRewards.shift()
 
-  return getAttributeList(rewards, origRewards, img, error)
+  return getImagesList(rewards, origRewards, img, error)
 }
 
 const getAttributeList = (rewards, origRewards, attr = [], error = []) => {
