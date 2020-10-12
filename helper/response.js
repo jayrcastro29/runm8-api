@@ -70,4 +70,5 @@ module.exports = (field = '', field2 = '') => Object.freeze({
   ANNOUNCEMENT_CREATED_SUCCESSFULLY: { message: 'Announcement has been created successfully.', status: 200 },
   DURATION_ERROR: { field, message: 'Invalid duration or duration is longer than the started date and end date duration.' },
   INVALID_POSITIVE_NUMBER: { field, message: 'Number should not be zero or a negative value.' },
+  INVALID_OBJECT_VALUE: { field, message: 'Invalid object value.' }
 })

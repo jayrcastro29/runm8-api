@@ -87,6 +87,10 @@ const Validation = function (data, error, field) {
     if(data !== undefined && !helper.isNumber(data) || !(data > 0) ) error.push(responseMsg(field).INVALID_POSITIVE_NUMBER)
     return this;
   }
+  this.object = () => {
+    if(data !== undefined && !helper.isObject(data)) error.push(responseMsg(field).INVALID_OBJECT_VALUE)
+    return this;
+  }
 }
 
 module.exports = Validation

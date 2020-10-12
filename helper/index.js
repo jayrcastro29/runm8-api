@@ -118,4 +118,8 @@ module.exports = {
     if(type === null || type === '') return false
     return ['join_event', 'finish_event', 'finish_run'].includes(type)
   },
+  isObject: function (object){
+    if(object === null || object === '') return false
+    return object.constructor === ({}).constructor
+  }
 }
