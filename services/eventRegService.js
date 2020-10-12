@@ -79,6 +79,20 @@ exports.getParticipantTotal = async (eventId) => {
   }
 }
 
+exports.activateUserRegistration = async (regId) => {
+	const regData = await getUserRegistrationByRegId(regId)
+	if(regData.error) return regData;
+	if(regData.is_registered === 1) return responseMsg().REGISTRATION_ALREADY_ACTIVATED
+
+	try {
+		const query = `UPDATE event_registration SET is_registered = 1 WHERE registration_number = ?`
+		await pool.query(query, [regId])
+		return responseMsg().REGISTRATION_ACTIVATED_SUCCESSFULLY
+	} catch (error) {
+		return { error: { message: error.sqlMessage, status: 500 } }
+	}
+}
+
 const getUserActiveRaces = async (userId) => {
 	try {
 		const query = `SELECT r.id, er.registration_number, er.id as event_registration_id, er.event_id, er.event_category_id, er.event_package_id,
@@ -108,4 +122,18 @@ const getRaceEventImages = async (races, tempRaces = []) => {
     await getRaceEventImages(races, tempRaces)
   }
   return tempRaces
+}
+
+const getUserRegistrationByRegId = async (regId) => {
+	try{
+		const query = `SELECT * FROM event e LEFT JOIN event_registration er ON er.event_id = e.id
+									WHERE er.registration_number = ? AND UTC_TIMESTAMP() >= e.reg_start_date AND UTC_TIMESTAMP() < e.start_date`
+		const data = await pool.query(query, [regId])
+		if(data.length === 0){
+			return { error: responseMsg('User event registration').NOT_EXIST }
+		}
+		return { status: 200, data: data[0] }
+	}catch(error){
+		return { error: { message: error.sqlMessage, status: 500 } }
+	}
 }

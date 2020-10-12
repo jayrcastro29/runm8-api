@@ -56,6 +56,12 @@ exports.getEventParticipants = async (req, res) => {
   res.status(participants.status).send(participants)
 }
 
+exports.activateUserRegistration = async (req, res) => {
+  const activation = await eventRegService.activateUserRegistration(req.params.registration_number);
+  if(activation.error) return res.status(activation.error.status).send(activation)
+  res.status(activation.status).send(activation)
+}
+
 const getRewardList = (packages, origPackages, rewards = [], attributes = [], images = [], error = []) => {
   if(packages.length === 0) return { rewards, attributes, images, error };
 
