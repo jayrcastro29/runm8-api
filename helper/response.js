@@ -52,7 +52,7 @@ module.exports = (field = '', field2 = '') => Object.freeze({
   EMAIL_ALREADY_TAKEN: { status: 409, message: 'Email is already taken.' },
   EMAIL_AVAILABLE: { status: 200, message: 'Email is available.' },
   INVALID_MOBILE_NUMBER: { field, message: 'Invalid mobile number.'},
-  EXISTING_REGISTRATION_PENDING: { status: 409, message: 'You have a pending registration with this event, please check your email for completion.' },
+  EXISTING_REGISTRATION_PENDING: { status: 202, message: 'You have a pending registration with this event, please check your email for completion.' },
   EVENT_REGISTRATION_PENDING: {
     message: 'Event registration pending. Please check your email for the instruction to complete your event registration.',
     status: 202
@@ -70,5 +70,7 @@ module.exports = (field = '', field2 = '') => Object.freeze({
   ANNOUNCEMENT_CREATED_SUCCESSFULLY: { message: 'Announcement has been created successfully.', status: 200 },
   DURATION_ERROR: { field, message: 'Invalid duration or duration is longer than the started date and end date duration.' },
   INVALID_POSITIVE_NUMBER: { field, message: 'Number should not be zero or a negative value.' },
-  INVALID_OBJECT_VALUE: { field, message: 'Invalid object value.' }
+  INVALID_OBJECT_VALUE: { field, message: 'Invalid object value.' },
+  REGISTRATION_ACTIVATED_SUCCESSFULLY: { status: 200, message: `User's registration to event has successfully activated.` },
+  REGISTRATION_ALREADY_ACTIVATED: { status: 409, message: `User's registration to event is already activated.` }
 })

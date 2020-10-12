@@ -53,7 +53,7 @@ exports.joinEvent = async (eventParam, participant, race, rewards) => {
   if(eventCategoryPack.error) return eventCategoryPack;
 
   const regData = await eventRegService.getUserRegistration(eventParam.event_id, eventParam.user_id)
-  if(regData.error || regData.status === 409) return regData;
+  if(regData.error || regData.status === 202) return regData;
 
   const rewardData = await createParticipantRewards(event_package_id, participant.id, rewards)
   if(rewardData.error) return rewardData;

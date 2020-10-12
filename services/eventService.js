@@ -240,7 +240,7 @@ const eventFilter = (filters) => {
       break;
   }
 
-  if(active !== null){
+  if(active !== undefined && active != null && active !== ''){
     filter += filter === '' ? `WHERE e.active = ${active}` : ` AND e.active = ${active}`
   }
 
