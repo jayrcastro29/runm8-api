@@ -30,19 +30,8 @@ exports.joinEvent = async (req, res) => {
   const errors = [...eventReg.error, ...participant.error]
   if(errors.length > 0) return res.status(422).send({ error: errors, status: 422 })
 
-  const joinRes = await activityService.joinEvent(eventReg, participant, race, req.body.rewards)
+  const joinRes = await activityService.joinEvent(eventReg, participant, race, req.body.rewards, req.currentUser)
   if(joinRes.error) return res.status(joinRes.error.status).send(joinRes);
-
-  if(joinRes.status === 202){
-    let mail = { // monkey patch
-      receiver: req.currentUser.email,
-      subject: 'Complete Event Registration',
-      text_body: `Please follow the steps:
-      1: Pay through gcash send to 09123456789`
-    }
-    const emailRes = await emailService.sendEmail(mail)
-    if(emailRes.error) return res.status(emailRes.error.status).send(joinRes);
-  }
 
   res.status(joinRes.status).send(joinRes)
 }
