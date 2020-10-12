@@ -43,7 +43,7 @@ exports.getAllSprints = async (authUserId, limit, offset) => {
   }
 }
 
-exports.joinEvent = async (eventParam, participant, race, rewards) => {
+exports.joinEvent = async (eventParam, participant, race, rewards, authUser) => {
   delete eventParam.error;
   delete participant.error;
   delete race.error;
@@ -78,6 +78,10 @@ exports.joinEvent = async (eventParam, participant, race, rewards) => {
     if(logRes.error) return logRes;
     return responseMsg().EVENT_REGISTRATION_SUCCESSFUL
   }
+  
+  const emailRes = await sendInstructionEmail(joinRes.registration_number, authUser);
+  if(emailRes.error) return emailRes;
+
   return responseMsg().EVENT_REGISTRATION_PENDING
 }
 
@@ -291,4 +295,15 @@ const getFriendsMelogs = async (authUserId, limit, offset, type) => {
   } catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
   }
+}
+
+const sendInstructionEmail = async (regNumber, authUser) => {
+  let mail = { // monkey patch
+    receiver: authUser.email,
+    subject: 'Complete Event Registration',
+    text_body:`Your Registration Number ${regNumber}
+              Please follow the steps:
+              1: Pay through gcash send to 09123456789`
+  }
+  return await emailService.sendEmail(mail)
 }

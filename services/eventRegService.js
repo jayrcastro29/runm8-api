@@ -39,7 +39,10 @@ exports.createEventRegistration = async (eventParam) => {
 	const regNumber = `${eventParam.event_id.slice(0,8).toUpperCase()}-${regUsers.total_count + 1}`
 	eventParam.registration_number = regNumber;
 
-	return await helperService.singleInsert('event_registration', eventParam)
+	const saveReg = await helperService.singleInsert('event_registration', eventParam)
+	if(saveReg.error) return saveReg;
+
+	return { registration_number: regNumber }
 }
 
 exports.getRaces = async (userId) => {
