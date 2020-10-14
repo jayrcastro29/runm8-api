@@ -60,7 +60,7 @@ const Validation = function (data, error, field) {
     return this;
   }
   this.naturalNumber = () => {
-    if(data !== undefined && !helper.isNumber(data) || !(data >= 0) ) error.push(responseMsg(field).INVALID_NATURAL_NUMBER)
+    if(data != undefined && (!helper.isNumber(data) || !(data >= 0)) ) error.push(responseMsg(field).INVALID_NATURAL_NUMBER)
     return this;
   }
   this.rewardType = () => {
@@ -84,11 +84,15 @@ const Validation = function (data, error, field) {
     return this;
   }
   this.positiveNumber = () => {
-    if(data !== undefined && !helper.isNumber(data) || !(data > 0) ) error.push(responseMsg(field).INVALID_POSITIVE_NUMBER)
+    if(data !== undefined && (!helper.isNumber(data) || !(data > 0)) ) error.push(responseMsg(field).INVALID_POSITIVE_NUMBER)
     return this;
   }
   this.object = () => {
     if(data !== undefined && !helper.isObject(data)) error.push(responseMsg(field).INVALID_OBJECT_VALUE)
+    return this;
+  }
+  this.itemRewardtype = () => {
+    if(data !== undefined && !helper.isItemRewardtype(data)) error.push(responseMsg(field).INVALID_ITEM_REWARD_TYPE)
     return this;
   }
 }

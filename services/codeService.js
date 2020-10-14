@@ -15,11 +15,11 @@ exports.sendEmailCode = async (email) => {
     if(user.error.status === 404) return user;
     return { error: responseMsg().VERIFICATION_CODE_SENDING_ERROR }
   }
-  if(user.active) return responseMsg().EMAIL_ALREADY_VERIFIED
-  let code = await saveRegistrationCode(user.id)
+  if(user.data.active) return responseMsg().EMAIL_ALREADY_VERIFIED
+  let code = await saveRegistrationCode(user.data.id)
   if(code.error) return code;
   let mail = {
-    receiver: user.email,
+    receiver: user.data.email,
     subject: 'Verifying Registration',
     text_body: `Verification code: ${code}`
   }

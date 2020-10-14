@@ -57,7 +57,7 @@ exports.getByField = async (table, field, value, placeholder) => {
 		placeholder = placeholder ? placeholder : table.toUpperCase();
     const data = await pool.query(`SELECT * FROM ${table} WHERE ${field} = ?`, [value])
     if(data.length == 0) return { error: responseMsg(placeholder).NOT_EXIST }
-    return data[0]
+    return { status: 200, data: data[0] }
   } catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
   }

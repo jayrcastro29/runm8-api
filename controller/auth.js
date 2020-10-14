@@ -48,7 +48,9 @@ exports.checkEmailAvailability = async (req, res) => {
   const email = await helperService.getByField('user', 'email', req.params.email, 'User')
 	if(email.error){
 		if(email.error.status === 500) return res.status(email.status).send(email);
-		return res.status(responseMsg().EMAIL_AVAILABLE.status).send(responseMsg().EMAIL_AVAILABLE)
+		const emailAvailable = responseMsg().EMAIL_AVAILABLE
+		return res.status(emailAvailable.status).send(emailAvailable)
 	}
-	res.status(responseMsg().EMAIL_ALREADY_TAKEN.status).send({ error: responseMsg().EMAIL_ALREADY_TAKEN })
+	const emailTaken = responseMsg().EMAIL_ALREADY_TAKEN
+	res.status(emailTaken.status).send({ error: emailTaken })
 }

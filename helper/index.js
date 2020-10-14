@@ -121,5 +121,9 @@ module.exports = {
   isObject: function (object){
     if(object === null || object === '') return false
     return object.constructor === ({}).constructor
+  },
+  isItemRewardtype: function (data){
+    if(data === null || data === '') return false
+    return ['voucher'].includes(data)
   }
 }

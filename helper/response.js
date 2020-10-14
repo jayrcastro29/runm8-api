@@ -72,5 +72,8 @@ module.exports = (field = '', field2 = '') => Object.freeze({
   INVALID_POSITIVE_NUMBER: { field, message: 'Number should not be zero or a negative value.' },
   INVALID_OBJECT_VALUE: { field, message: 'Invalid object value.' },
   REGISTRATION_ACTIVATED_SUCCESSFULLY: { status: 200, message: `User's registration to event has successfully activated.` },
-  REGISTRATION_ALREADY_ACTIVATED: { status: 409, message: `User's registration to event is already activated.` }
+  REGISTRATION_ALREADY_ACTIVATED: { status: 409, message: `User's registration to event is already activated.` },
+  ITEM_REWARD_CREATED_SUCCESSFULLY: { status: 200, message: 'Item reward has been created.' },
+  INVALID_ITEM_REWARD_TYPE: { field, message: 'Invalid item reward type or item reward type is not defined.' },
+  ITEM_REWARD_DELETED_SUCCESSFULLY: { status: 200, message: 'Item reward has been deleted.' }
 })

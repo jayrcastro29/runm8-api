@@ -34,12 +34,12 @@ exports.signIn = async (req) => {
     if(user.error.status === 500) return user;
     return { error:  responseMsg().INVALID_LOGIN }
   }
-  const match = await bcrypt.compare(req.password, user.password);
+  const match = await bcrypt.compare(req.password, user.data.password);
   if(!match) return { error:  responseMsg().INVALID_LOGIN }
 
-  let token = generateToken(user)
+  let token = generateToken(user.data)
 
-  await updateUserLastLogin(user.id)
+  await updateUserLastLogin(user.data.id)
   return { status: 200, token }
 }
 
