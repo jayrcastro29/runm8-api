@@ -12,7 +12,7 @@ const Sprint = function (sprint){
   this.distance = sprint.distance
   this.duration = sprint.duration
   this.pacing = null
-  this.is_public = sprint.is_public === undefined ? 1 : 0
+  this.is_public = sprint.is_public === undefined ? 1 : sprint.is_public
   this.created_at = new Date()
   this.updated_at = new Date()
   this.error = []
