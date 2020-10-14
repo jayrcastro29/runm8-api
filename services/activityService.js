@@ -274,24 +274,25 @@ const getPersonalLogs = async (authUserId, limit, offset, type) => {
 const getFriendsMelogs = async (authUserId, limit, offset, type) => {
   try {
     let filter = type ? `AND log_type = '${type}'` : ''
-    const query = `SELECT al.*, p.avatar_url, p.first_name, p.last_name,
-                    IF(al.user_id = ?, 1, 0) as is_me FROM activity_log al
+    const query = `SET @auth_user := ?;
+                  SELECT al.*, p.avatar_url, p.first_name, p.last_name,
+                    IF(al.user_id =  @auth_user, 1, 0) as is_me FROM activity_log al
                   LEFT JOIN person p ON p.user_id = al.user_id
                   LEFT JOIN user u ON u.id = al.user_id
-                  WHERE (
-                    al.user_id = ? OR (
-                      al.is_public = 1 AND (
-                        al.user_id IN (
-                          SELECT follower_id FROM user_relation WHERE user_id = ?
-                        ) AND al.user_id IN (
-                          SELECT user_id FROM user_relation WHERE follower_id = ?
+                  WHERE al.is_public = 1 AND
+                      ( al.user_id = @auth_user OR
+                        (
+                          al.user_id IN (
+                            SELECT follower_id FROM user_relation WHERE user_id = @auth_user
+                          ) AND al.user_id IN (
+                            SELECT user_id FROM user_relation WHERE follower_id = @auth_user
+                          )
                         )
                       )
-                    )
-                  ) ${filter}
+                  ${filter}
                   ORDER BY al.created_at DESC LIMIT ? OFFSET ?;`
-    const data = await pool.query(query, [authUserId, authUserId, authUserId, authUserId, limit, offset])
-    return { status: 200, data, count: data.length }
+    const data = await pool.query(query, [authUserId, limit, offset])
+    return { status: 200, data: data[1], count: data[1].length }
   } catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
   }
