@@ -48,7 +48,7 @@ const getGlobalRanking = async (userId, limit, offset, filters) => {
 											LEFT JOIN (
 												SELECT user_id, SUM(distance) as distance, AVG(pacing) as pacing
 												FROM sprint GROUP BY user_id
-											) as s ON s.user_id = u.id WHERE u.active = 1 ORDER BY s.${category} DESC, p.created_at ASC) user,
+											) as s ON s.user_id = u.id ${filter} ORDER BY s.${category} DESC, p.created_at ASC) user,
 											(SELECT @rank := 0 as rank) rank
 										) A
 									WHERE id = @user_id`
@@ -106,7 +106,7 @@ const getFriendsRanking = async (authUserId, limit, offset, filters) => {
 													)
 												) ${filter}
 												ORDER BY s.${category} DESC, p.created_at ASC ) user,
-												(SELECT @rank := ${offset} as rank) rank
+												(SELECT @rank := 0 as rank) rank
 											) A
 										WHERE id = @user_id;`
 		const data = await pool.query(query, [authUserId, limit, offset])
