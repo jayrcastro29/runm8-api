@@ -5,7 +5,7 @@ const INIT_AVATARS = {
   male: 'https://res.cloudinary.com/carchie/image/upload/v1600854840/male_oawrg5.png'
 }
 
-exports.getProfile = async (authUserId) => {
+exports.getProfile = async (userId) => {
   try {
     const query = `SELECT u.*, p.*, a.*, COALESCE(f.count, 0) as following,
                     COALESCE(fl.count, 0) as followers FROM user u
@@ -18,7 +18,7 @@ exports.getProfile = async (authUserId) => {
 										SELECT COUNT(*) as count, user_id FROM user_relation GROUP BY user_id
 									) fl ON fl.user_id = u.id
                   WHERE u.id = ?`
-    const data = await pool.query(query, [authUserId])
+    const data = await pool.query(query, [userId])
     if(data.length == 0) return { error: responseMsg('Profile').NOT_EXIST }
     return { status: 200, data: data[0] }
   } catch (error) {
@@ -70,6 +70,16 @@ exports.getBadges = async (userId, limit, offset, filters) => {
                   FROM user_badge ${filter} ORDER BY created_at DESC LIMIT ? OFFSET ?`
     const data = await pool.query(query, [userId, limit, offset])
     return { status: 200, data, total_count: data.length }
+  } catch (error) {
+    return { error: { message: error.sqlMessage, status: 500 } }
+  }
+}
+
+exports.getPoints = async (userId) => {
+  try {
+    const query = `SELECT * FROM user_point WHERE user_id = ?`
+    const data = await pool.query(query, userId)
+    return { status: 200, data: data.length > 0 ? data[0] : {} }
   } catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
   }
