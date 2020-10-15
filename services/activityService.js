@@ -6,6 +6,7 @@ const ParticipantRewardList = require('../model/participant_reward_list');
 const eventRegService = require('./eventRegService')
 const eventService = require('./eventService')
 const helperService = require('./helperService')
+const pointService = require('./pointService')
 const CONSTANTS = require('../helper/constants')
 
 exports.createSprint = async (sprint) => {
@@ -30,7 +31,10 @@ exports.createSprint = async (sprint) => {
     if(finishLogs.error) return finishLogs;
   }
 
-  return responseMsg().SPRINT_CREATED_SUCCESSFUL
+  const point = await pointService.checkRunningPoint(sprint)
+  if(point.error) return point;
+
+  return {...responseMsg().SPRINT_CREATED_SUCCESSFUL, earned_points: point.points }
 }
 
 exports.getAllSprints = async (authUserId, limit, offset) => {
