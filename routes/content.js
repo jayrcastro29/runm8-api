@@ -1,13 +1,22 @@
 const express = require('express');
 const route = express.Router();
 const isAuth = require('../services/isAuth')
-const contentController = require('../controller/content')
+const item = require('../controller/item')
+const announcement = require('../controller/announcement')
 
 module.exports = (() => {
 
-  route.post('/announcements', isAuth.authenticated, isAuth.authorized(['admin']), contentController.createAnnouncement )
+  route.post('/announcements', isAuth.authenticated, isAuth.authorized(['admin']), announcement.createAnnouncement )
 
-  route.get('/announcements', isAuth.authenticated, isAuth.authorized(['user', 'admin']), contentController.getAnnouncements )
+  route.get('/announcements', isAuth.authenticated, isAuth.authorized(['user', 'admin']), announcement.getAnnouncements )
+
+  route.post('/item_rewards', isAuth.authenticated, isAuth.authorized(['admin']), item.createItem )
+
+  route.get('/item_rewards', isAuth.authenticated, isAuth.authorized(['admin']), item.getItemRewards )
+
+  route.get('/item_reward/:id', isAuth.authenticated, isAuth.authorized(['admin']), item.getItemReward )
+
+  route.delete('/item_reward/:id', isAuth.authenticated, isAuth.authorized(['admin']), item.deleteItem )
 
   return route;
 })();
