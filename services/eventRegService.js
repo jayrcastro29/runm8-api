@@ -73,6 +73,25 @@ exports.getEventParticipants = async (authUserId, eventId, limit, offset) => {
 	}
 }
 
+exports.searchEventParticipants = async (authUserId, eventId, limit, offset, keyword) => {
+	try {
+		const query = `SELECT u.id, u.bib_number, p.first_name, p.last_name, p.avatar_url,
+										IF(following.user_id IS NOT NULL, 1, 0) as is_following,
+										IF(u.id = ?, 1, 0) as is_me FROM event_registration er
+									LEFT JOIN user u ON u.id = er.user_id
+									LEFT JOIN person p ON p.user_id = er.user_id
+									LEFT JOIN (
+										SELECT * FROM user_relation WHERE follower_id = ?
+									) following ON following.user_id = u.id
+									WHERE (p.first_name LIKE '%${keyword}%' OR p.last_name LIKE '%${keyword}%' OR u.bib_number = ?) AND
+										er.event_id = ? AND er.is_registered = 1 ORDER BY er.created_at DESC LIMIT ? OFFSET ?`
+		const data = await pool.query(query, [authUserId, authUserId, keyword, eventId, limit, offset])
+		return { data, count: data.length, status: 200 }
+	} catch (error) {
+		return { error: { message: error.sqlMessage, status: 500 } }
+	}
+}
+
 exports.getParticipantTotal = async (eventId) => {
   try {
     const data = await pool.query('SELECT COUNT(*) as total_count FROM event_registration WHERE event_id = ? AND is_registered = 1', [eventId])
