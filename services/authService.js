@@ -6,23 +6,29 @@ const { JWT_SECRET_KEY } = dotenv.config().parsed;
 const responseMsg = require('../helper/response')
 const codeService = require('./codeService');
 const helperService = require('./helperService');
+const RunningPoint = require('../model/running_point')
+const UserPoint = require('../model/user_point')
 
 exports.signUp = async ({ user, person, address }) => {
   user.password = hashPassword(user.password)
+  const runningPoint = new RunningPoint({ user_id: user.id })
+  const userPoint = new UserPoint({ user_id: user.id })
+  delete runningPoint.error;
+  delete userPoint.error;
   delete person.error
 	delete user.error
   delete address.error
   try {
-    const query1 = 'INSERT INTO user SET ?'
-    await pool.query(query1, user)
-    const query2 = 'INSERT INTO person SET ?'
-    const personRes = pool.query(query2, person)
-    const query3 = 'INSERT INTO address SET ?'
-    const addressRes = pool.query(query3, address)
+    await pool.query('INSERT INTO user SET ?', user)
+    const personRes = pool.query('INSERT INTO person SET ?', person)
+    const addressRes = pool.query('INSERT INTO address SET ?', address)
+    const rpRes = pool.query('INSERT INTO running_point SET ?', runningPoint)
+    const upRes = pool.query('INSERT INTO user_point SET ?', userPoint)
 
-    Promise.all([ personRes, addressRes ])
-    let {password, ...withoutPw} = user;
-    return withoutPw
+    return Promise.all([ personRes, addressRes, rpRes, upRes ]).then(() => {
+      let {password, ...withoutPw} = user;
+      return withoutPw
+    })
   } catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
   }
