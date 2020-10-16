@@ -1,9 +1,9 @@
 
-const ItemReward = require('../../model/item_reward')
-const helperService = require('../../services/helperService')
-const itemService = require('../../services/itemService')
-const responseMsg = require('../../helper/response')
-const helper = require('../../helper')
+const ItemReward = require('../model/item_reward')
+const helperService = require('../services/helperService')
+const itemService = require('../services/itemService')
+const responseMsg = require('../helper/response')
+const helper = require('../helper')
 
 exports.createItem = async (req, res) => {
   const item = new ItemReward(req.body)
@@ -17,10 +17,13 @@ exports.createItem = async (req, res) => {
 }
 
 exports.deleteItem = async (req, res) => {
-  const itemRes = await helperService.delete('item_reward', req.params.id)
+  const itemRes = await helperService.getByField('item_reward', 'id', req.params.id, 'Item reward')
   if(itemRes.error) return res.status(itemRes.error.status).send(itemRes);
 
-  res.status(200).send(responseMsg().ITEM_REWARD_CREATED_SUCCESSFULLY)
+  const delRes = await helperService.delete('item_reward', req.params.id)
+  if(delRes.error) return res.status(delRes.error.status).send(delRes);
+
+  res.status(200).send(responseMsg().ITEM_REWARD_DELETED_SUCCESSFULLY)
 }
 
 exports.getItemRewards = async (req, res) => {
@@ -32,7 +35,7 @@ exports.getItemRewards = async (req, res) => {
 }
 
 exports.getItemReward = async (req, res) => {
-  const itemRes = await helperService.getByField('item_reward', 'id', req.params.id)
+  const itemRes = await helperService.getByField('item_reward', 'id', req.params.id, 'Item reward')
   if(itemRes.error) return res.status(itemRes.error.status).send(itemRes);
   res.status(itemRes.status).send(itemRes)
 }
