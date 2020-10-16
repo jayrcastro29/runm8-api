@@ -8,6 +8,8 @@ const ItemReward = function (item){
   this.cost = item.cost
   this.amount = item.amount
   this.type = item.type
+  this.total_count = item.total_count
+  this.remaining_count = item.remaining_count || item.total_count || 0
   this.created_at = new Date()
   this.updated_at = new Date()
   this.error = []
@@ -19,6 +21,8 @@ const validate = (self) => {
   new Validation(self.cost, self.error, 'cost').required().naturalNumber()
   new Validation(self.amount, self.error, 'amount').required().naturalNumber()
   new Validation(self.type, self.error, 'type').required().itemRewardtype()
+  new Validation(self.total_count, self.error, 'total_count').required().naturalNumber()
+  new Validation(self.remaining_count, self.error, 'remaining_count').naturalNumber()
   if(self.error.length === 0){
     self.cost = parseFloat(self.cost)
     self.amount = parseFloat(self.amount)

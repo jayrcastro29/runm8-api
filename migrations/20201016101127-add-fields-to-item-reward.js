@@ -1,0 +1,35 @@
+'use strict';
+
+var dbm;
+var type;
+var seed;
+
+/**
+  * We receive the dbmigrate dependency from dbmigrate initially.
+  * This enables us to not have to rely on NODE_PATH.
+  */
+exports.setup = function(options, seedLink) {
+  dbm = options.dbmigrate;
+  type = dbm.dataType;
+  seed = seedLink;
+};
+
+exports.up = function(db) {
+  return Promise.all([
+    db.addColumn('item_reward', 'total_count', { type: 'int' }),
+    db.addColumn('item_reward', 'remaining_count', { type: 'int' }),
+    db.changeColumn('item_reward', 'type', { type: 'string' })
+  ])
+};
+
+exports.down = function(db) {
+  return Promise.all([
+    db.removeColumn('item_reward', 'total_count'),
+    db.removeColumn('item_reward', 'remaining_count'),
+    db.changeColumn('item_reward', 'type', { type: 'string', unique: true })
+  ])
+};
+
+exports._meta = {
+  "version": 1
+};
