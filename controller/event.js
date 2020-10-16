@@ -56,6 +56,16 @@ exports.getEventParticipants = async (req, res) => {
   res.status(participants.status).send(participants)
 }
 
+exports.searchEventParticipants = async (req, res) => {
+  const event = await eventService.getEventById(req.params.id)
+  if(event.error) return res.status(event.error.status).send(event)
+  
+  let { limit, offset } = helper.limitPage(req.query.limit, req.query.page)
+  const participants = await eventRegService.searchEventParticipants(req.currentUser.id, req.params.id, limit, offset, req.query.keyword);
+  if(participants.error) return res.status(participants.error.status).send(participants)
+  res.status(participants.status).send(participants)
+}
+
 exports.activateUserRegistration = async (req, res) => {
   const activation = await eventRegService.activateUserRegistration(req.params.registration_number);
   if(activation.error) return res.status(activation.error.status).send(activation)
