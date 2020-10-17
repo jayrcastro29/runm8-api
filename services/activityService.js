@@ -128,10 +128,6 @@ const createParticipantRewards = async (packageId, participantId, paramRewards) 
   if(rewards.error) return rewards
 
   if(rewards.data.length === 0) return null
-  if(!paramRewards || typeof paramRewards !== 'object' || Object.keys(paramRewards).length === 0 ){
-    return { error: { status: 422, error: [responseMsg('package.rewards').FIELD_REQUIRE] } }
-  }
-
   const err = await validateParticipantRewards( Object.assign([], rewards.data), Object.assign([], paramRewards) )
   if(err.error) return err
 
@@ -143,14 +139,13 @@ const createParticipantRewards = async (packageId, participantId, paramRewards) 
   return participantRewards;
 }
 
-const validateParticipantRewards = async (rewards, paramRewards, error = []) => {
+const validateParticipantRewards = async (rewards, paramRewards = {}, error = []) => {
   if(rewards.length === 0) return error.length > 0 ? { error: { status: 422, error } } : {}
+  const attrs = await eventService.getRewardAttrByRewardId(currentReward.id)
+  if(attrs.error) return attrs;
 
   let currentReward = rewards[0]
   let userReward = paramRewards[currentReward.id]
-
-  const attrs = await eventService.getRewardAttrByRewardId(currentReward.id)
-  if(attrs.error) return attrs;
 
   if(attrs.data.length !== 0){
     if(!userReward){
