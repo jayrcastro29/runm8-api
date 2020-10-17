@@ -3,11 +3,13 @@ const responseMsg = require('../helper/response');
 const BadgeList = require('../model/badge_list');
 const ActivityLog = require('../model/activity_log');
 const ParticipantRewardList = require('../model/participant_reward_list');
+const EmailService = require('./emailService')
 const eventRegService = require('./eventRegService')
 const eventService = require('./eventService')
 const helperService = require('./helperService')
 const pointService = require('./pointService')
 const CONSTANTS = require('../helper/constants')
+const emailService = new EmailService()
 
 exports.createSprint = async (sprint) => {
   delete sprint.error;
