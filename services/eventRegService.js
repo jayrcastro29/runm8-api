@@ -31,7 +31,7 @@ exports.getEventCategoryPackage = async (eventId, categoryId, packageId) => {
 		return { error: { message: error.sqlMessage, status: 500 } }
 	}
 }
-  
+
 exports.createEventRegistration = async (eventParam) => {
 	const suffix = generateRegCode(7)
 	const regNumber = `${eventParam.event_id.slice(0,8)}-${suffix}`
@@ -159,8 +159,8 @@ const getUserRegistrationByRegId = async (regId) => {
 }
 
 const generateRegCode = (length) => {
-	const result           = '';
-	const characters       = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+	let result = '';
+	const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
 	const charactersLength = characters.length;
 	for ( let i = 0; i < length; i++ ) {
 		result += characters.charAt(Math.floor(Math.random() * charactersLength));

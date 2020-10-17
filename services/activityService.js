@@ -123,7 +123,7 @@ exports.getEventSprints = async (userId, eventId, limit, offset) => {
   }
 }
 
-const createParticipantRewards = async (packageId, participantId, paramRewards) => {
+const createParticipantRewards = async (packageId, participantId, paramRewards = {}) => {
   const rewards = await eventService.getRewardsByPackageId(packageId);
   if(rewards.error) return rewards
 
@@ -141,11 +141,12 @@ const createParticipantRewards = async (packageId, participantId, paramRewards) 
 
 const validateParticipantRewards = async (rewards, paramRewards = {}, error = []) => {
   if(rewards.length === 0) return error.length > 0 ? { error: { status: 422, error } } : {}
-  const attrs = await eventService.getRewardAttrByRewardId(currentReward.id)
-  if(attrs.error) return attrs;
 
   let currentReward = rewards[0]
   let userReward = paramRewards[currentReward.id]
+
+  const attrs = await eventService.getRewardAttrByRewardId(currentReward.id)
+  if(attrs.error) return attrs;
 
   if(attrs.data.length !== 0){
     if(!userReward){
