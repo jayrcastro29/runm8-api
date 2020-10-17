@@ -33,11 +33,9 @@ exports.getEventCategoryPackage = async (eventId, categoryId, packageId) => {
 }
   
 exports.createEventRegistration = async (eventParam) => {
-	const regUsers = await this.getParticipantTotal(eventParam.event_id)
-	if(regUsers.error) return regUsers;
-
-	const regNumber = `${eventParam.event_id.slice(0,8).toUpperCase()}-${regUsers.total_count + 1}`
-	eventParam.registration_number = regNumber;
+	const suffix = generateRegCode(7)
+	const regNumber = `${eventParam.event_id.slice(0,8)}-${suffix}`
+	eventParam.registration_number = regNumber.toUpperCase();
 
 	const saveReg = await helperService.singleInsert('event_registration', eventParam)
 	if(saveReg.error) return saveReg;
@@ -158,4 +156,14 @@ const getUserRegistrationByRegId = async (regId) => {
 	}catch(error){
 		return { error: { message: error.sqlMessage, status: 500 } }
 	}
+}
+
+const generateRegCode = (length) => {
+	const result           = '';
+	const characters       = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+	const charactersLength = characters.length;
+	for ( let i = 0; i < length; i++ ) {
+		result += characters.charAt(Math.floor(Math.random() * charactersLength));
+	}
+	return result;
 }
