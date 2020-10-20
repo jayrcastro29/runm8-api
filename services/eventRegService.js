@@ -34,8 +34,8 @@ exports.getEventCategoryPackage = async (eventId, categoryId, packageId) => {
 
 exports.createEventRegistration = async (eventParam) => {
 	const suffix = generateRegCode(7)
-	const regNumber = `${eventParam.event_id.slice(0,8)}-${suffix}`
-	eventParam.registration_number = regNumber.toUpperCase();
+	const regNumber = `${eventParam.event_id.slice(0,8)}-${suffix}`.toUpperCase();
+	eventParam.registration_number = regNumber
 
 	const saveReg = await helperService.singleInsert('event_registration', eventParam)
 	if(saveReg.error) return saveReg;
@@ -100,7 +100,7 @@ exports.getParticipantTotal = async (eventId) => {
 }
 
 exports.activateUserRegistration = async (regId) => {
-	const regData = await getUserRegistrationByRegId(regId)
+	const regData = await getUserRegistrationByRegId(regId.toUpperCase())
 	if(regData.error) return regData;
 	if(regData.is_registered === 1) return responseMsg().REGISTRATION_ALREADY_ACTIVATED
 
