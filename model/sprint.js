@@ -38,7 +38,6 @@ const validateStartEnd = (self) => {
   self.started_at = new Date(self.started_at)
   self.ended_at = new Date(self.ended_at)
   if(self.ended_at <= self.started_at) self.error.push(responseMsg('ended_at').END_AFTER_START_ERROR)
-  if(self.duration > (self.ended_at.getTime() - self.started_at.getTime()) ) self.error.push(responseMsg('duration').DURATION_ERROR)
 }
 
 const computePacing = (self) => {
