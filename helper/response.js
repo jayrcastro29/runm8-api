@@ -78,5 +78,7 @@ module.exports = (field = '', field2 = '') => Object.freeze({
   ITEM_REWARD_DELETED_SUCCESSFULLY: { status: 200, message: 'Item reward has been deleted.' },
   USERPOINT_UPDATE_ERROR: { status: 500, message: 'A problem occured while updating user points. Please try again later.' },
   USERPOINT_UPDATE_SUCCESSFUL: { status: 200, message: 'User points is updated successfully.' },
-  ERROR_SIGN_UP: { status: 500, message: "There's a problem on registering the user." }
+  ERROR_SIGN_UP: { status: 500, message: "There's a problem on registering the user." },
+  INVALID_DATA_URI_VALUE: { field, message: 'Invalid data URI value.' },
+  INVALID_MIME_TYPE_VALUE: { field, message: 'Invalid mime type value.' }
 })
