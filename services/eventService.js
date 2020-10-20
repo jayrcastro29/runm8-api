@@ -227,7 +227,7 @@ const eventFilter = (filters) => {
   let filter = '';
   switch (status) {
     case 'pending':
-      filter += 'WHERE UTC_TIMESTAMP() >= e.reg_start_date AND UTC_TIMESTAMP() < e.start_date AND er.is_registered = 0'
+      filter += 'WHERE UTC_TIMESTAMP() >= e.reg_start_date AND UTC_TIMESTAMP() <= e.reg_end_date AND er.is_registered = 0'
       break;
     case 'ongoing':
       filter += 'WHERE UTC_TIMESTAMP() >= e.start_date AND UTC_TIMESTAMP() < e.end_date'
