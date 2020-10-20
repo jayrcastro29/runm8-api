@@ -16,8 +16,8 @@ exports.setup = function(options, seedLink) {
 
 exports.up = function(db) {
   return Promise.all([
-    db.addColumn('item_reward', 'total_count', { type: 'int' }),
-    db.addColumn('item_reward', 'remaining_count', { type: 'int' }),
+    db.addColumn('item_reward', 'quantity', { type: 'int' }),
+    db.addColumn('item_reward', 'available_quantity', { type: 'int' }),
     db.addColumn('item_reward', 'image_url', { type: 'string', length: 4000 }),
     db.changeColumn('item_reward', 'type', { type: 'string' })
   ])
@@ -25,8 +25,8 @@ exports.up = function(db) {
 
 exports.down = function(db) {
   return Promise.all([
-    db.removeColumn('item_reward', 'total_count'),
-    db.removeColumn('item_reward', 'remaining_count'),
+    db.removeColumn('item_reward', 'quantity'),
+    db.removeColumn('item_reward', 'available_quantity'),
     db.removeColumn('item_reward', 'image_url'),
     db.changeColumn('item_reward', 'type', { type: 'string', unique: true })
   ])
