@@ -3,6 +3,7 @@ const route = express.Router();
 const isAuth = require('../services/isAuth')
 const item = require('../controller/item')
 const announcement = require('../controller/announcement')
+const image = require('../controller/image')
 
 module.exports = (() => {
 
@@ -17,6 +18,10 @@ module.exports = (() => {
   route.get('/item_reward/:id', isAuth.authenticated, isAuth.authorized(['admin']), item.getItemReward )
 
   route.delete('/item_reward/:id', isAuth.authenticated, isAuth.authorized(['admin']), item.deleteItem )
+
+  route.post('/image/upload', isAuth.authenticated, isAuth.authorized(['user', 'admin']), image.uploadImage )
+
+  route.delete('/image/:key', isAuth.authenticated, isAuth.authorized(['user', 'admin']), image.deleteImage )
 
   return route;
 })();

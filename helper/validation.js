@@ -95,6 +95,14 @@ const Validation = function (data, error, field) {
     if(data !== undefined && !helper.isItemRewardtype(data)) error.push(responseMsg(field).INVALID_ITEM_REWARD_TYPE)
     return this;
   }
+  this.dataURI = () => {
+    if(data != undefined && !validator.isDataURI(data) ) error.push(responseMsg(field).INVALID_DATA_URI_VALUE)
+    return this;
+  }
+  this.mimeType = () => {
+    if(data != undefined && !validator.isMimeType(data) ) error.push(responseMsg(field).INVALID_MIME_TYPE_VALUE)
+    return this;
+  }
 }
 
 module.exports = Validation
