@@ -2,7 +2,6 @@ const profileService = require('../services/profileServices')
 const Person = require('../model/person')
 const Address = require('../model/address')
 const ProfilePresenter = require('../presenter/profile')
-const UserPointPresenter = require('../presenter/user_point')
 const responseMsg = require('../helper/response')
 const helper = require('../helper')
 const eventRegService = require('../services/eventRegService')
@@ -53,8 +52,7 @@ exports.getMyBadges = async (req, res) => {
 exports.getMyPoints = async (req, res) => {
   const response = await profileService.getPoints(req.currentUser.id)
   if(response.error) return res.status(response.error.status).send(response)
-  const upPresenter = new UserPointPresenter(response.data)
-  res.status(200).send(upPresenter)
+  res.status(200).send(response)
 }
 
 exports.getMyVouchers = async (req, res) => {
