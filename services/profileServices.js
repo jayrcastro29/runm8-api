@@ -1,5 +1,7 @@
 const pool = require('../config/db')
 const responseMsg = require('../helper/response')
+const UserPointPresenter = require('../presenter/user_point')
+
 const INIT_AVATARS = {
   female: 'https://res.cloudinary.com/carchie/image/upload/v1600854840/female_x8n2sf.png',
   male: 'https://res.cloudinary.com/carchie/image/upload/v1600854840/male_oawrg5.png'
@@ -79,7 +81,8 @@ exports.getPoints = async (userId) => {
   try {
     const query = `SELECT * FROM user_point WHERE user_id = ?`
     const data = await pool.query(query, userId)
-    return { status: 200, data: data.length > 0 ? data[0] : {} }
+    const upPresenter = new UserPointPresenter(data[0])
+    return upPresenter
   } catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
   }

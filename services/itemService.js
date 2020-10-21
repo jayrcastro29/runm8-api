@@ -24,8 +24,6 @@ exports.purchaseItem = async (authUserId, itemId, quantity) => {
   let { available_quantity, cost } = item.data;
   let pointCost = cost * quantity;
 
-  console.log(pointCost, 'pointCost')
-  console.log(points.data.remaining_points, 'remaining_points')
   if(pointCost > points.data.remaining_points) return { error: responseMsg().INSUFFICIENT_ACTIVE_POINTS }
   if(available_quantity === 0 || quantity > available_quantity){
     return { error: responseMsg().INSUFFICIENT_STOCK }

@@ -1,4 +1,4 @@
-const UserPointPresenter = function (data)  {
+const UserPointPresenter = function (data = {})  {
   this.data = {
     total_accumulated_points: data.total_accumulated_points || 0,
     remaining_points: data.remaining_points || 0,
