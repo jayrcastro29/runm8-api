@@ -32,7 +32,6 @@ exports.delete = async (key) => {
       Bucket: env.S3_BUCKET,
       Key: key
     }).promise()
-    console.log(data)
     return data
   } catch (error) {
 		return { error: { message: error.message, status: 500 } }

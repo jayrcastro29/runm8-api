@@ -80,5 +80,8 @@ module.exports = (field = '', field2 = '') => Object.freeze({
   USERPOINT_UPDATE_SUCCESSFUL: { status: 200, message: 'User points is updated successfully.' },
   ERROR_SIGN_UP: { status: 500, message: "There's a problem on registering the user." },
   INVALID_DATA_URI_VALUE: { field, message: 'Invalid data URI value.' },
-  INVALID_MIME_TYPE_VALUE: { field, message: 'Invalid mime type value.' }
+  INVALID_MIME_TYPE_VALUE: { field, message: 'Invalid mime type value.' },
+  INSUFFICIENT_STOCK: { status: 404, message: 'Item has insufficient stock available.' },
+  ITEM_PURCHASE_SUCCESSFUL: { status: 200, message: 'You have successfully purchased an item.' },
+  INSUFFICIENT_ACTIVE_POINTS: { status: 422, message: 'You have insufficient active points to purchase an item.' }
 })
