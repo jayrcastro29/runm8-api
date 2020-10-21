@@ -39,3 +39,11 @@ exports.getItemReward = async (req, res) => {
   if(itemRes.error) return res.status(itemRes.error.status).send(itemRes);
   res.status(itemRes.status).send(itemRes)
 }
+
+exports.purchaseItem = async (req, res) => {
+  let quantity = req.query.quantity || 1
+  const purchaseRes = await itemService.purchaseItem(req.currentUser.id, req.params.id, quantity)
+  if(purchaseRes.error) return res.status(purchaseRes.error.status).send(purchaseRes);
+
+  res.status(purchaseRes.status).send(purchaseRes)
+}
