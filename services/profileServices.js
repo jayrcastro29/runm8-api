@@ -85,6 +85,17 @@ exports.getPoints = async (userId) => {
   }
 }
 
+exports.getVouchers = async (userId, limit, offset) => {
+  try {
+    const query = `SELECT * FROM voucher WHERE user_id = ?
+                  ORDER BY created_at DESC LIMIT ? OFFSET ?`
+    const data = await pool.query(query, [userId, limit, offset])
+    return { status: 200, data, count: data.length }
+  } catch (error) {
+    return { error: { message: error.sqlMessage, status: 500 } }
+  }
+}
+
 exports.getUserProfile = async (authUserId, userId) => {
   try {
     const query = `SELECT u.*, p.*, a.*, IF(ur.user_id IS NOT NULL, 1, 0) as is_following,

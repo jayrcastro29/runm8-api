@@ -57,6 +57,13 @@ exports.getMyPoints = async (req, res) => {
   res.status(200).send(upPresenter)
 }
 
+exports.getMyVouchers = async (req, res) => {
+  const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
+  const response = await profileService.getVouchers(req.currentUser.id, limit, offset)
+  if(response.error) return res.status(response.error.status).send(response)
+  res.status(200).send(response)
+}
+
 exports.getUserProfile = async (req, res) => {
   const response = await profileService.getUserProfile(req.currentUser.id, req.params.user_id)
   if(response.error) return res.status(response.error.status).send(response)
