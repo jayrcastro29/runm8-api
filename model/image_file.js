@@ -1,9 +1,10 @@
-const { v4: uuidv4 } = require('uuid');
 const Validation = require('../helper/validation')
+const CONSTANTS = require('../helper/constants')
 
 const ImageFile = function (file){
-  this.key = uuidv4()
+  this.key = file.key
   this.data = file.data
+  this.path = CONSTANTS().FILE_PATHS[file.path]
   this.error = []
   validate(this)
 }
@@ -11,6 +12,7 @@ const ImageFile = function (file){
 const validate = (self) => {
   new Validation(self.key, self.error, 'key').required().notEmpty()
   new Validation(self.data, self.error, 'data').required().dataURI()
+  new Validation(self.path, self.error, 'path').required().imagePath()
 }
 
 module.exports = ImageFile

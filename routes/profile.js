@@ -9,6 +9,8 @@ module.exports = (() => {
 
   route.put('/me', isAuth.authenticated, profile.editProfile )
 
+  route.put('/me/avatar', isAuth.authenticated, profile.updateAvatar )
+
   route.get('/me/stats', isAuth.authenticated, profile.getMyStats )
 
   route.get('/me/races', isAuth.authenticated, profile.getMyRaces )

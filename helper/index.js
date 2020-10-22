@@ -1,5 +1,5 @@
 const validator = require('validator');
-const defGender = ['male', 'female']
+const CONSTANTS = require('./constants')
 
 module.exports = {
   isPassword: function (password) {
@@ -13,7 +13,7 @@ module.exports = {
   },
   isGender: function (gender) {
     if(gender === null) return false
-    return defGender.includes(gender.toString().toLowerCase())
+    return CONSTANTS().DEFAULT_GENDERS.includes(gender.toString().toLowerCase())
   },
   isUrl: function (url) {
     return validator.isURL(url.toString(), { protocols: ['https'] })
@@ -125,5 +125,9 @@ module.exports = {
   isItemRewardtype: function (data){
     if(data === null || data === '') return false
     return ['voucher'].includes(data)
+  },
+  isImagePath: function (data){
+    if(data === null || data === '') return false
+    return Object.values(CONSTANTS().FILE_PATHS).includes(data)
   }
 }

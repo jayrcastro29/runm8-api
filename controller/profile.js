@@ -1,6 +1,7 @@
 const profileService = require('../services/profileServices')
 const Person = require('../model/person')
 const Address = require('../model/address')
+const ImageFile = require('../model/image_file')
 const ProfilePresenter = require('../presenter/profile')
 const responseMsg = require('../helper/response')
 const helper = require('../helper')
@@ -20,10 +21,19 @@ exports.editProfile = async (req, res) => {
   const address = new Address(req.body).validateUpdate()
   const errors = [...person.error, ...address.error]
   if(errors.length > 0) return res.status(422).send({ error: errors, status: 422 })
-  
+
   const response = await profileService.editProfile(person, address, req.currentUser.id)
   if(response.error) return res.status(response.error.status).send(response)
 
+	res.status(response.status).send(response)
+}
+
+exports.updateAvatar = async (req, res) => {
+  const image = new ImageFile({ key: req.currentUser.id, path: 'avatar', ...req.body })
+  if(image.error.length > 0) return res.status(422).send({ error: image.error, status: 422 })
+
+  const response = await profileService.updateAvatar(req.currentUser.id, image)
+  if(response.error) return res.status(response.error.status).send(response)
 	res.status(response.status).send(response)
 }
 

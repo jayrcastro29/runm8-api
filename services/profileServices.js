@@ -1,6 +1,9 @@
 const pool = require('../config/db')
 const responseMsg = require('../helper/response')
 const UserPointPresenter = require('../presenter/user_point')
+const Person = require('../model/person')
+const CONSTANTS = require('../helper/constants')
+const imageService = require('./imageService')
 
 const INIT_AVATARS = {
   female: 'https://res.cloudinary.com/carchie/image/upload/v1600854840/female_x8n2sf.png',
@@ -33,12 +36,18 @@ exports.editProfile = async (person, address, authUserId) => {
     delete person.error;
     delete address.error;
     let personUpdate, addressUpdate;
-    if(Object.keys(person).length > 0){
+    let personFields = Object.assign({}, person)
+    delete personFields.updated_at
+    let addressFields = Object.assign({}, address)
+    delete addressFields.updated_at
+
+    if(Object.keys(personFields).length > 0){
       personUpdate = updatePerson(person, authUserId)
     }
-    if(Object.keys(address).length > 0){
+    if(Object.keys(addressFields).length > 0){
       addressUpdate = updateAddress(address, authUserId)
     }
+    if(!personUpdate && !addressUpdate) return responseMsg().PROFILE_NOTHING_TO_UPDATE
     return Promise.all([personUpdate, addressUpdate]).then((data) => {
       if((data[0] && data[0].error) || (data[1] && data[1].error)) return { error: responseMsg().PROFILE_UPDATE_ERROR }
       return responseMsg().PROFILE_UPDATE_SUCCESSFUL
@@ -46,6 +55,22 @@ exports.editProfile = async (person, address, authUserId) => {
   } catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
   }
+}
+
+exports.updateAvatar = async (userId, image) => {
+  delete image.error
+  const imageRes = await imageService.upload(image);
+  if(imageRes.error) return imageRes
+
+  const person = new Person({
+    avatar_url: imageRes.image_url
+  }).uploadAvatar()
+  if(person.error.length > 0) return { error: person.error, status: 500 }
+
+  const updateRes = await updateAvatar(userId, person);
+  if(updateRes.error) return updateRes
+
+  return responseMsg().AVATAR_UPDATED_SUCCESSFULLY
 }
 
 exports.getStats = async (userId) => {
@@ -127,9 +152,10 @@ const updatePerson = async (person, userId) => {
   try {
     let query = `UPDATE person SET ? WHERE user_id = ?`
     if(person.gender){
+      let { female, male } = CONSTANTS().DEFAULT_AVATARS
       query = `UPDATE person SET ?, avatar_url =
-                IF(avatar_url = '${INIT_AVATARS.female}' OR avatar_url = '${INIT_AVATARS.male}'
-                    OR avatar_url is NULL OR avatar_url = 'undefined', '${INIT_AVATARS[person.gender]}', avatar_url)
+              IF(avatar_url = '${female}' OR avatar_url = '${male}'
+                OR avatar_url is NULL OR avatar_url = 'undefined', '${CONSTANTS().DEFAULT_AVATARS[person.gender]}', avatar_url)
               WHERE user_id = ?`
     }
     return await pool.query(query, [person, userId])
@@ -141,6 +167,16 @@ const updatePerson = async (person, userId) => {
 const updateAddress = async (address, userId) => {
   try {
     return await pool.query('UPDATE address SET ? WHERE user_id = ?', [address, userId])
+  } catch (error) {
+    return { error: { message: error.sqlMessage, status: 500 } }
+  }
+}
+
+const updateAvatar = async (userId, person) => {
+  try {
+    delete person.error
+    const query = 'UPDATE person SET ? WHERE user_id = ?'
+    return await pool.query(query, [person, userId])
   } catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
   }

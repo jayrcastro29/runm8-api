@@ -13,14 +13,14 @@ exports.upload = async (file) => {
     const type = file.data.split(';')[0].split(':')[1]
 
     const data = await s3.upload({
-      Bucket: env.S3_BUCKET,
+      Bucket: `${env.S3_BUCKET}${file.path}`,
       Body: base64Data,
       Key: file.key,
       ContentType: type,
       ContentEncoding: 'base64',
       ACL: 'public-read'
     }).promise()
-    return { file_url: data.Location, key: data.key }
+    return { image_url: data.Location, key: data.key }
   } catch (error) {
 		return { error: { message: error.message, status: 500 } }
   }
