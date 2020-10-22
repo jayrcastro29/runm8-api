@@ -1,6 +1,7 @@
 const { v4: uuidv4 } = require('uuid');
 const Validation = require('../helper/validation')
 const helper = require('../helper')
+const CONSTANTS = require('../helper/constants')
 
 const Person = function (person){
   this.id = uuidv4()
@@ -9,7 +10,7 @@ const Person = function (person){
   this.last_name = person.last_name
   this.birthdate = person.birthdate
   this.avatar_url = person.avatar_url
-  this.gender = person.gender ? person.gender.toLowerCase() : ''
+  this.gender = person.gender ? person.gender.toLowerCase() : undefined
   this.mobile_number = person.mobile_number
   this.created_at = new Date()
   this.updated_at = new Date()
@@ -20,8 +21,13 @@ const Person = function (person){
   }
   this.validateUpdate = () => {
     validateUpdate(this)
-    let {id, created_at, ...updateParams} = this;
+    let {id, created_at, avatar_url, ...updateParams} = this;
     return {...this.error, ...helper.sanitizeObj(updateParams)}
+  }
+  this.uploadAvatar = () => {
+    validateAvatar(this)
+    let { updated_at, avatar_url, error } = this;
+    return { error, updated_at, avatar_url }
   }
 }
 
@@ -40,16 +46,17 @@ const validateUpdate = (self) => {
   new Validation(self.first_name, self.error, 'first_name' ).notEmpty()
   new Validation(self.last_name, self.error, 'last_name' ).notEmpty()
   new Validation(self.birthdate, self.error, 'birthdate' ).date().legalAge()
-  new Validation(self.avatar_url, self.error, 'avatar_url' ).URL()
   new Validation(self.gender, self.error, 'gender').gender()
   new Validation(self.mobile_number, self.error, 'mobile_number').mobileNumber()
 }
 
+const validateAvatar = (self) => {
+  new Validation(self.avatar_url, self.error, 'avatar_url' ).required().URL()
+}
+
 const initializeAvatar = (self) => {
   if(self.avatar_url === undefined || helper.isEmpty(self.avatar_url) ){
-    self.avatar_url = self.gender === 'male' ?
-      'https://res.cloudinary.com/carchie/image/upload/v1600854840/male_oawrg5.png'
-      : 'https://res.cloudinary.com/carchie/image/upload/v1600854840/female_x8n2sf.png'
+    self.avatar_url = CONSTANTS().DEFAULT_GENDERS[self.gender]
   }
 }
 

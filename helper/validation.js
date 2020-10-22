@@ -103,6 +103,10 @@ const Validation = function (data, error, field) {
     if(data != undefined && !validator.isMimeType(data) ) error.push(responseMsg(field).INVALID_MIME_TYPE_VALUE)
     return this;
   }
+  this.imagePath = () => {
+    if(data != undefined && !helper.isImagePath(data) ) error.push(responseMsg(field).INVALID_IMAGE_PATH_VALUE)
+    return this;
+  }
 }
 
 module.exports = Validation

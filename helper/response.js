@@ -25,6 +25,8 @@ module.exports = (field = '', field2 = '') => Object.freeze({
   VERIFICATION_SUCCESSFUL: { message: 'User account is verified successfuly.', status: 200 },
   PROFILE_UPDATE_ERROR: { message: 'A problem occured while updating user profile. Please try again later.', status: 500 },
   PROFILE_UPDATE_SUCCESSFUL: { message: 'User profile is updated successfully.', status: 200 },
+  PROFILE_NOTHING_TO_UPDATE: { message: 'User profile not updated. No fields to update.', status: 200 },
+  AVATAR_UPDATED_SUCCESSFULLY: {  message: 'User avatar is updated successfully', status: 200 },
   INVALID_PARAMETER: { message: 'Invalid parameters.', status: 422 },
   EMAIL_VERIFICATION_SENT: { message: 'Email verification code successfully sent.', status: 200 },
   EMAIL_ALREADY_VERIFIED: { message: 'User email is already verified.', status: 409 },
@@ -83,5 +85,6 @@ module.exports = (field = '', field2 = '') => Object.freeze({
   INVALID_MIME_TYPE_VALUE: { field, message: 'Invalid mime type value.' },
   INSUFFICIENT_STOCK: { status: 404, message: 'Item has insufficient stock available.' },
   ITEM_PURCHASE_SUCCESSFUL: { status: 200, message: 'You have successfully purchased an item.' },
-  INSUFFICIENT_ACTIVE_POINTS: { status: 422, message: 'You have insufficient active points to purchase an item.' }
+  INSUFFICIENT_ACTIVE_POINTS: { status: 422, message: 'You have insufficient active points to purchase an item.' },
+  INVALID_IMAGE_PATH_VALUE: { field, message: 'Invalid image path value.' }
 })
