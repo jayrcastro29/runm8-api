@@ -15,7 +15,7 @@ exports.upload = async (file) => {
     const type = file.data.split(';')[0].split(':')[1]
 
     const data = await s3.upload({
-      Bucket: `${env.S3_BUCKET}${file.path}`,
+      Bucket: env.S3_BUCKET,
       Body: image,
       Key: file.key,
       ContentType: type,
@@ -44,7 +44,11 @@ const resizeImage = async (data) => {
   const base64Data = new Buffer.from(data.replace(/^data:image\/\w+;base64,/, ""), 'base64');
   try {
     return await sharp(base64Data)
-      .resize(256, 256)
+      .resize({
+        fit: sharp.fit.cover,
+        width: 512,
+        height: 512
+      })
       .toBuffer()
   } catch (error) {
 		return { error: { message: error.message, status: 500 } }

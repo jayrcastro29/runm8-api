@@ -33,7 +33,7 @@ exports.updateAvatar = async (req, res) => {
   if(profile.error) return profile
 
   const image = new ImageFile({ key: profile.data.avatar_key, path: 'avatar', ...req.body })
-  if(image.error.length > 0) return { error: image.error, status: 422 }
+  if(image.error.length > 0) return res.status(422).send({ error: image.error, status: 422 })
 
   delete image.error
   const response = await profileService.updateAvatar(req.currentUser.id, image)
