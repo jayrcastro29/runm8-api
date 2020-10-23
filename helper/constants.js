@@ -1,3 +1,5 @@
+const dotenv = require('dotenv');
+const env = process.env.NODE_ENV == 'production' ? process.env : dotenv.config().parsed;
 
 module.exports = () => Object.freeze({
   finish_run: function (distance){
@@ -11,8 +13,8 @@ module.exports = () => Object.freeze({
   },
   DEFAULT_GENDERS: ['male', 'female'],
   DEFAULT_AVATARS: {
-    female: 'https://res.cloudinary.com/carchie/image/upload/v1600854840/female_x8n2sf.png',
-    male: 'https://res.cloudinary.com/carchie/image/upload/v1600854840/male_oawrg5.png'
+    female: `${env.AWS_S3}/users/PH/avatar/default_female_user_avatar.jpg`,
+    male: `${env.AWS_S3}/users/PH/avatar/default_female_user_avatar.jpg`
   },
   FILE_PATHS: {
     event: '/events/PH/images',

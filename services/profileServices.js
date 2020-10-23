@@ -5,11 +5,6 @@ const Person = require('../model/person')
 const CONSTANTS = require('../helper/constants')
 const imageService = require('./imageService')
 
-const INIT_AVATARS = {
-  female: 'https://res.cloudinary.com/carchie/image/upload/v1600854840/female_x8n2sf.png',
-  male: 'https://res.cloudinary.com/carchie/image/upload/v1600854840/male_oawrg5.png'
-}
-
 exports.getProfile = async (userId) => {
   try {
     const query = `SELECT u.*, p.*, a.*, COALESCE(f.count, 0) as following,
@@ -58,7 +53,6 @@ exports.editProfile = async (person, address, authUserId) => {
 }
 
 exports.updateAvatar = async (userId, image) => {
-  delete image.error
   const imageRes = await imageService.upload(image);
   if(imageRes.error) return imageRes
 
