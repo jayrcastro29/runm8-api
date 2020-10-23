@@ -57,7 +57,8 @@ exports.updateAvatar = async (userId, image) => {
   if(imageRes.error) return imageRes
 
   const person = new Person({
-    avatar_url: imageRes.image_url
+    avatar_url: imageRes.image_url,
+    avatar_key: imageRes.key
   }).uploadAvatar()
   if(person.error.length > 0) return { error: person.error, status: 500 }
 
