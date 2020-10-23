@@ -1,8 +1,9 @@
+const { v4: uuidv4 } = require('uuid');
 const Validation = require('../helper/validation')
 const CONSTANTS = require('../helper/constants')
 
 const ImageFile = function (file){
-  this.key = file.key
+  this.key = file.key || `${uuidv4()}.jpg`
   this.data = file.data
   this.path = CONSTANTS().FILE_PATHS[file.path]
   this.error = []

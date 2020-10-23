@@ -9,7 +9,7 @@ const content = require('./routes/content');
 const bodyParser = require('body-parser')
 const PORT = process.env.PORT || 3000;
 
-app.use(bodyParser.json())
+app.use(bodyParser.json({ limit: '5mb', extended: true }))
 app.use('/auth', auth);
 app.use('/profile', profile);
 app.use('/activities', activity);
