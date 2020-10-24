@@ -2,14 +2,10 @@ const pool = require('../config/db');
 const responseMsg = require('../helper/response');
 const BadgeList = require('../model/badge_list');
 const ActivityLog = require('../model/activity_log');
-const ParticipantRewardList = require('../model/participant_reward_list');
-const EmailService = require('./emailService')
 const eventRegService = require('./eventRegService')
-const eventService = require('./eventService')
 const helperService = require('./helperService')
 const pointService = require('./pointService')
 const CONSTANTS = require('../helper/constants')
-const emailService = new EmailService()
 
 exports.createSprint = async (sprint) => {
   delete sprint.error;
@@ -49,23 +45,16 @@ exports.getAllSprints = async (authUserId, limit, offset) => {
   }
 }
 
-exports.joinEvent = async (eventParam, participant, race, rewards, authUser) => {
-  delete eventParam.error;
+exports.joinEvent = async (eventReg, participant, race, rewards, payment, event, email) => {
+  delete eventReg.error;
   delete participant.error;
   delete race.error;
+  delete payment.error;
 
-  let { event_id, event_category_id, event_package_id } = eventParam;
-  const eventCategoryPack = await eventRegService.getEventCategoryPackage(event_id, event_category_id, event_package_id);
-  if(eventCategoryPack.error) return eventCategoryPack;
+	const paymentRes = await helperService.singleInsert('payment_detail', payment)
+  if(paymentRes.error) return paymentRes;
 
-  const regData = await eventRegService.getUserRegistration(eventParam.event_id, eventParam.user_id)
-  if(regData.error || regData.status === 202) return regData;
-
-  const rewardData = await createParticipantRewards(event_package_id, participant.id, rewards)
-  if(rewardData.error) return rewardData;
-
-  eventParam.is_registered = eventCategoryPack.data.package_fee === 0
-  const joinRes = await eventRegService.createEventRegistration(eventParam);
+	const joinRes = await helperService.singleInsert('event_registration', eventReg)
   if(joinRes.error) return joinRes;
 
 	const participantRes = await helperService.singleInsert('participant', participant)
@@ -74,18 +63,18 @@ exports.joinEvent = async (eventParam, participant, race, rewards, authUser) => 
 	const raceREs = await helperService.singleInsert('race', race)
   if(raceREs.error) return raceREs;
 
-  if(rewardData.list){
-    const rewardRes = helperService.insert('participant_reward', rewardData.list)
+  if(rewards.list){
+    const rewardRes = helperService.insert('participant_reward', rewards.list)
     if(rewardRes.error) return rewardRes;
   }
 
-  if(eventParam.is_registered){
-    const logRes = await createJoinEventLog(eventParam.user_id, eventCategoryPack.data);
+  if(eventReg.is_registered){
+    const logRes = await createJoinEventLog(eventReg.user_id, event);
     if(logRes.error) return logRes;
     return responseMsg().EVENT_REGISTRATION_SUCCESSFUL
   }
-  
-  const emailRes = await sendInstructionEmail(joinRes.registration_number, authUser);
+
+  const emailRes = await eventRegService.sendInstructionEmail(eventReg, payment, email);
   if(emailRes.error) return emailRes;
 
   return responseMsg().EVENT_REGISTRATION_PENDING
@@ -123,61 +112,6 @@ exports.getEventSprints = async (userId, eventId, limit, offset) => {
   } catch (error) {
 		return { error: { message: error.sqlMessage, status: 500 } }
   }
-}
-
-const createParticipantRewards = async (packageId, participantId, paramRewards = {}) => {
-  const rewards = await eventService.getRewardsByPackageId(packageId);
-  if(rewards.error) return rewards
-
-  if(rewards.data.length === 0) return null
-  const err = await validateParticipantRewards( Object.assign([], rewards.data), Object.assign([], paramRewards) )
-  if(err.error) return err
-
-  let rewardParam = rewards.data.map(reward => { return { reward_id: reward.id, attributes: paramRewards[reward.id] } })
-  const participantRewards = new ParticipantRewardList({ list: rewardParam, participant_id: participantId })
-
-  if(participantRewards.error.length > 0 ) return { error: { status: 422, error: participantRewards.error }}
-  delete participantRewards.error;
-  return participantRewards;
-}
-
-const validateParticipantRewards = async (rewards, paramRewards = {}, error = []) => {
-  if(rewards.length === 0) return error.length > 0 ? { error: { status: 422, error } } : {}
-
-  let currentReward = rewards[0]
-  let userReward = paramRewards[currentReward.id]
-
-  const attrs = await eventService.getRewardAttrByRewardId(currentReward.id)
-  if(attrs.error) return attrs;
-
-  if(attrs.data.length !== 0){
-    if(!userReward){
-      error.push( { field: 'reward.attribute', message: `Attribute for reward id '${currentReward.id}' is required.` })
-    }else{
-      if(userReward.constructor !== ({}).constructor) {
-        error.push( { field: 'reward.attribute', message: `Invalid object data for reward id '${currentReward.id}'.` })
-      }else{
-        const attrError = await validateRewardAttribute(attrs.data, userReward, currentReward.id)
-        error = [...error, ...attrError]
-      }
-    }
-  }
-
-  rewards.shift();
-  return validateParticipantRewards(rewards, paramRewards, error)
-}
-
-const validateRewardAttribute = (rewardAttr, userAttr, rewardId, error = []) => {
-  rewardAttr.map((attr) => {
-    if(!userAttr[attr.name]){
-      error.push({ field: 'reward.attribute', message: `Attribute '${attr.name}' for reward '${rewardId}' is required.` })
-    }else{
-      if(!JSON.parse(attr.options).includes(userAttr[attr.name])){
-        error.push({ field: 'reward.attribute', message: `Invalid '${attr.name}' for reward id '${rewardId}'.` })
-      }
-    }
-  })
-  return error
 }
 
 const updateUserRaces = async (sprint) => {
@@ -300,13 +234,3 @@ const getFriendsMelogs = async (authUserId, limit, offset, type) => {
   }
 }
 
-const sendInstructionEmail = async (regNumber, authUser) => {
-  let mail = { // monkey patch
-    receiver: authUser.email,
-    subject: 'Complete Event Registration',
-    text_body:`Your Registration Number ${regNumber}
-              Please follow the steps:
-              1: Pay through gcash send to 09123456789`
-  }
-  return await emailService.sendEmail(mail)
-}

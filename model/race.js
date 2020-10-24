@@ -17,7 +17,6 @@ const Race = function (race){
 
 const validate = (self) => {
   new Validation(self.event_registration_id, self.error, 'event_registration_id').required()
-  new Validation(self.event_id, self.error, 'event_id').required()
 }
 
 module.exports = Race

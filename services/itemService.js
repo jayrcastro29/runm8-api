@@ -55,14 +55,15 @@ const createOrUpdateUserVoucher = async (userId, item, quantity) => {
   const userVoucher = await helperService.getByField('voucher', 'item_reward_id', item.id);
   if(userVoucher.error && userVoucher.status === 500) return userVoucher;
   if(userVoucher.data){
-    return await updateUserVoucher(userVoucher.data.id, quantity);
+    return await this.updateUserVoucher(userVoucher.data.id, quantity);
   }
   return await createUserVoucher(userId, item, quantity);
 }
 
-const updateUserVoucher = async (id, quantity) =>  {
+exports.updateUserVoucher = async (id, quantity, operation) =>  {
   try {
-    await pool.query('UPDATE voucher SET quantity = quantity + ? WHERE id = ?', [quantity, id])
+    operation = operation === 'decrease' ? '-' : '+' 
+    await pool.query(`UPDATE voucher SET quantity = quantity ${operation} ? WHERE id = ?`, [quantity, id])
     return { status: 200 }
   } catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }

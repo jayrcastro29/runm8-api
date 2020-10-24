@@ -56,10 +56,12 @@ exports.up = function(db) {
       unique: true
     },
     event_category_id: {
-      type: 'string'
+      type: 'string',
+      notNUll: true
     },
     event_package_id: {
-      type: 'string'
+      type: 'string',
+      notNUll: true
     },
     created_at:{
       type: 'datetime'
