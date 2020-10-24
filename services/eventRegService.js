@@ -134,9 +134,7 @@ exports.sendInstructionEmail = async (eventReg, payment, email) => {
 							Please pay the total amount through gcash and send to 09123456789.
 							After payment, send us a proof of payment with the registration number and participant email (email used in the form);`
 	}
-	console.log(mail)
-	return {}
-  // return await emailService.sendEmail(mail)
+  return await emailService.sendEmail(mail)
 }
 
 exports.getUserVoucher = async (voucherId) => {
