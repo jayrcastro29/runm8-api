@@ -55,7 +55,7 @@ exports.getMyRaces = async (req, res) => {
 
 exports.getMyBadges = async (req, res) => {
   const filters = {
-    type: req.query.type || null
+    type: req.query.type ? req.query.type.toLowerCase() : null
   }
   const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
   const response = await profileService.getBadges(req.currentUser.id, limit, offset, filters)
@@ -97,7 +97,7 @@ exports.getUserRaces = async (req, res) => {
 
 exports.getUserBadges = async (req, res) => {
   const filters = {
-    type: req.query.type || null
+    type: req.query.type ? req.query.type.toLowerCase() : null
   }
   const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
   const response = await profileService.getBadges(req.params.user_id, limit, offset, filters)

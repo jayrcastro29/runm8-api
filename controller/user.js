@@ -4,11 +4,11 @@ const friendService = require('../services/friendService')
 const UserRelation = require('../model/user_relation')
 
 exports.getMyRanking = async (req, res) => {
-	let { category, gender, scope  } = req.query
+  let { category, gender, scope  } = req.query
 	const filters = {
-    category: category && ['pacing', 'distance'].includes(category) ? category : 'distance',
-		gender: gender && ['male', 'female'].includes(gender) ? gender : null,
-		scope: scope || 'global'
+    category: category && ['pacing', 'distance'].includes(category.toLowerCase()) ? category.toLowerCase() : 'distance',
+		gender: gender && ['male', 'female'].includes(gender.toLowerCase()) ? gender.toLowerCase() : null,
+		scope: scope ? scope.toLowerCase() : 'global'
   }
   const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
 
@@ -131,12 +131,12 @@ exports.getAllUsers = async (req, res) => {
   res.status(users.status).send(users)
 }
 
-exports.getLeaderboards = async () => {
+exports.getLeaderboards = async (req, res) => {
   let { category, gender, scope  } = req.query
-	const filters = {
-    category: category && ['pacing', 'distance'].includes(category) ? category : 'distance',
-		gender: gender && ['male', 'female'].includes(gender) ? gender : null,
-		scope: scope || 'global'
+  const filters = {
+    category: category && ['pacing', 'distance'].includes(category.toLowerCase()) ? category.toLowerCase() : 'distance',
+		gender: gender && ['male', 'female'].includes(gender.toLowerCase()) ? gender.toLowerCase() : null,
+		scope: scope ? scope.toLowerCase() : 'global'
   }
   const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
 
