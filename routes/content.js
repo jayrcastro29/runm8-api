@@ -13,15 +13,15 @@ module.exports = (() => {
 
   route.post('/item_rewards', isAuth.authenticated, isAuth.authorized(['admin']), item.createItem )
 
-  route.get('/item_rewards', isAuth.authenticated, isAuth.authorized(['admin']), item.getItemRewards )
+  route.get('/item_rewards', isAuth.authenticated, isAuth.authorized(['user', 'admin']), item.getItemRewards )
 
-  route.get('/item_reward/:id', isAuth.authenticated, isAuth.authorized(['admin']), item.getItemReward )
+  route.get('/item_reward/:id', isAuth.authenticated, isAuth.authorized(['user', 'admin']), item.getItemReward )
 
   route.delete('/item_reward/:id', isAuth.authenticated, isAuth.authorized(['admin']), item.deleteItem )
 
   route.post('/item_reward/:id/purchase', isAuth.authenticated, isAuth.authorized(['user', 'admin']), item.purchaseItem )
 
-  route.post('/image/upload', isAuth.authenticated, isAuth.authorized(['user', 'admin']), image.uploadImage )
+  route.post('/image/upload', isAuth.authenticated, isAuth.authorized(['admin']), image.uploadImage )
 
   return route;
 })();
