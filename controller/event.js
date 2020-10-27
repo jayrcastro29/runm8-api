@@ -24,9 +24,10 @@ exports.createEvent = async (req, res) => {
 }
 
 exports.getEvents = async (req, res) => {
+  let { active, status } = req.query
   const filters = {
-    active: req.query.active || null,
-    status: req.query.status || null
+    active: active || null,
+    status: status ? status.toLowerCase() : null
   }
   const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
   const eventRes = await eventService.getEvents(req.currentUser.id, limit, offset, filters)
