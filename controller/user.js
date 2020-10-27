@@ -122,3 +122,10 @@ exports.searchUserFriend = async (req, res) => {
   if(users.error) return res.status(users.error.status).send(users)
   res.status(users.status).send(users)
 }
+
+exports.getAllUsers = async (req, res) => {
+  const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
+  const users = await userService.getAllUsers(limit, offset)
+  if(users.error) return res.status(users.error.status).send(users)
+  res.status(users.status).send(users)
+}

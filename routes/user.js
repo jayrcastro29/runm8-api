@@ -8,7 +8,7 @@ module.exports = (() => {
   route.get('/leaderboards', isAuth.authenticated, user.getLeaderboards )
 
   route.post('/following/:user_id', isAuth.authenticated, user.followUser )
-  
+
   route.delete('/following/:user_id', isAuth.authenticated, user.unfollowUser )
 
   route.get('/me/followers', isAuth.authenticated, user.getMyFollowers )
@@ -36,6 +36,8 @@ module.exports = (() => {
   route.get('/:user_id/following/search', isAuth.authenticated, user.searchUserFollowing )
 
   route.get('/:user_id/friends/search', isAuth.authenticated, user.searchUserFriend )
+
+  route.get('/all', isAuth.authenticated, isAuth.authorized(['admin']), user.getAllUsers )
 
   return route;
 })();
