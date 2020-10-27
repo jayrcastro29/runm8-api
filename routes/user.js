@@ -5,37 +5,39 @@ const user = require('../controller/user')
 
 module.exports = (() => {
 
-  route.get('/leaderboards', isAuth.authenticated, user.getLeaderboards )
+  route.get('/leaderboards', isAuth.authenticated, isAuth.authorized(['user', 'admin']), user.getMyRanking )
 
-  route.post('/following/:user_id', isAuth.authenticated, user.followUser )
+  route.get('/admin/leaderboards', isAuth.authenticated, isAuth.authorized(['user', 'admin']), user.getLeaderboards )
 
-  route.delete('/following/:user_id', isAuth.authenticated, user.unfollowUser )
+  route.post('/following/:user_id', isAuth.authenticated, isAuth.authorized(['user', 'admin']), user.followUser )
 
-  route.get('/me/followers', isAuth.authenticated, user.getMyFollowers )
+  route.delete('/following/:user_id', isAuth.authenticated, isAuth.authorized(['user', 'admin']), user.unfollowUser )
 
-  route.get('/me/following', isAuth.authenticated, user.getMyFollowing )
+  route.get('/me/followers', isAuth.authenticated, isAuth.authorized(['user', 'admin']), user.getMyFollowers )
 
-  route.get('/me/friends', isAuth.authenticated, user.getMyFriends )
+  route.get('/me/following', isAuth.authenticated, isAuth.authorized(['user', 'admin']), user.getMyFollowing )
 
-  route.get('/me/followers/search', isAuth.authenticated, user.searchMyFollower )
+  route.get('/me/friends', isAuth.authenticated, isAuth.authorized(['user', 'admin']), user.getMyFriends )
 
-  route.get('/me/following/search', isAuth.authenticated, user.searchMyFollowing )
+  route.get('/me/followers/search', isAuth.authenticated, isAuth.authorized(['user', 'admin']), user.searchMyFollower )
 
-  route.get('/me/friends/search', isAuth.authenticated, user.searchMyFriend )
+  route.get('/me/following/search', isAuth.authenticated, isAuth.authorized(['user', 'admin']), user.searchMyFollowing )
 
-  route.get('/:user_id/followers', isAuth.authenticated, user.getUserFollowers )
+  route.get('/me/friends/search', isAuth.authenticated, isAuth.authorized(['user', 'admin']), user.searchMyFriend )
 
-  route.get('/:user_id/following', isAuth.authenticated, user.getUserFollowing )
+  route.get('/:user_id/followers', isAuth.authenticated, isAuth.authorized(['user', 'admin']), user.getUserFollowers )
 
-  route.get('/:user_id/friends', isAuth.authenticated, user.getUserFriends )
+  route.get('/:user_id/following', isAuth.authenticated, isAuth.authorized(['user', 'admin']), user.getUserFollowing )
 
-  route.get('/search', isAuth.authenticated, user.searchUser )
+  route.get('/:user_id/friends', isAuth.authenticated, isAuth.authorized(['user', 'admin']), user.getUserFriends )
 
-  route.get('/:user_id/followers/search', isAuth.authenticated, user.searchUserFollower )
+  route.get('/search', isAuth.authenticated, isAuth.authorized(['user', 'admin']), user.searchUser )
 
-  route.get('/:user_id/following/search', isAuth.authenticated, user.searchUserFollowing )
+  route.get('/:user_id/followers/search', isAuth.authenticated, isAuth.authorized(['user', 'admin']), user.searchUserFollower )
 
-  route.get('/:user_id/friends/search', isAuth.authenticated, user.searchUserFriend )
+  route.get('/:user_id/following/search', isAuth.authenticated, isAuth.authorized(['user', 'admin']), user.searchUserFollowing )
+
+  route.get('/:user_id/friends/search', isAuth.authenticated, isAuth.authorized(['user', 'admin']), user.searchUserFriend )
 
   route.get('/all', isAuth.authenticated, isAuth.authorized(['admin']), user.getAllUsers )
 

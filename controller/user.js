@@ -3,7 +3,7 @@ const helper = require('../helper')
 const friendService = require('../services/friendService')
 const UserRelation = require('../model/user_relation')
 
-exports.getLeaderboards = async (req, res) => {
+exports.getMyRanking = async (req, res) => {
 	let { category, gender, scope  } = req.query
 	const filters = {
     category: category && ['pacing', 'distance'].includes(category) ? category : 'distance',
@@ -11,9 +11,10 @@ exports.getLeaderboards = async (req, res) => {
 		scope: scope || 'global'
   }
   const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
-  const rankRes = await userService.getLeaderboards(req.currentUser.id, limit, offset, filters)
+
+  const rankRes = await userService.getMyRanking(req.currentUser.id, limit, offset, filters)
   if(rankRes.error) return res.status(rankRes.error.status).send(rankRes)
-  res.status(rankRes.status).send(rankRes)
+  return res.status(rankRes.status).send(rankRes)
 }
 
 exports.followUser = async (req, res) => {
@@ -128,4 +129,18 @@ exports.getAllUsers = async (req, res) => {
   const users = await userService.getAllUsers(limit, offset)
   if(users.error) return res.status(users.error.status).send(users)
   res.status(users.status).send(users)
+}
+
+exports.getLeaderboards = async () => {
+  let { category, gender, scope  } = req.query
+	const filters = {
+    category: category && ['pacing', 'distance'].includes(category) ? category : 'distance',
+		gender: gender && ['male', 'female'].includes(gender) ? gender : null,
+		scope: scope || 'global'
+  }
+  const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
+
+  const rankRes = await userService.getLeaderboards(limit, offset, filters)
+  if(rankRes.error) return res.status(rankRes.error.status).send(rankRes)
+  res.status(rankRes.status).send(rankRes)
 }
