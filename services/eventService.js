@@ -230,10 +230,10 @@ const eventFilter = (filters) => {
       filter += 'WHERE UTC_TIMESTAMP() >= e.reg_start_date AND UTC_TIMESTAMP() <= e.reg_end_date AND er.is_registered = 0'
       break;
     case 'ongoing':
-      filter += 'WHERE UTC_TIMESTAMP() >= e.start_date AND UTC_TIMESTAMP() < e.end_date'
+      filter += 'WHERE UTC_TIMESTAMP() >= e.reg_start_date AND UTC_TIMESTAMP() < e.end_date'
       break;
     case 'upcoming':
-      filter += 'WHERE UTC_TIMESTAMP() >= e.reg_start_date AND UTC_TIMESTAMP() < e.start_date AND er.is_registered is NULL'
+      filter += 'WHERE UTC_TIMESTAMP() <= e.reg_start_date AND UTC_TIMESTAMP() < e.start_date AND er.is_registered is NULL'
       break;
 
     default:
