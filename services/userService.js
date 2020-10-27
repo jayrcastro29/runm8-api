@@ -23,6 +23,20 @@ exports.searchUser = async (authUserId, keyword, limit, offset) => {
 	}
 }
 
+exports.getAllUsers = async (limit, offset) => {
+	try {
+		const query = `SELECT u.id, u.bib_number, u.email, p.avatar_url, p.first_name, p.last_name FROM user u
+									LEFT JOIN person p ON p.user_id = u.id
+									ORDER BY p.first_name ASC, p.last_name ASC, u.created_at DESC LIMIT ? OFFSET ?;
+
+									SELECT COALESCE(COUNT(*), 0) as user_total FROM user;`
+		const data = await pool.query(query, [limit, offset])
+		return { status: 200, data: data[0], user_total: data[1][0].user_total  }
+	} catch (error) {
+    return { error: { message: error.sqlMessage, status: 500 } }
+	}
+}
+
 const getGlobalRanking = async (userId, limit, offset, filters) => {
 	let { category, gender } = filters;
 	filter = gender ? `WHERE p.gender = '${gender}'` : ''
