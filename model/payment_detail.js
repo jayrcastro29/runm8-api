@@ -3,6 +3,7 @@ const Validation = require('../helper/validation')
 
 const PaymentDetail = function (payment){
   this.id = uuidv4()
+  this.event_registration_id = payment.event_registration_id
   this.registration_fee = payment.registration_fee || 0
   this.discount = payment.discount || 0
   this.voucher_id = payment.voucher_id || ''
@@ -17,6 +18,7 @@ const PaymentDetail = function (payment){
 const validate = (self) => {
   new Validation(self.registration_fee, self.error, 'registration_fee' ).required().naturalNumber()
   new Validation(self.discount, self.error, 'discount' ).required().naturalNumber()
+  new Validation(self.event_registration_id, self.error, 'event_registration_id').required().notEmpty()
 }
 
 const computeTotal = (self) => {
