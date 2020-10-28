@@ -52,11 +52,11 @@ exports.joinEvent = async (eventReg, participant, race, rewards, payment, event,
   delete race.error;
   delete payment.error;
 
-	const paymentRes = await helperService.singleInsert('payment_detail', payment)
-  if(paymentRes.error) return paymentRes;
-
 	const joinRes = await helperService.singleInsert('event_registration', eventReg)
   if(joinRes.error) return joinRes;
+
+	const paymentRes = await helperService.singleInsert('payment_detail', payment)
+  if(paymentRes.error) return paymentRes;
 
 	const participantRes = await helperService.singleInsert('participant', participant)
   if(participantRes.error) return participantRes;

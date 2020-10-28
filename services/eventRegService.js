@@ -206,9 +206,9 @@ const getEventRegistrationEntitlements = async (eventRegId) => {
 const getEventRegistrationPackage = async (eventRegId) => {
 	try {
 		const query = `SELECT p.id, er.event_package_id, ep.name, ep.package_fee, p.discount, p.total_fee FROM event_registration er
-									LEFT JOIN payment_detail p ON p.id = er.payment_detail_id
+									LEFT JOIN payment_detail p ON p.event_registration_id = er.id
 									LEFT JOIN event_package ep ON ep.id = er.event_package_id
-									WHERE er.id = ?`
+									WHERE er.id = ? AND er.is_registered = 1`
 		const data = await pool.query(query, [eventRegId])
 		if(data.length === 0) return { error: responseMsg('Category').NOT_EXIST }
 		return { data: data[0], status: 200 }

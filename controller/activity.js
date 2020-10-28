@@ -43,15 +43,10 @@ exports.joinEvent = async (req, res) => {
     discount = voucher.data.discount
   }
 
-  const payment = new PaymentDetail({ registration_fee: package_fee, discount, voucher_id })
-  const eventReg = new EventRegistration({
-    ...req.params,
-    ...{
-      user_id: id,
-      payment_detail_id: payment.id,
-      is_registered: payment.total_fee === 0 ? 1 : 0
-    }
-  })
+  const eventReg = new EventRegistration({ ...req.params, ...{ user_id: id} })
+  const payment = new PaymentDetail({ registration_fee: package_fee, discount, voucher_id, event_registration_id: eventReg.id })
+  eventReg.is_registered = payment.total_fee === 0 ? 1 : 0
+
   const participant = new Participant({...req.body, ...{ event_registration_id: eventReg.id } })
   const race = new Race({ event_registration_id: eventReg.id })
 
