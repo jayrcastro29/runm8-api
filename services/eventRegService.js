@@ -1,20 +1,20 @@
 const pool = require('../config/db')
 const responseMsg = require('../helper/response')
-const helperService = require('./helperService')
+const helper = require('../helper')
 const eventService = require('./eventService')
 const EmailService = require('./emailService')
 const emailService = new EmailService()
 const ParticipantRewardList = require('../model/participant_reward_list');
 const itemService = require('./itemService')
 
-exports.getUserRegistration = async (eventId, userId) => {
+exports.checkIfUserRegistrationExist = async (eventId, userId) => {
 	try{
 		const data = await pool.query('SELECT * FROM event_registration WHERE event_id = ? AND user_id = ?', [eventId, userId])
 		if(data.length > 0){
 			if(data[0].is_registered === 1) return responseMsg().EVENT_ALREADY_JOINED
 			return responseMsg().EXISTING_REGISTRATION_PENDING
 		}
-		return { status: 200, data }
+		return { status: 200 }
 	}catch(error){
 		return { error: { message: error.sqlMessage, status: 500 } }
 	}
@@ -93,7 +93,7 @@ exports.getParticipantTotal = async (eventId) => {
 }
 
 exports.activateUserRegistration = async (regId) => {
-	const regData = await getUserRegistrationByRegId(regId.toUpperCase())
+	const regData = await getUserRegistrationByRegNumber(regId.toUpperCase())
 	if(regData.error) return regData;
 	if(regData.is_registered === 1) return responseMsg().REGISTRATION_ALREADY_ACTIVATED
 
@@ -132,7 +132,7 @@ exports.sendInstructionEmail = async (eventReg, payment, email) => {
 							Total Amount: ${payment.total_fee}
 
 							Please pay the total amount through gcash and send to 09123456789.
-							After payment, send us a proof of payment with the registration number and participant email (email used in the form);`
+							After payment, send us a proof of payment with the registration number and participant email.`
 	}
   return await emailService.sendEmail(mail)
 }
@@ -147,6 +147,87 @@ exports.getUserVoucher = async (voucherId) => {
 	const voucherRes = await itemService.updateUserVoucher(voucher.data.id, 1, 'decrease')
 	if(voucherRes.error) return voucherRes
 	return { discount };
+}
+
+exports.getEventRegistrationDetails = async (authUserId, eventRegId) => {
+	const eventReg = await getUserRegistrationByRegId(eventRegId);
+	if(eventReg.error) return eventReg;
+
+	let { event_id } = eventReg.data;
+	const event = await eventService.getEventById(event_id);
+	if(event.error) return event;
+
+	let { limit, offset } = helper.limitPage()
+  const participants = await this.getEventParticipants(authUserId, event_id, limit, offset);
+  if(participants.error) return participants;
+
+  const participantCount = await this.getParticipantTotal(event_id)
+  if(participantCount.error) return participantCount;
+
+  const images = await eventService.getEventImagesByEventId(event_id)
+  if(images.error) return images;
+
+	const category = await getEventRegistrationCategory(eventRegId);
+  if(images.error) return images;
+
+	const entitlements = await getEventRegistrationEntitlements(eventRegId)
+  if(entitlements.error) return entitlements;
+
+	const package = await getEventRegistrationPackage(eventRegId);
+  if(package.error) return package;
+
+	return {
+		status: 200,
+		data: {
+			...event.data,
+			images: images.data,
+			category: category.data.distance,
+			participants: participants.data,
+			total_participants: participantCount.total_count,
+			entitlements: entitlements.data,
+			package: package.data
+		}
+	}
+}
+
+const getEventRegistrationCategory = async (eventRegId) => {
+	try {
+		const query = `SELECT ec.* FROM event_registration er LEFT JOIN event_category ec
+									ON ec.id = er.event_category_id WHERE er.id = ?`
+		const data = await pool.query(query, [eventRegId])
+		if(data.length === 0) return { error: responseMsg('Category').NOT_EXIST }
+		return { data: data[0], status: 200 }
+	} catch (error) {
+		return { error: { message: error.sqlMessage, status: 500 } }
+	}
+}
+
+const getEventRegistrationEntitlements = async (eventRegId) => {
+	try {
+		const query = `SELECT e.name, pr.id, pr.reward_id, pr.attributes FROM event_registration er
+									LEFT JOIN participant p ON p.event_registration_id = er.id
+									LEFT JOIN participant_reward pr ON pr.participant_id = p.id
+									LEFT JOIN event_reward e ON e.id = pr.reward_id
+									WHERE er.id = ?`
+		const data = await pool.query(query, [eventRegId])
+		return { data, status: 200 }
+	} catch (error) {
+		return { error: { message: error.sqlMessage, status: 500 } }
+	}
+}
+
+const getEventRegistrationPackage = async (eventRegId) => {
+	try {
+		const query = `SELECT p.id, er.event_package_id, ep.name, ep.package_fee, p.discount, p.total_fee FROM event_registration er
+									LEFT JOIN payment_detail p ON p.id = er.payment_detail_id
+									LEFT JOIN event_package ep ON ep.id = er.event_package_id
+									WHERE er.id = ?`
+		const data = await pool.query(query, [eventRegId])
+		if(data.length === 0) return { error: responseMsg('Category').NOT_EXIST }
+		return { data: data[0], status: 200 }
+	} catch (error) {
+		return { error: { message: error.sqlMessage, status: 500 } }
+	}
 }
 
 const validateParticipantRewards = async (rewards, paramRewards = {}, error = []) => {
@@ -219,7 +300,7 @@ const getRaceEventImages = async (races, tempRaces = []) => {
   return tempRaces
 }
 
-const getUserRegistrationByRegId = async (regId) => {
+const getUserRegistrationByRegNumber = async (regId) => {
 	try{
 		const query = `SELECT * FROM event e LEFT JOIN event_registration er ON er.event_id = e.id
 									WHERE er.registration_number = ? AND UTC_TIMESTAMP() >= e.reg_start_date AND UTC_TIMESTAMP() < e.start_date`
@@ -227,6 +308,16 @@ const getUserRegistrationByRegId = async (regId) => {
 		if(data.length === 0){
 			return { error: responseMsg('User event registration').NOT_EXIST }
 		}
+		return { status: 200, data: data[0] }
+	}catch(error){
+		return { error: { message: error.sqlMessage, status: 500 } }
+	}
+}
+
+const getUserRegistrationByRegId = async (eventRegId) => {
+	try{
+		const data = await pool.query('SELECT * FROM event_registration WHERE id = ?', [eventRegId])
+		if(data.length === 0) return { error: responseMsg('Event registration').NOT_EXIST }
 		return { status: 200, data: data[0] }
 	}catch(error){
 		return { error: { message: error.sqlMessage, status: 500 } }

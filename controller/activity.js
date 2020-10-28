@@ -31,7 +31,7 @@ exports.joinEvent = async (req, res) => {
   const eventCategoryPack = await eventRegService.getEventCategoryPackage(event_id, category_id, package_id);
   if(eventCategoryPack.error) return res.status(eventCategoryPack.error.status).send(eventCategoryPack);
 
-  const regData = await eventRegService.getUserRegistration(event_id, id)
+  const regData = await eventRegService.checkIfUserRegistrationExist(event_id, id)
   if(regData.error || [202, 409].includes(regData.status)) return res.status(regData.status || regData.error.status).send(regData);
 
   let { package_fee } = eventCategoryPack.data
@@ -81,6 +81,12 @@ exports.getActivityLogs = async (req, res) => {
 exports.getEventSprints = async (req, res) => {
   const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
   const response = await activityService.getEventSprints(req.currentUser.id, req.params.id, limit, offset)
+  if(response.error) return res.status(response.error.status).send(response)
+  res.status(response.status).send(response)
+}
+
+exports.getEventRegistrationDetails = async (req, res) => {
+  const response = await eventRegService.getEventRegistrationDetails(req.currentUser.id, req.params.registration_id)
   if(response.error) return res.status(response.error.status).send(response)
   res.status(response.status).send(response)
 }
