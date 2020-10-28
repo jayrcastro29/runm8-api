@@ -5,6 +5,7 @@ const ActivityLog = require('../model/activity_log');
 const eventRegService = require('./eventRegService')
 const helperService = require('./helperService')
 const pointService = require('./pointService')
+const voucherService = require('./voucherService')
 const CONSTANTS = require('../helper/constants')
 
 exports.createSprint = async (sprint) => {
@@ -74,8 +75,12 @@ exports.joinEvent = async (eventReg, participant, race, rewards, payment, event,
     return responseMsg().EVENT_REGISTRATION_SUCCESSFUL
   }
 
+  if(payment.voucher_id){
+    const voucherRes = await voucherService.decreaseUserVoucher(payment.voucher_id, 1)
+    if(voucherRes.error) return voucherRes
+  }
+
   const emailRes = await eventRegService.sendInstructionEmail(eventReg, payment, email);
-  console.log(emailRes, 'asdasd')
   if(emailRes.error) return emailRes;
 
   return responseMsg().EVENT_REGISTRATION_PENDING
@@ -118,7 +123,7 @@ exports.getEventSprints = async (userId, eventId, limit, offset) => {
 const updateUserRaces = async (sprint) => {
   try{
     let { user_id, distance, duration } = sprint;
-    const query = `SET @now = UTC_TIMESTAMP(), @user_id = ?;
+    const query = `SET @now := UTC_TIMESTAMP(), @user_id := ?;
                   UPDATE race r LEFT JOIN event_registration er ON r.event_registration_id = er.id
                   LEFT JOIN event e ON e.id = er.event_id
                   LEFT JOIN event_category ec ON ec.id = er.event_category_id

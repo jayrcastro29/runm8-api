@@ -1,7 +1,8 @@
 const pool = require('../config/db');
 const helperService = require('./helperService')
 const profileService = require('./profileServices')
-const Voucher = require('../model/voucher')
+const voucherService = require('./voucherService')
+const pointService = require('./pointService')
 const responseMsg = require('../helper/response')
 
 exports.getItemRewards = async (limit, offset) => {
@@ -29,13 +30,13 @@ exports.purchaseItem = async (authUserId, itemId, quantity) => {
     return { error: responseMsg().INSUFFICIENT_STOCK }
   }
 
-  const voucherRes = await createOrUpdateUserVoucher(authUserId, item.data, quantity)
+  const voucherRes = await voucherService.createOrIncreaseUserVoucher(authUserId, item.data, quantity)
   if(voucherRes.error) return voucherRes;
 
   const itemRes = await updateItemQuantity(itemId, quantity);
   if(itemRes.error) return itemRes;
 
-  const upRes = await updateUserPoints(authUserId, pointCost);
+  const upRes = await pointService.decreaseUserPoints(authUserId, pointCost);
   if(upRes.error) return upRes;
 
   return responseMsg().ITEM_PURCHASE_SUCCESSFUL
@@ -45,57 +46,6 @@ const updateItemQuantity = async (id, quantity) => {
   try {
     const query = 'UPDATE item_reward SET available_quantity = available_quantity - ? WHERE id = ?';
     await pool.query(query, [quantity, id])
-    return { status: 200 }
-  } catch (error) {
-    return { error: { message: error.sqlMessage, status: 500 } }
-  }
-}
-
-const createOrUpdateUserVoucher = async (userId, item, quantity) => {
-  const userVoucher = await helperService.getByField('voucher', 'item_reward_id', item.id);
-  if(userVoucher.error && userVoucher.status === 500) return userVoucher;
-  if(userVoucher.data){
-    return await this.updateUserVoucher(userVoucher.data.id, quantity);
-  }
-  return await createUserVoucher(userId, item, quantity);
-}
-
-exports.updateUserVoucher = async (id, quantity, operation) =>  {
-  try {
-    operation = operation === 'decrease' ? '-' : '+' 
-    await pool.query(`UPDATE voucher SET quantity = quantity ${operation} ? WHERE id = ?`, [quantity, id])
-    return { status: 200 }
-  } catch (error) {
-    return { error: { message: error.sqlMessage, status: 500 } }
-  }
-}
-
-const createUserVoucher = async (user_id, item, quantity) => {
-  try {
-    const voucher = new Voucher({
-      user_id,
-      item_reward_id: item.id,
-      name: item.id,
-      discount: item.amount,
-      image_url: item.image_url,
-      quantity,
-    })
-    if(voucher.error.length > 0) return { error: voucher.error, status: 500 }
-
-    delete voucher.error
-    await pool.query('INSERT INTO voucher SET ?', voucher)
-    return { status: 200 }
-  } catch (error) {
-    return { error: { message: error.sqlMessage, status: 500 } }
-  }
-}
-
-const updateUserPoints = async (userId, points) => {
-  try {
-    const query = `SET @points:= ?;
-                  UPDATE user_point SET remaining_points = remaining_points - @points,
-                  used_points = used_points + @points WHERE user_id = ?;`
-    await pool.query(query, [points, userId])
     return { status: 200 }
   } catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
