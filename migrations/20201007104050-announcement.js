@@ -22,7 +22,6 @@ exports.up = function(db) {
       notNull: true
     },
     subject: {
-      unique: true,
       type: 'string',
       length: 50
     },

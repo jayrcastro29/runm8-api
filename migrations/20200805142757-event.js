@@ -23,8 +23,7 @@ exports.up = function(db) {
     },
     title: {
       type: 'string',
-      length: 50,
-      unique: true
+      length: 50
     },
     description: {
       type: 'string',

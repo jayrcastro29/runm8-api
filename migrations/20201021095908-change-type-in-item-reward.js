@@ -15,11 +15,11 @@ exports.setup = function(options, seedLink) {
 };
 
 exports.up = function(db) {
-  return db.changeColumn('item_reward', 'type', { type: 'string', length: 30, unique: false })
+  return db.changeColumn('item_reward', 'type', { type: 'string', length: 30 })
 };
 
 exports.down = function(db) {
-  return db.changeColumn('item_reward', 'type', { type: 'string', unique: true })
+  return db.changeColumn('item_reward', 'type', { type: 'string' })
 };
 
 exports._meta = {

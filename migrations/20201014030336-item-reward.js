@@ -22,13 +22,11 @@ exports.up = function(db) {
       notNull: true
     },
     name: {
-      unique: true,
       type: 'string',
       length: 100
     },
     type: {
-      type: 'string',
-      unique: true
+      type: 'string'
     },
     cost: {
       type: 'decimal',

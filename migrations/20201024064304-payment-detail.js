@@ -21,6 +21,19 @@ exports.up = function(db) {
       primaryKey:true,
       notNull: true
     },
+    event_registration_id: {
+      type: 'string',
+      notNull: true,
+      foreignKey: {
+        name: 'payment_detail_event_registration_id_fk',
+        table: 'event_registration',
+        rules: {
+          onDelete: 'CASCADE',
+          onUpdate: 'RESTRICT'
+        },
+        mapping: 'id'
+      }
+    },
     registration_fee: {
       type: 'decimal',
       precision: '9',
