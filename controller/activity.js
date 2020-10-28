@@ -32,7 +32,7 @@ exports.joinEvent = async (req, res) => {
   if(eventCategoryPack.error) return res.status(eventCategoryPack.error.status).send(eventCategoryPack);
 
   const regData = await eventRegService.getUserRegistration(event_id, id)
-  if(regData.error || regData.status === 202) return res.status(regData.status || regData.error.status).send(regData);
+  if(regData.error || [202, 409].includes(regData.status)) return res.status(regData.status || regData.error.status).send(regData);
 
   let { package_fee } = eventCategoryPack.data
   let discount = 0;
