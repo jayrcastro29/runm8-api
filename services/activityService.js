@@ -75,6 +75,7 @@ exports.joinEvent = async (eventReg, participant, race, rewards, payment, event,
   }
 
   const emailRes = await eventRegService.sendInstructionEmail(eventReg, payment, email);
+  console.log(emailRes, 'asdasd')
   if(emailRes.error) return emailRes;
 
   return responseMsg().EVENT_REGISTRATION_PENDING

@@ -17,5 +17,7 @@ module.exports = (() => {
   
   route.get('/race/:id', isAuth.authenticated, isAuth.authorized(['user', 'admin']), activity.getEventSprints )
 
+  route.get('/event_registration/:registration_id', isAuth.authenticated, isAuth.authorized(['user', 'admin']), activity.getEventRegistrationDetails )
+
   return route;
 })();
