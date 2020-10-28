@@ -28,10 +28,23 @@ exports.checkRunningPoint = async (sprint) => {
   const updateRP = updateRunningPoint(authUserId, earned.lastDistance);
   const updateUP = createOrUpdateUserPoint(authUserId, earned.points)
   return Promise.all([updateRP, updateUP]).then((data) => {
-    if(data[0].error && data[1].error) return { error: responseMsg().USERPOINT_UPDATE_ERROR }
+    if(data[0].error || data[1].error) return { error: responseMsg().USERPOINT_UPDATE_ERROR }
     return { status: 200, points: earned.points }
   })
 }
+
+exports.decreaseUserPoints = async (userId, points) => {
+  try {
+    const query = `SET @points:= ?;
+                  UPDATE user_point SET remaining_points = remaining_points - @points,
+                  used_points = used_points + @points WHERE user_id = ?;`
+    await pool.query(query, [points, userId])
+    return { status: 200 }
+  } catch (error) {
+    return { error: { message: error.sqlMessage, status: 500 } }
+  }
+}
+
 
 const getRunningPoint = async (id) => {
   try {
@@ -70,15 +83,16 @@ const updateRunningPoint = async (userId, lastDistance) => {
   }
 }
 
-const updateUserPoint = async (userId, pointAdded) => {
+const increaseUserPoint = async (userId, pointAdded) => {
   try {
-    const query = `UPDATE user_point SET total_accumulated_points = total_accumulated_points + ? WHERE user_id = ?`
+    const query = `SET @points := ?;
+                  UPDATE user_point SET total_accumulated_points = total_accumulated_points + @points,
+                  remaining_points = remaining_points + @points WHERE user_id = ?`
     return await pool.query(query, [pointAdded, userId])
   } catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
   }
 }
-
 
 const createOrUpdateUserPoint = async (userId, pointAdded) => {
   const point = await helperService.getByField('user_point', 'user_id', userId)
@@ -89,5 +103,5 @@ const createOrUpdateUserPoint = async (userId, pointAdded) => {
     delete userPoint.error
     return await helperService.singleInsert('user_point', userPoint)
   }
-  return await updateUserPoint(userId, pointAdded)
+  return await increaseUserPoint(userId, pointAdded)
 }

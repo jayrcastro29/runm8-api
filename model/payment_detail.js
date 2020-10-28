@@ -5,6 +5,7 @@ const PaymentDetail = function (payment){
   this.id = uuidv4()
   this.registration_fee = payment.registration_fee || 0
   this.discount = payment.discount || 0
+  this.voucher_id = payment.voucher_id || ''
   this.total_fee = 0
   this.created_at = new Date()
   this.updated_at = new Date()

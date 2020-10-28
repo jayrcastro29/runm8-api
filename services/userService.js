@@ -63,7 +63,7 @@ const getGlobalRanking = async (userId, limit, offset, filters) => {
 	let { category, gender } = filters;
 	filter = gender ? `WHERE p.gender = '${gender}'` : ''
   try{
-		const query = `SET @user_id = ?;
+		const query = `SET @user_id := ?;
 									SELECT * FROM (
 										SELECT @rank := @rank + 1 as rank, user.* FROM
 											(SELECT u.id, u.bib_number, COALESCE(s.distance, 0) as distance, COALESCE(s.pacing, 0) as pacing,

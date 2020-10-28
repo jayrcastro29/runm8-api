@@ -2,7 +2,7 @@
 const Sprint = require('../model/sprint')
 const activityService = require('../services/activityService')
 const eventRegService = require('../services/eventRegService')
-const helperService = require('../services/helperService')
+const voucherService = require('../services/voucherService')
 const EventRegistration = require('../model/event_registration');
 const Participant = require('../model/participant');
 const Race = require('../model/race');
@@ -35,14 +35,15 @@ exports.joinEvent = async (req, res) => {
   if(regData.error || [202, 409].includes(regData.status)) return res.status(regData.status || regData.error.status).send(regData);
 
   let { package_fee } = eventCategoryPack.data
+  let { voucher_id } = req.query;
   let discount = 0;
-  if(package_fee > 0) {
-    voucher = await eventRegService.getUserVoucher(req.query.voucher_id);
+  if(voucher_id && package_fee > 0) {
+  	const voucher = await voucherService.getUserVoucherById(voucher_id)
     if(voucher.error) return res.status(voucher.error.status).send(voucher);
-    discount = voucher.discount
+    discount = voucher.data.discount
   }
 
-  const payment = new PaymentDetail({ registration_fee: package_fee, discount })
+  const payment = new PaymentDetail({ registration_fee: package_fee, discount, voucher_id })
   const eventReg = new EventRegistration({
     ...req.params,
     ...{
@@ -52,12 +53,10 @@ exports.joinEvent = async (req, res) => {
     }
   })
   const participant = new Participant({...req.body, ...{ event_registration_id: eventReg.id } })
-  
   const race = new Race({ event_registration_id: eventReg.id })
 
   const rewards = await eventRegService.createParticipantRewards(package_id, participant.id, req.body.rewards)
   if(rewards.error) return res.status(422).send({ error: rewards.error, status: 422 })
-
   const errors = [...eventReg.error, ...participant.error, ...race.error, ...payment.error]
   if(errors.length > 0) return res.status(422).send({ error: errors, status: 422 })
 

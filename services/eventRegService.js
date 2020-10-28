@@ -5,7 +5,6 @@ const eventService = require('./eventService')
 const EmailService = require('./emailService')
 const emailService = new EmailService()
 const ParticipantRewardList = require('../model/participant_reward_list');
-const itemService = require('./itemService')
 
 exports.checkIfUserRegistrationExist = async (eventId, userId) => {
 	try{
@@ -135,18 +134,6 @@ exports.sendInstructionEmail = async (eventReg, payment, email) => {
 							After payment, send us a proof of payment with the registration number and participant email.`
 	}
   return await emailService.sendEmail(mail)
-}
-
-exports.getUserVoucher = async (voucherId) => {
-	if(!voucherId) return { discount: 0 };
-	const voucher = await getUserVoucherById(voucherId)
-  if(voucher.error) return voucher;
-
-  let discount = 0;
-	discount = voucher.data.discount
-	const voucherRes = await itemService.updateUserVoucher(voucher.data.id, 1, 'decrease')
-	if(voucherRes.error) return voucherRes
-	return { discount };
 }
 
 exports.getEventRegistrationDetails = async (authUserId, eventRegId) => {
@@ -324,13 +311,3 @@ const getUserRegistrationByRegId = async (eventRegId) => {
 	}
 }
 
-const getUserVoucherById = async (id) => {
-	try {
-		const query = 'SELECT * FROM voucher WHERE quantity > 0 AND id = ?';
-		const data = await pool.query(query, [id])
-		if(data.length === 0) return { error: responseMsg('Voucher').NOT_EXIST }
-		return { status: 200, data: data[0] }
-	} catch (error) {
-    return { error: { message: error.sqlMessage, status: 500 } }
-	}
-}
