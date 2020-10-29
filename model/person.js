@@ -58,7 +58,7 @@ const validateAvatar = (self) => {
 
 const initializeAvatar = (self) => {
   if(self.avatar_url === undefined || helper.isEmpty(self.avatar_url) ){
-    self.avatar_url = CONSTANTS().DEFAULT_GENDERS[self.gender]
+    self.avatar_url = CONSTANTS().DEFAULT_AVATARS[self.gender]
   }
 }
 
