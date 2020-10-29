@@ -9,7 +9,7 @@ const responseMsg = require('../helper/response')
 const helper = require('../helper')
 
 exports.signUp = async (req, res) => {
-	const user = new User(req.body)
+	const user = new User(req.body).validateInsert()
 	const person = new Person({...req.body, user_id: user.id }).validateInsert()
 	const address = new Address({...req.body, user_id: user.id }).validateInsert()
 	const errors =  [...user.error, ...person.error, ...address.error ]

@@ -6,8 +6,9 @@ module.exports = (field = '', field2 = '') => Object.freeze({
   INVALID_EMAIL: { field, message: 'Invalid email.' },
   INVALID_PASSWORD: {
     field,
-    message: 'Password should be atleast 8 characters long, has atleast one uppercase and lowercase letter, a number and a special character (@$!%*?&#).'
+    message: 'Password should be atleast 8 characters long, has atleast one uppercase and lowercase letter, a number and a special character (@$!%*?&#_).'
   },
+  PASSWORD_NOT_MATCH: { field, message: 'Passwords do not match.' },
   NOT_EXIST: { message: `${field} does not exist!`, status: 404 },
   INVALID_LOGIN: { message: 'Invalid login credentials.', status: 401 },
   INVALID_DATE: { field, message: 'Invalid date.' },
