@@ -4,8 +4,8 @@ const env = process.env.NODE_ENV == 'production' ? process.env : dotenv.config()
 const sharp = require('sharp');
 
 const s3 = new S3({
-  accessKeyId: env.ACCESS_KEY_ID,
-  secretAccessKey: env.SECRET_ACCESS_KEY
+  accessKeyId: env.S3_ACCESS_KEY_ID,
+  secretAccessKey: env.S3_SECRET_ACCESS_KEY
 });
 
 exports.upload = async (file) => {
