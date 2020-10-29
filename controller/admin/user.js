@@ -3,10 +3,16 @@ const helper = require('../../helper')
 const Person = require('../../model/person')
 const Address = require('../../model/address')
 const User = require('../../model/user')
+const CONSTANTS = require('../../helper/constants')
 
 exports.getAllUsers = async (req, res) => {
+  let { role, active } = req.query
+  const filters = {
+    role: role && CONSTANTS().ROLES.includes(role.toLowerCase()) ? role : null,
+    active: active || null
+  }
   const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
-  const users = await userService.getAllUsers(limit, offset)
+  const users = await userService.getAllUsers(limit, offset, filters)
   if(users.error) return res.status(users.error.status).send(users)
   res.status(users.status).send(users)
 }

@@ -19,5 +19,6 @@ module.exports = () => Object.freeze({
   FILE_PATHS: {
     event: 'events/PH/images',
     avatar: 'users/PH/avatar'
-  }
+  },
+  ROLES: ['user', 'admin']
 })
