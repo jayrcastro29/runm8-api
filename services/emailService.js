@@ -8,17 +8,17 @@ class EmailService {
 
     // create reusable transporter object using the default SMTP transport
     let transporter = nodemailer.createTransport({
-      host: 'smtp.sendgrid.net',
+      host: env.MAIL_HOST,
       secure: false, // true for 465, false for other ports
       port: 587,
       auth: {
-        user: env.SEND_GRID_USER,
-        pass: env.SEND_GRID_PASSWORD
+        user: env.MAIL_USERNAME,
+        pass: env.MAIL_PASSWORD
       },
     });
 
     const mailConfig = {
-      from: env.SEND_GRID_SENDER,
+      from: env.MAIL_SENDER,
       to: receiver,
       subject: subject,
       text: text_body,
