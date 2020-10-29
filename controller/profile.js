@@ -1,4 +1,5 @@
 const profileService = require('../services/profileServices')
+const pointService = require('../services/pointService')
 const Person = require('../model/person')
 const Address = require('../model/address')
 const ImageFile = require('../model/image_file')
@@ -64,7 +65,7 @@ exports.getMyBadges = async (req, res) => {
 }
 
 exports.getMyPoints = async (req, res) => {
-  const response = await profileService.getPoints(req.currentUser.id)
+  const response = await pointService.getUserPoints(req.currentUser.id)
   if(response.error) return res.status(response.error.status).send(response)
   res.status(200).send(response)
 }
