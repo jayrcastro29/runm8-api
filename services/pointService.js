@@ -1,9 +1,21 @@
 const responseMsg = require('../helper/response');
 const RunningPoint = require('../model/running_point');
 const UserPoint = require('../model/user_point');
+const UserPointPresenter = require('../presenter/user_point')
 const helperService = require('../services/helperService')
 const profileServices = require('../services/profileServices')
 const pool = require('../config/db')
+
+exports.getUserPoints = async (userId) => {
+  try {
+    const query = `SELECT * FROM user_point WHERE user_id = ?`
+    const data = await pool.query(query, userId)
+    const upPresenter = new UserPointPresenter(data[0])
+    return upPresenter
+  } catch (error) {
+    return { error: { message: error.sqlMessage, status: 500 } }
+  }
+}
 
 exports.checkRunningPoint = async (sprint) => {
   const authUserId = sprint.user_id

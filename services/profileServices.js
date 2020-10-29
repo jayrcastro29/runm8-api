@@ -1,6 +1,5 @@
 const pool = require('../config/db')
 const responseMsg = require('../helper/response')
-const UserPointPresenter = require('../presenter/user_point')
 const Person = require('../model/person')
 const CONSTANTS = require('../helper/constants')
 const imageService = require('./imageService')
@@ -92,17 +91,6 @@ exports.getBadges = async (userId, limit, offset, filters) => {
                   FROM user_badge ${filter} ORDER BY created_at DESC LIMIT ? OFFSET ?`
     const data = await pool.query(query, [userId, limit, offset])
     return { status: 200, data, total_count: data.length }
-  } catch (error) {
-    return { error: { message: error.sqlMessage, status: 500 } }
-  }
-}
-
-exports.getPoints = async (userId) => {
-  try {
-    const query = `SELECT * FROM user_point WHERE user_id = ?`
-    const data = await pool.query(query, userId)
-    const upPresenter = new UserPointPresenter(data[0])
-    return upPresenter
   } catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
   }

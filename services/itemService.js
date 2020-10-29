@@ -1,6 +1,5 @@
 const pool = require('../config/db');
 const helperService = require('./helperService')
-const profileService = require('./profileServices')
 const voucherService = require('./voucherService')
 const pointService = require('./pointService')
 const responseMsg = require('../helper/response')
@@ -16,7 +15,7 @@ exports.getItemRewards = async (limit, offset) => {
 }
 
 exports.purchaseItem = async (authUserId, itemId, quantity) => {
-  const points = await profileService.getPoints(authUserId)
+  const points = await pointService.getUserPoints(authUserId)
   if(points.error) return points
 
   const item = await helperService.getByField('item_reward', 'id', itemId)
