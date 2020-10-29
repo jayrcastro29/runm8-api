@@ -1,13 +1,21 @@
 const pool = require('../../config/db');
-const responseMsg = require('../../helper/response')
+const responseMsg = require('../../helper/response');
 
-exports.getAllUsers = async (limit, offset) => {
+exports.getAllUsers = async (limit, offset, filters) => {
+	let { role, active } = filters;
+	let filter = role ? `WHERE role = '${role}'` : '';
+	if(filter){
+		filter += active !== null ? ` AND active = '${active}'` : ''
+	}else{
+		filter += active !== null ? `WHERE active = '${active}'` : ''
+	}
 	try {
-		const query = `SELECT u.id, u.bib_number, u.email, p.avatar_url, p.first_name, p.last_name FROM user u
+		const query = `SELECT u.id, u.bib_number, u.email, p.avatar_url, p.first_name, p.last_name, u.active, u.role FROM user u
 									LEFT JOIN person p ON p.user_id = u.id
+									${filter}
 									ORDER BY p.first_name ASC, p.last_name ASC, u.created_at DESC LIMIT ? OFFSET ?;
 
-									SELECT COALESCE(COUNT(*), 0) as user_total FROM user;`
+									SELECT COALESCE(COUNT(*), 0) as user_total FROM user ${filter};`
 		const data = await pool.query(query, [limit, offset])
 		return { status: 200, data: data[0], user_total: data[1][0].user_total  }
 	} catch (error) {
