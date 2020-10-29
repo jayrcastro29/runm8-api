@@ -6,6 +6,7 @@ const activity = require('./routes/activity');
 const event = require('./routes/event');
 const user = require('./routes/user');
 const content = require('./routes/content');
+const admin_user = require('./routes/admin/user');
 const bodyParser = require('body-parser')
 const PORT = process.env.PORT || 3000;
 
@@ -16,4 +17,6 @@ app.use('/activities', activity);
 app.use('/', event);
 app.use('/users', user);
 app.use('/contents', content);
+app.use('/admin/users', admin_user);
+
 app.listen(PORT, () => console.log(`Running on port ${PORT}`));
