@@ -10,7 +10,6 @@ const RunningPoint = require('../model/running_point')
 const UserPoint = require('../model/user_point')
 
 exports.signUp = async ({ user, person, address }) => {
-  user.password = hashPassword(user.password)
   const runningPoint = new RunningPoint({ user_id: user.id })
   const userPoint = new UserPoint({ user_id: user.id })
   delete runningPoint.error;
@@ -72,13 +71,6 @@ const updateUserLastLogin = async (id) => {
   } catch (error) {
     return { error: error.sqlMessage }
   }
-}
-
-const hashPassword = (password) => {
-  const saltRounds = 10; // make the password stronger
-  const salt = bcrypt.genSaltSync(saltRounds);
-  const hash = bcrypt.hashSync(password, salt);
-  return hash
 }
 
 const generateToken = (user) => {

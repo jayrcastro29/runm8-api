@@ -3,7 +3,7 @@ const CONSTANTS = require('./constants')
 
 module.exports = {
   isPassword: function (password) {
-    const regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[$@$!%*?&#])[A-Za-z\d$@$!%*?&]{8,50}/;
+    const regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[_$@$!%*?&#])[A-Za-z\d_$@$!%*?&#]{8,50}/;
     return regex.test(password)
   },
   isValidBirthdate: function (date) {
