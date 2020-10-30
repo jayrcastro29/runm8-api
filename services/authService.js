@@ -75,7 +75,7 @@ const updateUserLastLogin = async (id) => {
 
 const generateToken = (user) => {
   let { id, active } = user;
-  const expiresIn = 7 * 24 * 60 * 60; // jwt token expirations
+  const expiresIn = 60 * 24 * 60 * 60; // jwt token expirations
 
   const accessToken = jwt.sign({ id, active }, JWT_SECRET_KEY, {
     expiresIn: expiresIn
