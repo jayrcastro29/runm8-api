@@ -9,9 +9,7 @@ module.exports = (() => {
 
   route.get('/:id', isAuth.authenticated, isAuth.authorized(['admin']), user.getUserById )
 
-  route.put('/:id/person', isAuth.authenticated, isAuth.authorized(['admin']), user.updatePerson )
-
-  route.put('/:id/address', isAuth.authenticated, isAuth.authorized(['admin']), user.updateAddress )
+  route.put('/:id', isAuth.authenticated, isAuth.authorized(['admin']), user.updateUser )
 
   route.put('/:id/deactivate', isAuth.authenticated, isAuth.authorized(['admin']), user.deactivateUser )
 

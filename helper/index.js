@@ -12,7 +12,7 @@ module.exports = {
     return validator.isBefore(date, minDate)
   },
   isGender: function (gender) {
-    if(gender === null) return false
+    if(gender === null || gender === '') return false;
     return CONSTANTS().DEFAULT_GENDERS.includes(gender.toString().toLowerCase())
   },
   isUrl: function (url) {

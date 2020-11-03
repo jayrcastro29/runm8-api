@@ -23,6 +23,17 @@ exports.singleInsert = async (table, data) => {
 	}
 }
 
+exports.updateByField = async (table, params, field, fValue) => {
+	try {
+		delete params.error;
+		const query = `UPDATE ${table} SET ? WHERE ${field} = ?`
+		await pool.query(query, [params, fValue])
+		return { status: 200 }
+	} catch (error) {
+    return { error: { message: error.sqlMessage, status: 500 } }
+	}
+}
+
 exports.delete = async (table, id) => {
 	try {
 		const query = `DELETE FROM ${table} WHERE id = ?`
