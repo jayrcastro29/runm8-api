@@ -70,7 +70,7 @@ exports.joinEvent = async (eventReg, participant, race, rewards, payment, event,
   }
 
   if(eventReg.is_registered){
-    const logRes = await createJoinEventLog(eventReg.user_id, event);
+    const logRes = await this.createJoinEventLog(eventReg.user_id, event);
     if(logRes.error) return logRes;
     return responseMsg().EVENT_REGISTRATION_SUCCESSFUL
   }
@@ -150,12 +150,12 @@ const createBadge = async (completedRaces) => {
   return await helperService.insert('user_badge', badges.list)
 }
 
-const createJoinEventLog = async (userId, event) => {
+exports.createJoinEventLog = async (userId, event) => {
   const logs = new ActivityLog({
     user_id: userId,
     reference_id: event.id,
     log_type: 'join_event',
-    description: CONSTANTS().join_event(event.name)
+    description: CONSTANTS().join_event(event.title)
   })
   if(logs.error.length > 0) return { error: responseMsg('join_event').ERROR_CREATING_LOG }
   delete logs.error;

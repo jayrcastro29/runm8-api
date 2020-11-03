@@ -21,7 +21,7 @@ exports.checkIfUserRegistrationExist = async (eventId, userId) => {
 
 exports.getEventCategoryPackage = async (eventId, categoryId, packageId) => {
 	try {
-		const query = `SELECT e.*, CONCAT('(', ROUND(ec.distance), 'K) ', e.title) as name, ep.package_fee FROM event e
+		const query = `SELECT e.*, CONCAT('(', ROUND(ec.distance), 'K) ', e.title) as title, ep.package_fee FROM event e
 					LEFT JOIN event_category ec ON ec.event_id = e.id
 					LEFT JOIN event_package ep ON ep.event_id = e.id
 					WHERE e.id = ? AND ec.id = ? AND ep.id = ? AND UTC_TIMESTAMP() >= e.reg_start_date AND UTC_TIMESTAMP() <= e.reg_end_date`
@@ -89,20 +89,6 @@ exports.getParticipantTotal = async (eventId) => {
   } catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
   }
-}
-
-exports.activateUserRegistration = async (regId) => {
-	const regData = await getUserRegistrationByRegNumber(regId.toUpperCase())
-	if(regData.error) return regData;
-	if(regData.is_registered === 1) return responseMsg().REGISTRATION_ALREADY_ACTIVATED
-
-	try {
-		const query = `UPDATE event_registration SET is_registered = 1 WHERE registration_number = ?`
-		await pool.query(query, [regId])
-		return responseMsg().REGISTRATION_ACTIVATED_SUCCESSFULLY
-	} catch (error) {
-		return { error: { message: error.sqlMessage, status: 500 } }
-	}
 }
 
 exports.createParticipantRewards = async (packageId, participantId, paramRewards = {}) => {
@@ -285,20 +271,6 @@ const getRaceEventImages = async (races, tempRaces = []) => {
     await getRaceEventImages(races, tempRaces)
   }
   return tempRaces
-}
-
-const getUserRegistrationByRegNumber = async (regId) => {
-	try{
-		const query = `SELECT * FROM event e LEFT JOIN event_registration er ON er.event_id = e.id
-									WHERE er.registration_number = ? AND UTC_TIMESTAMP() >= e.reg_start_date AND UTC_TIMESTAMP() < e.start_date`
-		const data = await pool.query(query, [regId])
-		if(data.length === 0){
-			return { error: responseMsg('User event registration').NOT_EXIST }
-		}
-		return { status: 200, data: data[0] }
-	}catch(error){
-		return { error: { message: error.sqlMessage, status: 500 } }
-	}
 }
 
 const getUserRegistrationByRegId = async (eventRegId) => {
