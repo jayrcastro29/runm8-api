@@ -6,8 +6,6 @@ const ImageList = require('../../model/image_list')
 const RewardList = require('../../model/reward_list')
 const AttributeList = require('../../model/attribute_list')
 var merge = require('lodash.merge');
-const helper = require('../../helper')
-const eventRegService = require('../../services/eventRegService')
 
 exports.createEvent = async (req, res) => {
   const event = new Event(req.body)
@@ -24,7 +22,7 @@ exports.createEvent = async (req, res) => {
 }
 
 exports.activateUserRegistration = async (req, res) => {
-  const activation = await eventRegService.activateUserRegistration(req.params.registration_number);
+  const activation = await eventService.activateUserRegistration(req.params.registration_number);
   if(activation.error) return res.status(activation.error.status).send(activation)
   res.status(activation.status).send(activation)
 }

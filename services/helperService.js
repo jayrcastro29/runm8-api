@@ -23,7 +23,7 @@ exports.singleInsert = async (table, data) => {
 	}
 }
 
-exports.updateByField = async (table, params, field, fValue) => {
+exports.updateByField = async (table, params = {}, field, fValue) => {
 	try {
 		delete params.error;
 		const query = `UPDATE ${table} SET ? WHERE ${field} = ?`
