@@ -1,5 +1,6 @@
 const pool = require('../../config/db');
 const responseMsg = require('../../helper/response');
+const helperService = require('../helperService')
 
 exports.getAllUsers = async (limit, offset, filters) => {
 	let { role, active } = filters;
@@ -36,30 +37,22 @@ exports.getUserById = async (userId) => {
 	}
 }
 
-exports.updatePerson = async (userId, params) => {
-  try {
-    delete params.error;
-		let { updated_at, ...withoutUpdatedAt } = params
-		if(Object.keys(withoutUpdatedAt).length === 0) return responseMsg().PROFILE_NOTHING_TO_UPDATE
+exports.updateUser = async (userId, user, person, address) => {
+	delete user.error;
+	delete person.error;
+	delete address.error;
 
-		await pool.query('UPDATE person SET ? WHERE user_id = ?', [params, userId])
-		return responseMsg().PROFILE_UPDATE_SUCCESSFUL
-  } catch (error) {
+	try {
+		const query = `SET @user_id:= ?;
+									UPDATE user SET ? WHERE id = @user_id;
+									UPDATE person SET ? WHERE user_id = @user_id;
+									UPDATE address SET ? WHERE user_id = @user_id;`
+		await pool.query(query, [userId, user, person, address])
+		return responseMsg().USER_UPDATED_SUCCESSFULLY
+		return 
+	} catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
-  }
-}
-
-exports.updateAddress = async (userId, params) => {
-  try {
-    delete params.error;
-		let { updated_at, ...withoutUpdatedAt } = params
-		if(Object.keys(withoutUpdatedAt).length === 0) return responseMsg().PROFILE_NOTHING_TO_UPDATE
-
-		await pool.query('UPDATE address SET ? WHERE user_id = ?', [params, userId])
-		return responseMsg().PROFILE_UPDATE_SUCCESSFUL
-  } catch (error) {
-    return { error: { message: error.sqlMessage, status: 500 } }
-  }
+	}
 }
 
 exports.deactivateUser = async (userId) => {
@@ -76,17 +69,6 @@ exports.activateUser = async (userId) => {
 	try {
 		const query = 'UPDATE user SET active = 1 WHERE id = ?'
 		await pool.query(query, [userId])
-		return { status: 200 }
-	} catch (error) {
-    return { error: { message: error.sqlMessage, status: 500 } }
-	}
-}
-
-exports.changeUserPassword = async (userId, param) => {
-	try {
-		delete param.error;
-		const query = 'UPDATE user SET ? WHERE id = ?'
-		await pool.query(query, [param, userId])
 		return { status: 200 }
 	} catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }

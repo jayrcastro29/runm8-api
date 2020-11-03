@@ -1,4 +1,5 @@
 const userService = require('../../services/admin/userService')
+const helperService = require('../../services/helperService')
 const helper = require('../../helper')
 const Person = require('../../model/person')
 const Address = require('../../model/address')
@@ -23,27 +24,17 @@ exports.getUserById = async (req, res) => {
   res.status(user.status).send(user)
 }
 
-exports.updatePerson = async (req, res) => {
+exports.updateUser = async (req, res) => {
   const user = await userService.getUserById(req.params.id)
   if(user.error) return res.status(user.error.status).send(user)
 
   const person = new Person(req.body).validateUpdate()
-  if(person.error.length > 0) return res.status(422).send({ error: person.error, status: 422 })
-
-  const updateRes = await userService.updatePerson(req.params.id, person);
-  if(updateRes.error) return res.status(updateRes.error.status).send(updateRes)
-
-	res.status(updateRes.status).send(updateRes)
-}
-
-exports.updateAddress = async (req, res) => {
-  const user = await userService.getUserById(req.params.id)
-  if(user.error) return res.status(user.error.status).send(user)
-
   const address = new Address(req.body).validateUpdate()
-  if(address.error.length > 0) return res.status(422).send({ error: address.error, status: 422 })
+  const userParams = new User(req.body).validateUpdate()
+  const errors = [...person.error, ...address.error, ...userParams.error]
+  if(errors.length > 0) return res.status(422).send({ error: errors, status: 422 })
 
-  const updateRes = await userService.updateAddress(req.params.id, address);
+  const updateRes = await userService.updateUser(req.params.id, userParams, person, address);
   if(updateRes.error) return res.status(updateRes.error.status).send(updateRes)
 
 	res.status(updateRes.status).send(updateRes)
@@ -76,7 +67,8 @@ exports.changeUserPassword = async (req, res) => {
   const userParams = new User(req.body).validateChangePassword()
   if(userParams.error.length > 0) return res.status(422).send({ error: userParams.error, status: 422 })
 
-  const updateRes = await userService.changeUserPassword(req.params.id, userParams);
+  delete userParams.error;
+  const updateRes = await helperService.updateByField('user', userParams, 'id', req.params.id);
   if(updateRes.error) return res.status(updateRes.error.status).send(updateRes)
 
 	res.status(updateRes.status).send(updateRes)
