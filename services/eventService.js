@@ -87,7 +87,6 @@ exports.getEventEntitlements = async (eventId) => {
       packages: data,
       categories: categories.data
     },
-    total_count: data.length,
     status: 200
   }
 }
