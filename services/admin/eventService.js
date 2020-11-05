@@ -63,7 +63,7 @@ const createEvent = async (event, packages) => {
 const getUserRegistrationByRegNumber = async (regId) => {
 	try{
 		const query = `SELECT * FROM event e LEFT JOIN event_registration er ON er.event_id = e.id
-									WHERE er.registration_number = ? AND UTC_TIMESTAMP() >= e.reg_start_date AND UTC_TIMESTAMP() < e.start_date`
+                  WHERE er.registration_number = ? AND UTC_TIMESTAMP() >= e.reg_start_date AND UTC_TIMESTAMP() < e.reg_end_date`
 		const data = await pool.query(query, [regId])
 		if(data.length === 0){
 			return { error: responseMsg('User event registration').NOT_EXIST }
