@@ -39,8 +39,6 @@ const validateInsert = (self) => {
   new Validation(self.role, self.error, 'role').role()
   new Validation(self.active, self.error, 'active').boolean()
   validatePassword(self)
-  if(self.error.length > 0) return
-  hashPassword(self)
 }
 
 const validateUpdate = (self) => {
@@ -56,6 +54,7 @@ const validatePassword = (self) => {
   if(self.password !== self.password_confirmation){
     self.error.push(responseMsg('password_confirmation').PASSWORD_NOT_MATCH)
   }
+  if(self.error.length > 0) return
   hashPassword(self)
 }
 
