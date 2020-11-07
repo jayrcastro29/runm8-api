@@ -67,7 +67,7 @@ exports.verifyUserEmail = async (user) => {
 const updateUserLastLogin = async (id) => {
   const now = new Date()
   try {
-    return await pool.query('UPDATE user SET last_login_date = ?', [now])
+    return await pool.query('UPDATE user SET last_login_date = ? WHERE id = ?', [now, id])
   } catch (error) {
     return { error: error.sqlMessage }
   }
