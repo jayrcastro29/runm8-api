@@ -1,5 +1,5 @@
 const pool = require('../config/db');
-const helperService = require('../services/helperService')
+const helperService = require('./helperService')
 const responseMsg = require('../helper/response')
 
 exports.followUser = async (userRelation) => {
@@ -320,6 +320,7 @@ const getGlobalRanking = async (userId, limit, offset, filters) => {
 	filter = gender ? `WHERE p.gender = '${gender}'` : ''
   try{
 		const query = `SET @user_id := ?;
+									SELECT name, @start:= start_date as start_date, @end:=end_date as end_date FROM season ORDER BY created_at DESC LIMIT 1;
 									SELECT * FROM (
 										SELECT @rank := @rank + 1 as rank, user.* FROM
 											(SELECT u.id, u.bib_number, COALESCE(s.distance, 0) as distance, COALESCE(s.pacing, 0) as pacing,
@@ -327,7 +328,7 @@ const getGlobalRanking = async (userId, limit, offset, filters) => {
 											LEFT JOIN person p ON p.user_id = u.id
 											LEFT JOIN (
 												SELECT user_id, SUM(distance) as distance, AVG(pacing) as pacing
-												FROM sprint GROUP BY user_id
+												FROM sprint WHERE created_at >= @start AND created_at <= @end GROUP BY user_id
 											) as s ON s.user_id = u.id ${filter} ORDER BY s.${category} DESC, p.created_at ASC LIMIT ? OFFSET ?) user,
 											(SELECT @rank := ${offset} as rank) rank
 										) A;
@@ -339,13 +340,13 @@ const getGlobalRanking = async (userId, limit, offset, filters) => {
 											LEFT JOIN person p ON p.user_id = u.id
 											LEFT JOIN (
 												SELECT user_id, SUM(distance) as distance, AVG(pacing) as pacing
-												FROM sprint GROUP BY user_id
+												FROM sprint WHERE created_at >= @start AND created_at <= @end GROUP BY user_id
 											) as s ON s.user_id = u.id ${filter} ORDER BY s.${category} DESC, p.created_at ASC) user,
 											(SELECT @rank := 0 as rank) rank
 										) A
 									WHERE id = @user_id`
 		const data = await pool.query(query, [userId, limit, offset])
-		return { status: 200, my_rank: data[2][0], data: data[1], count: data[1].length }
+		return { status: 200, my_rank: data[3][0], season: data[1], data: data[2] }
   }catch(error){
     return { error: { message: error.sqlMessage, status: 500 } }
   }
@@ -353,10 +354,10 @@ const getGlobalRanking = async (userId, limit, offset, filters) => {
 
 const getFriendsRanking = async (authUserId, limit, offset, filters) => {
 	let { category, gender } = filters;
-	filter = ``
-	filter += gender ? `AND p.gender = '${gender}'` : ''
+	let filter = gender ? `AND p.gender = '${gender}'` : ''
 	try {
 		const query = `SET @user_id = ?;
+									SELECT name, @start:= start_date as start_date, @end:=end_date as end_date FROM season ORDER BY created_at DESC LIMIT 1;
 									SELECT * FROM (
 										SELECT @rank := @rank + 1 as rank, user.* FROM
 											(SELECT u.id, u.bib_number, COALESCE(s.distance, 0) as distance, COALESCE(s.pacing, 0) as pacing,
@@ -364,7 +365,7 @@ const getFriendsRanking = async (authUserId, limit, offset, filters) => {
 											LEFT JOIN person p ON p.user_id = u.id
 											LEFT JOIN (
 												SELECT user_id, SUM(distance) as distance, AVG(pacing) as pacing
-												FROM sprint GROUP BY user_id
+												FROM sprint WHERE created_at >= @start AND created_at <= @end GROUP BY user_id
 											) as s ON s.user_id = u.id
 											WHERE (
 												u.id = @user_id OR (
@@ -386,7 +387,7 @@ const getFriendsRanking = async (authUserId, limit, offset, filters) => {
 												LEFT JOIN person p ON p.user_id = u.id
 												LEFT JOIN (
 													SELECT user_id, SUM(distance) as distance, AVG(pacing) as pacing
-													FROM sprint GROUP BY user_id
+													FROM sprint WHERE created_at >= @start AND created_at <= @end GROUP BY user_id
 												) as s ON s.user_id = u.id
 												WHERE (
 													u.id = @user_id OR (
@@ -402,7 +403,7 @@ const getFriendsRanking = async (authUserId, limit, offset, filters) => {
 											) A
 										WHERE id = @user_id;`
 		const data = await pool.query(query, [authUserId, limit, offset])
-		return { status: 200, my_rank: data[2][0], data: data[1], count: data[1].length, }
+		return { status: 200, my_rank: data[3][0], season: data[1], data: data[2] }
 	} catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
 	}
