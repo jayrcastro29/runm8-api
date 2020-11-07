@@ -1,6 +1,7 @@
 const express = require('express');
 const route = express.Router();
 const auth = require('../controller/auth')
+const isAuth = require('../services/isAuth')
 
 module.exports = (() => {
 
@@ -13,6 +14,8 @@ module.exports = (() => {
   route.get('/email_verification_code/:email', auth.sendEmailCode )
 
   route.get('/email_availability/:email', auth.checkEmailAvailability )
+
+  route.put('/password', isAuth.authenticated, auth.changePassword )
 
   return route;
 })();

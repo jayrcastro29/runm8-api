@@ -54,3 +54,13 @@ exports.checkEmailAvailability = async (req, res) => {
 	const emailTaken = responseMsg().EMAIL_ALREADY_TAKEN
 	res.status(emailTaken.status).send({ error: emailTaken })
 }
+
+exports.changePassword = async (req, res) => {
+	const userPass = new User(req.body).validateChangePassword()
+	if(userPass.error.length > 0) return res.status(422).send({ error: userPass.error, status: 422 })
+
+	const passRes = await authService.changePassword(req.currentUser.id, req.body.password, userPass);
+	if(passRes.error) return res.status(passRes.status).send(passRes)
+
+	res.status(passRes.status).send(passRes)
+}

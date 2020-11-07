@@ -37,7 +37,7 @@ exports.signIn = async (req) => {
   const user = await helperService.getByField('user', 'email', req.email, 'User')
   if(user.error){
     if(user.error.status === 500) return user;
-    return { error:  responseMsg().INVALID_LOGIN }
+    return { error: responseMsg().INVALID_LOGIN }
   }
   const match = await bcrypt.compare(req.password, user.data.password);
   if(!match) return { error:  responseMsg().INVALID_LOGIN }
@@ -62,6 +62,21 @@ exports.verifyUserEmail = async (user) => {
   const deleteRes = await codeService.deleteCode(user.code, user.id, 'registration')
   if(deleteRes.error) return { error: responseMsg().VERIFICATION_ERROR }
   return responseMsg().VERIFICATION_SUCCESSFUL
+}
+
+exports.changePassword = async (userId, plainPw, params) => {
+  delete params.error;
+
+  const user = await helperService.getByField('user', 'id', userId, 'User')
+  if(user.error) return user;
+
+  const match = await bcrypt.compare(plainPw, user.data.password);
+  if(match) return responseMsg().PASSWORD_SAME_AS_CURRENT
+
+  const res = await helperService.updateByField('user', params, 'id', userId);
+  if(res.error) return res;
+
+	return responseMsg().PASSWORD_UPDATED_SUCCESSFULLY
 }
 
 const updateUserLastLogin = async (id) => {
