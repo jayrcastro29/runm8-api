@@ -17,4 +17,14 @@ const pool = mysql.createPool({
 
 pool.query = util.promisify(pool.query)
 
+try{
+  pool.query('SELECT UTC_TIMESTAMP() as Now').then((data) => {
+    console.log('Time now: ', data[0].Now)
+  }).catch((err) => {
+    console.log(err, 'ERR')
+  })
+}catch(err){
+  console.log(err, 'ERR')
+}
+
 module.exports = pool
