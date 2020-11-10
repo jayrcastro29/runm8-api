@@ -1,0 +1,19 @@
+branch-defaults:
+  staging:
+    environment: runm8-api-stg
+environment-defaults:
+  runm8-api-stg:
+    branch: staging
+    repository: null
+global:
+  application_name: runm8-api
+  default_ec2_keyname: aws-runm8-eb
+  default_platform: Node.js running on 64bit Amazon Linux
+  default_region: ap-southeast-1
+  include_git_submodules: true
+  instance_profile: null
+  platform_name: null
+  platform_version: null
+  profile: eb-cli
+  sc: git
+  workspace_type: Application

@@ -1,15 +1,17 @@
 image: node:latest
 
 before_script:
+    - 'apt-get install python3.7'
+    - 'curl -O https://bootstrap.pypa.io/get-pip.py'
+    - 'python3 get-pip.py --user'
+    - 'export PATH=/root/.local/bin:$PATH'
+    - 'source ~/.bashrc'
+    - 'pip install awsebcli --upgrade --user'
     - 'mkdir ~/.aws/'
     - 'touch ~/.aws/credentials'
     - 'printf "[eb-cli]\naws_access_key_id = %s\naws_secret_access_key = %s\n" "$AWS_ACCESS_KEY_ID" "$AWS_SECRET_ACCESS_KEY" >> ~/.aws/credentials'
-    - 'sudo apt-get install python3.7'
-    - 'python3 --version'
-    - 'curl -O https://bootstrap.pypa.io/get-pip.py'
-    - 'python3 get-pip.py --user'
-    - 'pip --version'
-    - 'pip install awsebcli --upgrade --user'
+    - touch ~/.aws/config
+    - printf "[profile eb-cli]\nregion=ap-southeast-1\noutput=json" >> ~/.aws/config
 
 stages:
     - staging
@@ -19,6 +21,6 @@ staging:
     stage: staging
     image: ruby:latest
     script:
-        - 'eb deploy $AWS_EB_ENV_STG'
+        - 'eb deploy runm8-api-stg'
     only:
-        - master
+        - staging
