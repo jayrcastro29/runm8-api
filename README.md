@@ -1,7 +1,11 @@
 
 # RUNM8 - RUNNING APP
 
- - create mysql database (name: runmate)
+ - NodeJs Version 10.x
+ - MySQL 8.0.22
+
+## Installation
  - npm install
- - npm test (run locally)
+ - create database "runmate"
  - db-migrate up:all
+ - npm test (run locally)
