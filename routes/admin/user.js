@@ -7,6 +7,8 @@ module.exports = (() => {
 
   route.get('/', isAuth.authenticated, isAuth.authorized(['admin']), user.getAllUsers )
 
+  route.get('/leaderboards', isAuth.authenticated, isAuth.authorized(['admin']), user.getLeaderboards )
+
   route.get('/:id', isAuth.authenticated, isAuth.authorized(['admin']), user.getUserById )
 
   route.put('/:id', isAuth.authenticated, isAuth.authorized(['admin']), user.updateUser )
@@ -19,7 +21,6 @@ module.exports = (() => {
 
   route.put('/:id/password', isAuth.authenticated, isAuth.authorized(['admin']), user.changeUserPassword )
 
-  route.get('/leaderboards', isAuth.authenticated, isAuth.authorized(['admin']), user.getLeaderboards )
 
   return route;
 })();
