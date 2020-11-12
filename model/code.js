@@ -5,6 +5,7 @@ const Code = function (code){
   this.user_id = code.user_id
   this.code = generateCode()
   this.code_type = code.code_type
+  this.expiration = code.expiration || null
   this.created_at = new Date()
   this.updated_at = new Date()
 }

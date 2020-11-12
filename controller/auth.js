@@ -18,7 +18,7 @@ exports.signUp = async (req, res) => {
 	}
 	let userRes = await authService.signUp({ user, person, address })
 	if(userRes.error) return res.status(userRes.error.status).send(userRes)
-	let sendMail = await codeService.sendEmailCode(userRes.email)
+	let sendMail = await codeService.sendEmailCode(user)
 
 	if(sendMail.error) return res.status(sendMail.error.status).send(sendMail)
 	res.status(200).send(new ProfilePresenter({...user, ...person, ...address }) )
@@ -38,7 +38,14 @@ exports.verifyUserEmail = async(req, res) => {
 }
 
 exports.sendEmailCode = async (req, res) => {
-	const sent = await codeService.sendEmailCode(req.params.email)
+	const user = await helperService.getByField('user', 'email', req.params.email, 'User')
+  if(user.error){
+    if(user.error.status === 404) return res.status(user.error.status).send(user);
+		return res.status(500).send(responseMsg().VERIFICATION_CODE_SENDING_ERROR);
+  }
+  if(user.data.active) return res.status(500).send(responseMsg().EMAIL_ALREADY_VERIFIED)
+
+	const sent = await codeService.sendEmailCode(user.data)
 	if(sent.error) return res.status(sent.error.status).send(sent)
 	res.status(sent.status).send(sent)
 }
@@ -63,4 +70,39 @@ exports.changePassword = async (req, res) => {
 	if(passRes.error) return res.status(passRes.error.status).send(passRes)
 
 	res.status(passRes.status).send(passRes)
+}
+
+exports.getResetPwCode = async (req, res) => {
+	const user = await helperService.getByField('user', 'email', req.params.email, 'User')
+  if(user.error){
+    if(user.error.status === 404) return res.status(user.error.status).send(user);
+    return res.status(500).send(responseMsg().VERIFICATION_CODE_SENDING_ERROR);
+  }
+
+	const sent = await codeService.sendResetPwCode(user.data)
+	if(sent.error) return res.status(sent.error.status).send(sent)
+	res.status(sent.status).send(sent)
+}
+
+exports.verifyResetPwCode = async (req, res) => {
+	const user = await helperService.getByField('user', 'email', req.params.email, 'User')
+  if(user.error){
+    if(user.error.status === 404) return res.status(user.error.status).send(user);
+    return res.status(500).send(responseMsg().VERIFICATION_CODE_SENDING_ERROR);
+	}
+
+	const verifyRes = await authService.verifyResetPwCode(user.data, req.params.code)
+	if(verifyRes.error) return res.status(verifyRes.error.status).send(verifyRes)
+	res.status(verifyRes.status).send(verifyRes)
+}
+
+exports.resetPassword = async (req, res) => {
+	const userPass = new User(req.body).validatePassword() // reset password like an admin, does not require "current_password" field
+	if(userPass.error.length > 0) return res.status(422).send({ error: userPass.error, status: 422 })
+
+  delete userPass.error;
+  const updateRes = await helperService.updateByField('user', userPass, 'id', req.currentUser.id);
+  if(updateRes.error) return res.status(updateRes.error.status).send(updateRes)
+
+	res.status(200).send(responseMsg().PASSWORD_UPDATED_SUCCESSFULLY)
 }
