@@ -83,6 +83,16 @@ exports.changePassword = async (userId, plainPw, params) => {
 	return responseMsg().PASSWORD_UPDATED_SUCCESSFULLY
 }
 
+exports.verifyResetPwCode = async (user, code) => {
+  const codeRes = await codeService.getCode(code, user.id, 'reset_password')
+  if(codeRes.error) return codeRes;
+
+  await codeService.deleteCode(code, user.id, 'reset_password')
+
+  let token = generateToken(user)
+  return { status: 200, token }
+}
+
 const updateUserLastLogin = async (id) => {
   const now = new Date()
   try {

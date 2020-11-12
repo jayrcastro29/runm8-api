@@ -17,5 +17,11 @@ module.exports = (() => {
 
   route.put('/password', isAuth.authenticated, auth.changePassword )
 
+  route.get('/reset_password_verification/:email', auth.getResetPwCode )
+
+  route.post('/reset_password_verification/:email/code/:code', auth.verifyResetPwCode )
+
+  route.patch('/password', isAuth.authenticated, auth.resetPassword )
+
   return route;
 })();
