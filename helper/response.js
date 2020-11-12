@@ -11,6 +11,7 @@ module.exports = (field = '', field2 = '') => Object.freeze({
   PASSWORD_NOT_MATCH: { field, message: 'Passwords do not match.' },
   PASSWORD_UPDATED_SUCCESSFULLY: { status: 200, message: 'Password updated successfully.' },
   PASSWORD_SAME_AS_CURRENT: { status: 422, message: 'New password cannot be the same as the current password.' },
+  INVALID_CURRENT_PASSWORD: { status: 401, message: 'Invalid current password.' },
   NOT_EXIST: { message: `${field} does not exist!`, status: 404 },
   INVALID_LOGIN: { message: 'Invalid login credentials.', status: 401 },
   INVALID_DATE: { field, message: 'Invalid date.' },

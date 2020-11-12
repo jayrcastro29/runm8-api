@@ -7,6 +7,7 @@ const responseMsg = require('../helper/response');
 const User = function (user){
   this.id = uuidv4()
   this.email = user.email
+  this.current_password = user.current_password
   this.password = user.password
   this.password_confirmation = user.password_confirmation
   this.active = user.active
@@ -16,18 +17,22 @@ const User = function (user){
   this.error = []
   this.validateInsert = () => {
     validateInsert(this)
-    let { password_confirmation, ...withoutPwCon } = this
+    let { password_confirmation, current_password, ...withoutPwCon } = this
     return helper.sanitizeObj(withoutPwCon)
   }
   this.validateUpdate = () => {
     validateUpdate(this)
-    let { id, created_at, password, password_confirmation, ...updateParams } = this;
+    let { id, created_at, password, current_password, password_confirmation, ...updateParams } = this;
     return helper.sanitizeObj(updateParams)
   }
-  this.validateChangePassword = () => {
-    validatePassword(this)
-    let { error, password } = this;
-    return { error, password, last_password_change_date: new Date() }
+  this.validatePassword = (role) => {
+    validatePassword(this, role)
+    let { error, password, current_password } = this;
+    let res = { error, password, last_password_change_date: new Date() }
+    if(role){
+      res = {...res, current_password }
+    }
+    return res;
   }
 }
 
@@ -47,7 +52,10 @@ const validateUpdate = (self) => {
   new Validation(self.active, self.error, 'active').boolean()
 }
 
-const validatePassword = (self) => {
+const validatePassword = (self, role) => {
+  if(role == 'user'){
+    new Validation(self.current_password, self.error, 'current_password').required().password()
+  }
   new Validation(self.password, self.error, 'password').required().password()
   new Validation(self.password_confirmation, self.error, 'password_confirmation').required().notEmpty()
   if(!self.password || !self.password_confirmation) return

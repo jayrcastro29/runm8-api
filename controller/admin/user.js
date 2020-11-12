@@ -64,7 +64,7 @@ exports.changeUserPassword = async (req, res) => {
   const user = await userService.getUserById(req.params.id)
   if(user.error) return res.status(user.error.status).send(user)
 
-  const userParams = new User(req.body).validateChangePassword()
+  const userParams = new User(req.body).validatePassword()
   if(userParams.error.length > 0) return res.status(422).send({ error: userParams.error, status: 422 })
 
   delete userParams.error;
