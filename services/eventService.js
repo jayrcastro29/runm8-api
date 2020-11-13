@@ -36,7 +36,7 @@ exports.getEvents = async (userId, limit, offset, filters) => {
 }
 
 exports.getEventDetail = async (authUserId, eventId) => {
-  const event = await this.getEventById(eventId)
+  const event = await this.getEventAndRegistration(eventId, authUserId)
   if(event.error) return event;
 
 	let { limit, offset } = helper.limitPage()
@@ -91,6 +91,21 @@ exports.getEventEntitlements = async (eventId) => {
   }
 }
 
+exports.getEventAndRegistration = async (eventId, userId) => {
+  try {
+    const query = `SELECT e.*, COALESCE(er.is_registered, -1) as is_registered FROM event e
+                  LEFT JOIN event_registration er ON er.event_id = e.id AND er.user_id = ?
+                  WHERE e.id = ?`
+    const data = await pool.query(query, [userId, eventId])
+    if(data.length === 0){
+      return { error: responseMsg('Event').ERROR_NOT_FOUND }
+    }
+    return { status: 200, data: data[0] }
+  } catch (error) {
+    return { error: { message: error.sqlMessage, status: 500 } }
+  }
+}
+
 const deleteEventOnError = async (id, error) => {
   const eventRes = await helperService.delete('event', id )
   if(eventRes.error) return eventRes;
@@ -113,7 +128,7 @@ const getAllEvents = async (userId, limit, offset, filters) => {
   let query = '';
   let filter = eventFilter(filters)
 
-  query = `SELECT e.*, COALESCE(er.is_registered, 0) as is_registered FROM event e
+  query = `SELECT e.*, COALESCE(er.is_registered, -1) as is_registered FROM event e
           LEFT JOIN event_registration er ON er.user_id = ? AND e.id = er.event_id
           ${filter} ORDER BY created_at DESC LIMIT ? OFFSET ?`
 
