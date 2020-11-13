@@ -71,10 +71,10 @@ exports.changePassword = async (userId, plainPw, params) => {
   if(user.error) return user;
 
   const isValidPw = await bcrypt.compare(params.current_password, user.data.password);
-  if(!isValidPw) return responseMsg().INVALID_CURRENT_PASSWORD
+  if(!isValidPw) return { error: responseMsg().INVALID_CURRENT_PASSWORD }
 
   const isSameAsOldPw = await bcrypt.compare(plainPw, user.data.password);
-  if(isSameAsOldPw) return responseMsg().PASSWORD_SAME_AS_CURRENT
+  if(isSameAsOldPw) return { error: responseMsg().PASSWORD_SAME_AS_CURRENT }
 
   delete params.current_password;
   const res = await helperService.updateByField('user', params, 'id', userId);
