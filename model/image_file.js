@@ -6,6 +6,7 @@ const ImageFile = function (file){
   this.path = CONSTANTS().FILE_PATHS[file.path]
   this.key = file.key || `${this.path}/${uuidv4()}.jpg`
   this.data = file.data
+  this.position = file.position || 999
   this.error = []
   validate(this)
 }

@@ -156,6 +156,7 @@ const setEventImages = async (events, tempEvents = []) => {
 }
 
 const setPackageRewards = async (packages, tempPackages = []) => {
+  if(packages.length === 0) return tempPackages
   const rewards = await this.getRewardsByPackageId(packages[0].id)
   if(rewards.error) return rewards
 
@@ -164,8 +165,7 @@ const setPackageRewards = async (packages, tempPackages = []) => {
   tempPackages.push({...packages[0], rewards: rewardAttribute})
 
   packages.shift()
-  if(packages.length !== 0) return await setPackageRewards(packages, tempPackages)
-  return tempPackages
+  return await setPackageRewards(packages, tempPackages)
 }
 
 const setRewardAttrImg = async (rewards, tempRewardAttr = []) => {
