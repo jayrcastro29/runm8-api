@@ -1,6 +1,7 @@
 const User = require('../model/user')
 const Person = require('../model/person')
 const Address = require('../model/address')
+const SocialLogin = require('../model/social_login')
 const ProfilePresenter = require('../presenter/profile')
 const authService = require('../services/authService')
 const codeService = require('../services/codeService')
@@ -22,6 +23,29 @@ exports.signUp = async (req, res) => {
 
 	if(sendMail.error) return res.status(sendMail.error.status).send(sendMail)
 	res.status(200).send(new ProfilePresenter({...user, ...person, ...address }) )
+}
+
+exports.signInViaFB = async (req, res) => {
+	// const user = new User(req.body).validateInsert()
+	// const person = new Person({...req.body, user_id: user.id }).validateInsert()
+	// const address = new Address({...req.body, user_id: user.id }).validateInsert()
+	// const errors =  [...user.error, ...person.error, ...address.error ]
+	// if(errors.length > 0){
+		// return res.status(422).send({ error: errors, status: 422 })
+	// }
+	// const login = new SocialLogin({
+	// 	user_id
+	// 	provider_key: req.body.userId,
+	// 	provider_type: 'facebook'
+	// });
+	// if(login.error.length > 0) return res.status(422).send({ error: login.error, status: 422 })
+
+	console.log(req.body)
+	let userRes = await authService.signInViaFB(req.body)
+	if(userRes.error) return res.status(userRes.status).send(userRes)
+
+	// res.status(200).send(new ProfilePresenter({...user, ...person, ...address }) )
+	res.status(200).send(userRes)
 }
 
 exports.signIn = async (req, res) => {

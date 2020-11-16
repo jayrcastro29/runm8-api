@@ -20,5 +20,9 @@ module.exports = () => Object.freeze({
     event: 'events/PH/images',
     avatar: 'users/PH/avatar'
   },
-  ROLES: ['user', 'admin']
+  ROLES: ['user', 'admin'],
+  FB_VERIFY_TOKEN: function (appToken, userToken) {
+    return `https://graph.facebook.com/debug_token?access_token=${appToken}&input_token=${userToken}`
+  },
+  FB_GET_APP_TOKEN: `https://graph.facebook.com/oauth/access_token?client_id=${env.FB_APP_ID}&client_secret=${env.FB_APP_SECRET}&grant_type=client_credentials`
 })

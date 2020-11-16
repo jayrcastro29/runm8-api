@@ -8,6 +8,9 @@ const codeService = require('./codeService');
 const helperService = require('./helperService');
 const RunningPoint = require('../model/running_point')
 const UserPoint = require('../model/user_point')
+const CONSTANTS = require('../helper/constants')
+
+const { FB_VERIFY_TOKEN, FB_GET_APP_TOKEN } = CONSTANTS();
 
 exports.signUp = async ({ user, person, address }) => {
   const runningPoint = new RunningPoint({ user_id: user.id })
@@ -46,6 +49,16 @@ exports.signIn = async (req) => {
 
   await updateUserLastLogin(user.data.id)
   return { status: 200, token }
+}
+
+exports.signInViaFB = async (params) => {
+  const appToken = await helperService.axios('GET', FB_GET_APP_TOKEN)
+  const userToken = await helperService.axios('GET', FB_VERIFY_TOKEN(appToken, params.access_token) )
+  // return fbRes;
+  if(userToken.error) return userToken
+
+  return {};
+
 }
 
 exports.verifyUserEmail = async (user) => {
@@ -111,4 +124,9 @@ const generateToken = (user) => {
   });
 
   return `Bearer ${accessToken}`;
+}
+
+const getFbAppToken = async () => {
+  const appToken = await helperService.axios('GET', `${FB_DOMAIN}${FB_GET_APP_TOKEN}&input_token=${params.access_token}`)
+  return appToken;
 }

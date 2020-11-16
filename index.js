@@ -9,8 +9,10 @@ const content = require('./routes/content');
 const admin_user = require('./routes/admin/user');
 const admin_events = require('./routes/admin/event');
 const bodyParser = require('body-parser')
+const cors = require('cors')
 const PORT = process.env.PORT || 3000;
 
+app.use(cors())
 app.use(bodyParser.json({ limit: '5mb', extended: true }))
 app.use('/auth', auth);
 app.use('/profile', profile);
