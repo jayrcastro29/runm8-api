@@ -9,7 +9,7 @@ const ImageList = function (images, primary_id, secondary_id, type, isOptional =
 }
 
 const validate = (images, primary_id, secondary_id, type, isOptional, self) => {
-  
+
   if(isOptional === 'required'){
     new Validation(images, self.error, 'event.images').required().array(1)
   }else{

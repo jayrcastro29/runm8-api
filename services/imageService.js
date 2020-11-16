@@ -28,6 +28,20 @@ exports.upload = async (file) => {
   }
 }
 
+exports.multiUpload = async (files, imgUrls = [], error = []) => {
+  if(files.length === 0) return { status: error.length === 0 ? 200 : 500, imgUrls, error }
+
+  let res = await this.upload(files[0]);
+  if(res.error){
+    error.push(res.error.message)
+  }else{
+    imgUrls.push({ src: res.image_url, position: files[0].position })
+  }
+
+  files.shift();
+  return await this.multiUpload(files, imgUrls, error);
+}
+
 exports.delete = async (key) => {
   try {
     const data = await s3.deleteObject({

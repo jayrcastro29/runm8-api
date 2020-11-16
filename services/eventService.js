@@ -4,30 +4,6 @@ const eventRegService = require('./eventRegService')
 const helperService = require('./helperService')
 const helper = require('../helper')
 
-exports.saveEvent = async (event, packages, categories, images, rewardAttr) => {
-  const eventRes = await createEvent(event, packages.list)
-  if(eventRes.error) return await deleteEventOnError(event.id, eventRes)
-
-  const categoryRes = await helperService.insert('event_category', categories.list)
-  if(categoryRes.error) return await deleteEventOnError(event.id, categoryRes)
-
-  const packagesRes = await helperService.insert('event_package', packages.list)
-  if(packagesRes.error) return await deleteEventOnError(event.id, packagesRes)
-
-  if(rewardAttr.rewards.length > 0) {
-    const rewardRes = await helperService.insert('event_reward', rewardAttr.rewards)
-    if(rewardRes.error) return await deleteEventOnError(event.id, rewardRes)
-    
-    const attrRes = await helperService.insert('reward_attribute', rewardAttr.attributes)
-    if(attrRes.error) return await deleteEventOnError(event.id, attrRes)
-  }
-
-  const imagesRes = await helperService.insert('image', [...images.list, ...rewardAttr.images])
-  if(imagesRes.error) return await deleteEventOnError(event.id, imagesRes)
-
-  return responseMsg().EVENT_CREATED_SUCCESSFUL
-}
-
 exports.getEvents = async (userId, limit, offset, filters) => {
   const events = await getAllEvents(userId, limit, offset, filters)
   if(events.error || events.data.length === 0) return events
@@ -106,24 +82,6 @@ exports.getEventAndRegistration = async (eventId, userId) => {
   }
 }
 
-const deleteEventOnError = async (id, error) => {
-  const eventRes = await helperService.delete('event', id )
-  if(eventRes.error) return eventRes;
-  const imageRes = await helperService.deleteByQuery('image', `WHERE secondary_ref_id = ? AND (type = 'event' OR type = 'reward')`, [id] )
-  if(imageRes.error) return imageRes;
-  return error
-}
-
-const createEvent = async (event, packages) => {
-  try {
-    event.has_free_package = packages.find((package) => package.package_fee == 0) !== undefined ? 1 : 0
-    delete event.error;
-    return await pool.query('INSERT INTO event SET ?', event)
-  } catch (error) {
-    return { error: { message: error.sqlMessage, status: 500 } }
-  }
-}
-
 const getAllEvents = async (userId, limit, offset, filters) => {
   let query = '';
   let filter = eventFilter(filters)
@@ -156,6 +114,7 @@ const setEventImages = async (events, tempEvents = []) => {
 }
 
 const setPackageRewards = async (packages, tempPackages = []) => {
+  if(packages.length === 0) return tempPackages
   const rewards = await this.getRewardsByPackageId(packages[0].id)
   if(rewards.error) return rewards
 
@@ -164,8 +123,7 @@ const setPackageRewards = async (packages, tempPackages = []) => {
   tempPackages.push({...packages[0], rewards: rewardAttribute})
 
   packages.shift()
-  if(packages.length !== 0) return await setPackageRewards(packages, tempPackages)
-  return tempPackages
+  return await setPackageRewards(packages, tempPackages)
 }
 
 const setRewardAttrImg = async (rewards, tempRewardAttr = []) => {

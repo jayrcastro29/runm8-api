@@ -2,27 +2,30 @@ const pool = require('../../config/db');
 const responseMsg = require('../../helper/response')
 const helperService = require('../helperService')
 const activityService = require('../activityService')
+const imageService = require('../imageService')
+const ImageList = require('../../model/image_list')
+const dotenv = require('dotenv');
+const env = process.env.NODE_ENV == 'production' ? process.env : dotenv.config().parsed;
 
-exports.saveEvent = async (event, packages, categories, images, rewardAttr) => {
-  const eventRes = await createEvent(event, packages.list)
+exports.saveEvent = async (event, imageFiles) => {
+  delete event.error;
+  const eventRes = await helperService.singleInsert('event', event)
   if(eventRes.error) return await deleteEventOnError(event.id, eventRes)
 
-  const categoryRes = await helperService.insert('event_category', categories.list)
-  if(categoryRes.error) return await deleteEventOnError(event.id, categoryRes)
+  const imageLinks = await imageService.multiUpload(imageFiles);
 
-  const packagesRes = await helperService.insert('event_package', packages.list)
-  if(packagesRes.error) return await deleteEventOnError(event.id, packagesRes)
-
-  if(rewardAttr.rewards.length > 0) {
-    const rewardRes = await helperService.insert('event_reward', rewardAttr.rewards)
-    if(rewardRes.error) return await deleteEventOnError(event.id, rewardRes)
-    
-    const attrRes = await helperService.insert('reward_attribute', rewardAttr.attributes)
-    if(attrRes.error) return await deleteEventOnError(event.id, attrRes)
+  if(imageLinks.error.length > 0){
+    return await deleteEventOnError(event.id, { error: { status: 500, error: imageLinks.error } }, imageLinks.imgUrls)
   }
 
-  const imagesRes = await helperService.insert('image', [...images.list, ...rewardAttr.images])
-  if(imagesRes.error) return await deleteEventOnError(event.id, imagesRes)
+  const images = new ImageList(Object.assign([], imageLinks.imgUrls), event.id, null, 'event', 'required')
+  if(images.error.length > 0){
+    return await deleteEventOnError(event.id, { error: { status: 500, error: images.error } }, imageLinks.imgUrls)
+  }
+
+  delete images.error;
+  const imageRes = await helperService.insert('image', images.list)
+  if(imageRes.error) return await deleteEventOnError(event.id, imageRes, imageLinks.imgUrls)
 
   return responseMsg().EVENT_CREATED_SUCCESSFUL
 }
@@ -42,22 +45,19 @@ exports.activateUserRegistration = async (regId) => {
   return responseMsg().REGISTRATION_ACTIVATED_SUCCESSFULLY
 }
 
-const deleteEventOnError = async (id, error) => {
+const deleteEventOnError = async (id, error, s3Images) => {
   const eventRes = await helperService.delete('event', id )
   if(eventRes.error) return eventRes;
-  const imageRes = await helperService.deleteByQuery('image', `WHERE secondary_ref_id = ? AND (type = 'event' OR type = 'reward')`, [id] )
+  const imageRes = await helperService.deleteByQuery('image', `WHERE secondary_ref_id = ? AND type = 'event'`, [id] )
   if(imageRes.error) return imageRes;
-  return error
-}
 
-const createEvent = async (event, packages) => {
-  try {
-    event.has_free_package = packages.find((package) => package.package_fee == 0) !== undefined ? 1 : 0
-    delete event.error;
-    return await pool.query('INSERT INTO event SET ?', event)
-  } catch (error) {
-    return { error: { message: error.sqlMessage, status: 500 } }
+  if(s3Images){
+    s3Images.map( async (a) => {
+      let key = a.src.replace(`${env.AWS_S3}/`, '');
+      await imageService.delete(key)
+    })
   }
+  return error
 }
 
 const getUserRegistrationByRegNumber = async (regId) => {

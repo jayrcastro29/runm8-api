@@ -5,7 +5,7 @@ const eventRegService = require('../services/eventRegService')
 exports.getEvents = async (req, res) => {
   let { active, status } = req.query
   const filters = {
-    active: active || null,
+    active: active || 1,
     status: status ? status.toLowerCase() : null
   }
   const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
