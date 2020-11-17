@@ -22,3 +22,9 @@ exports.saveCategory = async (eventId, distance, imageFile) => {
 
   return responseMsg().EVENT_CATEGORY_CREATED_SUCCESSFULLY
 }
+
+exports.getCategoriesByEventId = async (eventId) => {
+  const categoryFields = ['id', 'event_id', 'distance', 'badge_url as src']
+  const categoryQuery = 'WHERE event_id = ? ORDER BY distance DESC'
+  return await helperService.getAllFromTable(categoryFields, 'event_category', categoryQuery, [eventId])
+}

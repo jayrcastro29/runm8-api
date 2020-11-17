@@ -3,6 +3,7 @@ const responseMsg = require('../helper/response')
 const eventRegService = require('./eventRegService')
 const helperService = require('./helperService')
 const adminEventService = require('./admin/eventService')
+const categoryService = require('./admin/categoryService')
 const helper = require('../helper')
 
 exports.getEvents = async (userId, limit, offset, filters) => {
@@ -26,7 +27,7 @@ exports.getEventDetail = async (authUserId, eventId) => {
   const images = await this.getEventImagesByEventId(eventId)
   if(images.error) return images;
 
-  const categories = await getCategoriesByEventId(eventId)
+  const categories = await categoryService.getCategoriesByEventId(eventId)
   if(categories.error) return categories;
 
   const rewards = await getRewardImagesByEventId(eventId);
@@ -50,7 +51,7 @@ exports.getEventEntitlements = async (eventId) => {
   const event = await adminEventService.getEventById(eventId)
   if(event.error) return event;
 
-  const categories = await getCategoriesByEventId(eventId)
+  const categories = await categoryService.getCategoriesByEventId(eventId)
   if(categories.error) return categories;
   
   const packages = await getPackagesByEventId(eventId)
@@ -166,15 +167,9 @@ const getRewardImagesByRewardId = async (rewardId) => {
 }
 
 const getRewardImagesByEventId = async (eventId) => {
-  const categoryFields = ['src']
-  const categoryQuery = `WHERE secondary_ref_id = ? AND type = 'reward' ORDER BY position ASC`
-  return await helperService.getAllFromTable(categoryFields, 'image', categoryQuery, [eventId])
-}
-
-const getCategoriesByEventId = async (eventId) => {
-  const categoryFields = ['id', 'event_id', 'distance', 'badge_url as src']
-  const categoryQuery = 'WHERE event_id = ? ORDER BY distance DESC'
-  return await helperService.getAllFromTable(categoryFields, 'event_category', categoryQuery, [eventId])
+  const imageFIelds = ['src']
+  const imageQuery = `WHERE secondary_ref_id = ? AND type = 'reward' ORDER BY position ASC`
+  return await helperService.getAllFromTable(imageFIelds, 'image', imageQuery, [eventId])
 }
 
 exports.getEventImagesByEventId = async (eventId) => {
