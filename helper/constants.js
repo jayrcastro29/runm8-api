@@ -17,8 +17,9 @@ module.exports = () => Object.freeze({
     male: `${env.AWS_S3}/users/PH/avatar/default_male_user_avatar.jpg`
   },
   FILE_PATHS: {
+    avatar: 'users/PH/avatar',
     event: 'events/PH/images',
-    avatar: 'users/PH/avatar'
+    event_badge: 'events/PH/badges'
   },
   DEFAULT_AVATAR_KEYS: ['users/PH/avatar/default_female_user_avatar.jpg', 'users/PH/avatar/default_male_user_avatar.jpg'],
   ROLES: ['user', 'admin'],

@@ -2,6 +2,7 @@ const pool = require('../config/db');
 const responseMsg = require('../helper/response')
 const eventRegService = require('./eventRegService')
 const helperService = require('./helperService')
+const adminEventService = require('./admin/eventService')
 const helper = require('../helper')
 
 exports.getEvents = async (userId, limit, offset, filters) => {
@@ -46,7 +47,7 @@ exports.getEventDetail = async (authUserId, eventId) => {
 }
 
 exports.getEventEntitlements = async (eventId) => {
-  const event = await this.getEventById(eventId)
+  const event = await adminEventService.getEventById(eventId)
   if(event.error) return event;
 
   const categories = await getCategoriesByEventId(eventId)
@@ -138,18 +139,6 @@ const setRewardAttrImg = async (rewards, tempRewardAttr = []) => {
   rewards.shift()
   if(rewards.length !== 0) return await setRewardAttrImg(rewards, tempRewardAttr)
   return tempRewardAttr
-}
-
-exports.getEventById = async (eventId) => {
-  try{
-    const data = await pool.query('SELECT * FROM event WHERE id = ?', [eventId])
-    if(data.length === 0){
-      return { error: responseMsg('Event').ERROR_NOT_FOUND }
-    }
-    return { status: 200, data: data[0] }
-  }catch(error){
-    return { error: { message: error.sqlMessage, status: 500 } }
-  }
 }
 
 const getPackagesByEventId = async (eventId) => {

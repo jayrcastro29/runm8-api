@@ -22,7 +22,7 @@ exports.upload = async (file) => {
       ContentEncoding: 'base64',
       ACL: 'public-read'
     }).promise()
-    return { image_url: data.Location, key: data.key }
+    return { src: data.Location, key: data.key }
   } catch (error) {
 		return { error: { message: error.message, status: 500 } }
   }
@@ -35,7 +35,7 @@ exports.multiUpload = async (files, imgUrls = [], error = []) => {
   if(res.error){
     error.push(res.error.message)
   }else{
-    imgUrls.push({ src: res.image_url, position: files[0].position })
+    imgUrls.push({ src: res.src, position: files[0].position })
   }
 
   files.shift();

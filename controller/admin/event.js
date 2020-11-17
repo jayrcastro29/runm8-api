@@ -1,7 +1,6 @@
 const Event = require('../../model/event')
-const eventService = require('../../services/admin/eventService')
+const adminEventService = require('../../services/admin/eventService')
 const ImageFileList = require('../../model/image_file_list')
-const PackageList = require('../../model/package_list')
 const ImageList = require('../../model/image_list')
 const RewardList = require('../../model/reward_list')
 const AttributeList = require('../../model/attribute_list')
@@ -13,20 +12,13 @@ exports.createEvent = async (req, res) => {
   const errors = [...event.error, ...imageData.error]
   if(errors.length > 0) return res.status(422).send({ error: errors, status: 422 })
 
-  // const images = new ImageList(req.body.images, event.id, null, 'event', 'required')
-  // const packages = new PackageList({ list: merge([], req.body.packages), event_id: event.id })
-  // const rewardAttr = getRewardList( merge([], packages.list), req.body.packages)
-  // const category = new CategoryList({ categories: req.body.categories, event_id: event.id })
-  // const errors = [...event.error, ...packages.error, ...category.error, ...images.error, ...rewardAttr.error]
-  // if(errors.length > 0) return res.status(422).send({ error: errors, status: 422 })
-
-  const eventRes = await eventService.saveEvent(event, imageData.list)
+  const eventRes = await adminEventService.saveEvent(event, imageData.list)
   if(eventRes.error) return res.status(eventRes.error.status).send(eventRes)
   res.status(eventRes.status).send(eventRes)
 }
 
 exports.activateUserRegistration = async (req, res) => {
-  const activation = await eventService.activateUserRegistration(req.params.registration_number);
+  const activation = await adminEventService.activateUserRegistration(req.params.registration_number);
   if(activation.error) return res.status(activation.error.status).send(activation)
   res.status(activation.status).send(activation)
 }

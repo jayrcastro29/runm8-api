@@ -45,6 +45,18 @@ exports.activateUserRegistration = async (regId) => {
   return responseMsg().REGISTRATION_ACTIVATED_SUCCESSFULLY
 }
 
+exports.getEventById = async (eventId) => {
+  try{
+    const data = await pool.query('SELECT * FROM event WHERE id = ?', [eventId])
+    if(data.length === 0){
+      return { error: responseMsg('Event').ERROR_NOT_FOUND }
+    }
+    return { status: 200, data: data[0] }
+  }catch(error){
+    return { error: { message: error.sqlMessage, status: 500 } }
+  }
+}
+
 const deleteEventOnError = async (id, error, s3Images) => {
   const eventRes = await helperService.delete('event', id )
   if(eventRes.error) return eventRes;

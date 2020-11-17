@@ -92,5 +92,6 @@ module.exports = (field = '', field2 = '') => Object.freeze({
   ITEM_PURCHASE_SUCCESSFUL: { status: 200, message: 'You have successfully purchased an item.' },
   INSUFFICIENT_ACTIVE_POINTS: { status: 422, message: 'You have insufficient active points to purchase an item.' },
   INVALID_IMAGE_PATH_VALUE: { field, message: 'Invalid image path value.' },
-  USER_UPDATED_SUCCESSFULLY: { status: 200, message: 'User information successfully updated.' }
+  USER_UPDATED_SUCCESSFULLY: { status: 200, message: 'User information successfully updated.' },
+  EVENT_CATEGORY_CREATED_SUCCESSFULLY: { message: 'Event Category has been created successfully.', status: 200 },
 })

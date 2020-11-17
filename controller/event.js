@@ -1,6 +1,7 @@
 const eventService = require('../services/eventService')
 const helper = require('../helper')
 const eventRegService = require('../services/eventRegService')
+const adminEventService = require('../services/admin/eventService')
 
 exports.getEvents = async (req, res) => {
   let { active, status } = req.query
@@ -27,7 +28,7 @@ exports.getEventEntitlements = async (req, res) => {
 }
 
 exports.getEventParticipants = async (req, res) => {
-  const event = await eventService.getEventById(req.params.id)
+  const event = await adminEventService.getEventById(req.params.id)
   if(event.error) return res.status(event.error.status).send(event)
 
   let { limit, offset } = helper.limitPage(req.query.limit, req.query.page)
@@ -37,7 +38,7 @@ exports.getEventParticipants = async (req, res) => {
 }
 
 exports.searchEventParticipants = async (req, res) => {
-  const event = await eventService.getEventById(req.params.id)
+  const event = await adminEventService.getEventById(req.params.id)
   if(event.error) return res.status(event.error.status).send(event)
   
   let { limit, offset } = helper.limitPage(req.query.limit, req.query.page)
