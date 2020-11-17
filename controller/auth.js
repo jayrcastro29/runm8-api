@@ -24,6 +24,13 @@ exports.signUp = async (req, res) => {
 	res.status(200).send(new ProfilePresenter({...user, ...person, ...address }) )
 }
 
+exports.signInViaFB = async (req, res) => {
+	let userRes = await authService.signInViaFB(req.body)
+ 	if(userRes.error) return res.status(userRes.status || userRes.error.status).send(userRes)
+
+	res.status(userRes.status).send(userRes)
+}
+
 exports.signIn = async (req, res) => {
 	if(!req.body.email || !req.body.password) return res.status(422).send({ error: responseMsg().INVALID_PARAMETER })
 	const authenticate = await authService.signIn(req.body)
@@ -38,7 +45,7 @@ exports.verifyUserEmail = async(req, res) => {
 }
 
 exports.sendEmailCode = async (req, res) => {
-	const user = await helperService.getByField('user', 'email', req.params.email, 'User')
+	const user = await authService.getNormalUserByEmail(req.params.email)
   if(user.error){
     if(user.error.status === 404) return res.status(user.error.status).send(user);
 		return res.status(500).send(responseMsg().VERIFICATION_CODE_SENDING_ERROR);
@@ -73,7 +80,7 @@ exports.changePassword = async (req, res) => {
 }
 
 exports.getResetPwCode = async (req, res) => {
-	const user = await helperService.getByField('user', 'email', req.params.email, 'User')
+	const user = await authService.getNormalUserByEmail(req.params.email)
   if(user.error){
     if(user.error.status === 404) return res.status(user.error.status).send(user);
     return res.status(500).send(responseMsg().VERIFICATION_CODE_SENDING_ERROR);
@@ -85,7 +92,7 @@ exports.getResetPwCode = async (req, res) => {
 }
 
 exports.verifyResetPwCode = async (req, res) => {
-	const user = await helperService.getByField('user', 'email', req.params.email, 'User')
+	const user = await authService.getNormalUserByEmail(req.params.email)
   if(user.error){
     if(user.error.status === 404) return res.status(user.error.status).send(user);
     return res.status(500).send(responseMsg().VERIFICATION_CODE_SENDING_ERROR);

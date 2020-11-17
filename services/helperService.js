@@ -1,6 +1,7 @@
 const pool = require('../config/db');
 const helper = require('../helper')
 const responseMsg = require('../helper/response')
+const axios = require('axios').default;
 
 exports.insert = async (table, data) => {
 	try {
@@ -72,4 +73,13 @@ exports.getByField = async (table, field, value, placeholder) => {
   } catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
   }
+}
+
+exports.axios = async (method, url, data) => {
+	try {
+		const response = await axios({ method, url, data });
+		return {...response.data, status: response.status }
+	} catch (error) {
+		return { error: error.response.data.error, status: error.response.status }
+	}
 }

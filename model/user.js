@@ -12,6 +12,7 @@ const User = function (user){
   this.password_confirmation = user.password_confirmation
   this.active = user.active
   this.role = user.role
+  this.is_fb_login = user.is_fb_login || 0
   this.created_at = new Date()
   this.updated_at = new Date()
   this.error = []
@@ -38,11 +39,12 @@ const User = function (user){
 
 const validateInsert = (self) => {
   self.role = self.role || 'user'
-  self.role = self.active !== undefined ? self.active : 'user'
+  self.active = self.active !== undefined ? self.active : 'user'
 
   new Validation(self.email, self.error, 'email').required().email()
   new Validation(self.role, self.error, 'role').role()
   new Validation(self.active, self.error, 'active').boolean()
+  if(self.is_fb_login) return
   validatePassword(self)
 }
 

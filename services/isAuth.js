@@ -28,6 +28,11 @@ exports.authorized = (roles = []) => {
   }
 }
 
+exports.isNormalAccount = (req, res, next) => {
+  if(req.currentUser.is_fb_login) return res.status(401).send({ error: responseMsg().ACCESS_DENIED })
+  return next()
+}
+
 const currentUser = async (id) => {
   try {
     const query = 'SELECT * FROM user WHERE id = ?'

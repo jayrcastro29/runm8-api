@@ -8,6 +8,13 @@ const codeService = require('./codeService');
 const helperService = require('./helperService');
 const RunningPoint = require('../model/running_point')
 const UserPoint = require('../model/user_point')
+const CONSTANTS = require('../helper/constants');
+const User = require('../model/user');
+const Person = require('../model/person');
+const Address = require('../model/address');
+const SocialLogin = require('../model/social_login')
+
+const { FB_VERIFY_TOKEN, FB_GET_APP_TOKEN } = CONSTANTS();
 
 exports.signUp = async ({ user, person, address }) => {
   const runningPoint = new RunningPoint({ user_id: user.id })
@@ -34,11 +41,12 @@ exports.signUp = async ({ user, person, address }) => {
 }
 
 exports.signIn = async (req) => {
-  const user = await helperService.getByField('user', 'email', req.email, 'User')
+  const user = await this.getNormalUserByEmail(req.email)
   if(user.error){
     if(user.error.status === 500) return user;
     return { error: responseMsg().INVALID_LOGIN }
   }
+
   const match = await bcrypt.compare(req.password, user.data.password);
   if(!match) return { error:  responseMsg().INVALID_LOGIN }
 
@@ -46,6 +54,37 @@ exports.signIn = async (req) => {
 
   await updateUserLastLogin(user.data.id)
   return { status: 200, token }
+}
+
+exports.signInViaFB = async (params) => {
+  const fbRes = await verifyFBtoken(params.access_token);
+  if(fbRes.error || fbRes.data.error) return { error: fbRes.error || fbRes.data.error, status: fbRes.status }
+
+  const isLoggedIn = await verifyFBLogin(fbRes.data);
+  if(isLoggedIn) return isLoggedIn
+
+  // if not logged in, creates user
+  const user = new User({...params, is_fb_login: 1, active: 1 }).validateInsert()
+	const person = new Person({...params, user_id: user.id }).validateInsert()
+	const address = new Address({...params, user_id: user.id }).validateInsert()
+  const login = new SocialLogin({
+		user_id: user.id,
+		provider_key: fbRes.data.user_id,
+		provider_type: 'facebook'
+	});
+  const errors =  [...user.error, ...person.error, ...address.error, ...login.error]
+  if(errors.length > 0) return { error: errors, status: 422 }
+
+  const res = await this.signUp({ user, person, address })
+  if(res.error) return res;
+
+  delete login.error
+  const socialLoginRes = await helperService.singleInsert('social_login', login)
+  if(socialLoginRes.error) return socialLoginRes;
+
+  let token = generateToken(user)
+  await updateUserLastLogin(user.id)
+  return { status: 200, token };
 }
 
 exports.verifyUserEmail = async (user) => {
@@ -93,6 +132,16 @@ exports.verifyResetPwCode = async (user, code) => {
   return { status: 200, token }
 }
 
+exports.getNormalUserByEmail = async (email) => {
+  try {
+    const data = await pool.query('SELECT * FROM user WHERE is_fb_login = 0 AND email = ?', [email])
+    if(data.length === 0) return { error: responseMsg('User').NOT_EXIST };
+    return { status: 200, data: data[0] }
+  } catch (error) {
+    return { error: { message: error.sqlMessage, status: 500 } }
+  }
+}
+
 const updateUserLastLogin = async (id) => {
   const now = new Date()
   try {
@@ -111,4 +160,27 @@ const generateToken = (user) => {
   });
 
   return `Bearer ${accessToken}`;
+}
+
+const verifyFBtoken = async (accessToken) => {
+  const appToken = await helperService.axios('GET', FB_GET_APP_TOKEN)
+  if(appToken.error) return appToken
+
+  const userToken = await helperService.axios('GET', FB_VERIFY_TOKEN(appToken.access_token, accessToken) )
+  return userToken;
+}
+
+const verifyFBLogin = async (fbUser) => {
+  const socialLogin = await helperService.getByField('social_login', 'provider_key', fbUser.user_id, 'Social login');
+  if(socialLogin.error && socialLogin.error.status === 500) return socialLogin
+  if(socialLogin.data){
+    const userRes = await helperService.getByField('user', 'id', socialLogin.data.user_id, 'User')
+    if(userRes.error && userRes.error.status === 500) return userRes;
+
+    let token = generateToken(userRes.data)
+    await updateUserLastLogin(userRes.data.id)
+    return { status: 200, token }
+  }
+
+  return false
 }
