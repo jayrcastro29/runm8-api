@@ -19,7 +19,8 @@ module.exports = () => Object.freeze({
   FILE_PATHS: {
     avatar: 'users/PH/avatar',
     event: 'events/PH/images',
-    event_badge: 'events/PH/badges'
+    event_badge: 'events/PH/badges',
+    event_reward: 'events/PH/rewards'
   },
   DEFAULT_AVATAR_KEYS: ['users/PH/avatar/default_female_user_avatar.jpg', 'users/PH/avatar/default_male_user_avatar.jpg'],
   ROLES: ['user', 'admin'],

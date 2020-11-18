@@ -66,8 +66,8 @@ exports.updateAvatar = async (userId, oldUrl, image) => {
   const imageRes = await imageService.upload(image);
   if(imageRes.error) return imageRes
 
-  const person = new Person({ avatar_url: imageRes.image_url }).validateAvatar()
-  if(person.error.length > 0) return { error: person.error, status: 500 }
+  const person = new Person({ avatar_url: imageRes.src }).validateAvatar()
+  if(person.error.length > 0) return { error: { error: person.error, status: 500 } }
 
   const updateRes = await updateAvatar(userId, person);
   if(updateRes.error) return updateRes

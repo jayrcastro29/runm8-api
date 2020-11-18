@@ -54,6 +54,16 @@ exports.delete = async (key) => {
   }
 }
 
+exports.multiDelete = async (s3Images = []) => {
+  if(s3Images.length > 0){
+    s3Images.map( async (data) => {
+      const key = new URL(data.src).pathname.slice(1)
+      await this.delete(key)
+    })
+  }
+  return { status: 200 }
+}
+
 const resizeImage = async (data) => {
   const base64Data = new Buffer.from(data.replace(/^data:image\/\w+;base64,/, ""), 'base64');
   try {

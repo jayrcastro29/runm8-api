@@ -17,7 +17,7 @@ exports.createEventCategory = async (req, res) => {
   if(errors.length > 0) return res.status(422).send({ error: errors, status: 422 });
 
   const isUnique = await checkCategoryDistanceUniqueness(req.params.id, req.body.distance);
-  if(isUnique.error) return isUnique;
+  if(isUnique.error) return res.status(isUnique.status).send(isUnique);
   if(!isUnique) return res.status(422).send({ error: responseMsg('distance').DUPLICATE_VALUE_ERROR })
 
   const categoryRes = await categoryService.saveCategory(req.params.id, req.body.distance, badgeFile)
@@ -29,6 +29,6 @@ const checkCategoryDistanceUniqueness = async (eventId, distance) => {
     const data = await pool.query('SELECT COUNT(*) as count FROM event_category WHERE event_id = ? AND distance = ?;', [eventId, distance])
     return data[0].count === 0
   } catch (error) {
-		return { error: { message: error.sqlMessage, status: 500 } }
+		return { error: error.sqlMessage, status: 500 }
   }
 }

@@ -13,7 +13,6 @@ exports.saveEvent = async (event, imageFiles) => {
   if(eventRes.error) return await deleteEventOnError(event.id, eventRes)
 
   const imageLinks = await imageService.multiUpload(imageFiles);
-
   if(imageLinks.error.length > 0){
     return await deleteEventOnError(event.id, { error: { status: 500, error: imageLinks.error } }, imageLinks.imgUrls)
   }
@@ -63,11 +62,8 @@ const deleteEventOnError = async (id, error, s3Images) => {
   const imageRes = await helperService.deleteByQuery('image', `WHERE secondary_ref_id = ? AND type = 'event'`, [id] )
   if(imageRes.error) return imageRes;
 
-  if(s3Images){
-    s3Images.map( async (a) => {
-      let key = a.src.replace(`${env.AWS_S3}/`, '');
-      await imageService.delete(key)
-    })
+  if(s3Images.length > 0){
+    await imageService.multiDelete(s3Images)
   }
   return error
 }

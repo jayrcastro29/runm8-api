@@ -1,9 +1,9 @@
 const { v4: uuidv4 } = require('uuid');
 const Validation = require('../helper/validation')
 
-const Package = function (package, event_id){
+const Package = function (package){
   this.id = uuidv4()
-  this.event_id = event_id
+  this.event_id = package.event_id
   this.name = package.name
   this.package_fee = parseFloat(package.package_fee)
   this.position = package.position || 9999

@@ -2,11 +2,11 @@ const Reward = require('../model/reward')
 const Validation = require('../helper/validation')
 const responseMsg = require('../helper/response')
 
-const RewardList = function (package){
+const RewardList = function (reward){
   this.list = []
-  this.rewards = package.rewards
-  this.event_id = package.event_id
-  this.package_id = package.id
+  this.rewards = reward.data
+  this.event_id = reward.event_id
+  this.event_package_id = reward.event_package_id
   this.error = []
   validate(this)
 }
@@ -21,9 +21,11 @@ const validate = (self) => {
 }
 
 const getList = (self) => {
-  if(self.rewards.length === 0) return
+  let { event_package_id, event_id, rewards } = self
 
-  let reward = new Reward(self.rewards[0], self.package_id, self.event_id)
+  if(rewards.length === 0) return
+  
+  let reward = new Reward({...rewards[0], event_package_id, event_id })
   self.error = [...self.error, ...reward.error]
 
   self.rewards.shift()
