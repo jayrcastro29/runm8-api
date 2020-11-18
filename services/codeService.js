@@ -27,7 +27,8 @@ exports.sendEmailCode = async (user) => {
 exports.getCode = async (code, userId, type) => {
   try{
     const codeRes = await pool.query('SELECT * FROM verification_code WHERE user_id = ? AND code = ? AND code_type = ?', [userId, code, type])
-    if(codeRes.length === 0 || helper.isExpired(codeRes[0].expiration)) return { error: responseMsg().INVALID_EXPIRED_CODE }
+    if(codeRes.length === 0) return { error: responseMsg().INVALID_CODE }
+    if(codeRes[0].expiration !== null && helper.isExpired(codeRes[0].expiration) ) return { error: responseMsg().EXPIRED_CODE }
     return codeRes;
   }catch(error){
     return { error: { message: error.sqlMessage, status: 500 } }
