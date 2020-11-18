@@ -12,7 +12,7 @@ const CONSTANTS = require('../helper/constants');
 const User = require('../model/user');
 const Person = require('../model/person');
 const Address = require('../model/address');
-const SocialLogin = require('../model/social_login')
+const SocialLogin = require('../model/social_login');
 
 const { FB_VERIFY_TOKEN, FB_GET_APP_TOKEN } = CONSTANTS();
 
@@ -36,6 +36,7 @@ exports.signUp = async ({ user, person, address }) => {
       return withoutPw
     })
   } catch (error) {
+    await helperService.delete('user', user.id)
     return { error: { message: error.sqlMessage, status: 500 } }
   }
 }
@@ -57,33 +58,23 @@ exports.signIn = async (req) => {
 }
 
 exports.signInViaFB = async (params) => {
-  const fbRes = await verifyFBtoken(params.access_token);
+  const fbRes = await getFbUserInfo(params.access_token);
   if(fbRes.error || fbRes.data.error) return { error: fbRes.error || fbRes.data.error, status: fbRes.status }
 
   const isLoggedIn = await verifyFBLogin(fbRes.data);
   if(isLoggedIn) return isLoggedIn
 
-  // if not logged in, creates user
-  const user = new User({...params, is_fb_login: 1, active: 1 }).validateInsert()
-	const person = new Person({...params, user_id: user.id }).validateInsert()
-	const address = new Address({...params, user_id: user.id }).validateInsert()
-  const login = new SocialLogin({
-		user_id: user.id,
-		provider_key: fbRes.data.user_id,
-		provider_type: 'facebook'
-	});
-  const errors =  [...user.error, ...person.error, ...address.error, ...login.error]
-  if(errors.length > 0) return { error: errors, status: 422 }
+  const userRes = await helperService.getByField('user', 'email', fbRes.data.email, 'User')
+  if(userRes.error && userRes.error.status === 500) return userRes;
+  if(userRes.data) return responseMsg().EMAIL_ALREADY_TAKEN
 
-  const res = await this.signUp({ user, person, address })
-  if(res.error) return res;
+  let { status, id, ...userInfo } = fbRes.data
+  params = { ...params, ...userInfo }
 
-  delete login.error
-  const socialLoginRes = await helperService.singleInsert('social_login', login)
-  if(socialLoginRes.error) return socialLoginRes;
+  const user = await createFBuser(params, fbRes.data)
+  if(user.error) return user;
 
-  let token = generateToken(user)
-  await updateUserLastLogin(user.id)
+  let token = generateToken(user.data)
   return { status: 200, token };
 }
 
@@ -162,16 +153,23 @@ const generateToken = (user) => {
   return `Bearer ${accessToken}`;
 }
 
-const verifyFBtoken = async (accessToken) => {
+const getFbUserInfo = async (accessToken) => {
   const appToken = await helperService.axios('GET', FB_GET_APP_TOKEN)
   if(appToken.error) return appToken
 
   const userToken = await helperService.axios('GET', FB_VERIFY_TOKEN(appToken.access_token, accessToken) )
-  return userToken;
+  if(userToken.error) return userToken;
+
+  const userInfo = await helperService.axios(
+    'GET',
+    `https://graph.facebook.com/${userToken.data.user_id}?fields=email,first_name,last_name&access_token=${accessToken}`
+  )
+  if(userInfo.error) return userInfo
+  return { data: userInfo }
 }
 
 const verifyFBLogin = async (fbUser) => {
-  const socialLogin = await helperService.getByField('social_login', 'provider_key', fbUser.user_id, 'Social login');
+  const socialLogin = await helperService.getByField('social_login', 'provider_key', fbUser.id, 'Social login');
   if(socialLogin.error && socialLogin.error.status === 500) return socialLogin
   if(socialLogin.data){
     const userRes = await helperService.getByField('user', 'id', socialLogin.data.user_id, 'User')
@@ -183,4 +181,26 @@ const verifyFBLogin = async (fbUser) => {
   }
 
   return false
+}
+
+const createFBuser = async (params, fbRes) => {
+  const user = new User({...params, is_fb_login: 1, active: 1 }).validateInsert()
+	const person = new Person({...params, user_id: user.id }).validateInsert()
+	const address = new Address({...params, user_id: user.id }).validateInsert()
+  const login = new SocialLogin({
+		user_id: user.id,
+		provider_key: fbRes.id,
+		provider_type: 'facebook'
+	});
+  const errors =  [...user.error, ...person.error, ...address.error, ...login.error]
+  if(errors.length > 0) return { error: errors, status: 422 }
+
+  const res = await this.signUp({ user, person, address })
+  if(res.error) return res;
+
+  delete login.error
+  const socialLoginRes = await helperService.singleInsert('social_login', login)
+  if(socialLoginRes.error) return socialLoginRes;
+
+  return { status: 200, data: user}
 }
