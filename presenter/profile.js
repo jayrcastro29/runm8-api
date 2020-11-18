@@ -2,6 +2,7 @@ const ProfilePresenter = function (data)  {
   this.data = {
     user_id: data.user_id,
     active: data.active,
+    is_fb_login: data.is_fb_login,
     email: data.email,
     role: data.role,
     bib_number: data.bib_number,
