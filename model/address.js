@@ -9,6 +9,7 @@ const Address = function (address){
   this.city = address.city
   this.province = address.province
   this.zipcode = address.zipcode
+  this.country = address.country || 'Philippines'
   this.created_at = new Date()
   this.updated_at = new Date()
   this.error = []
@@ -24,10 +25,11 @@ const Address = function (address){
 }
 
 const validateInsert = (self) => {
-  new Validation(self.address_line, self.error, 'address_line').notEmpty().required()
-  new Validation(self.city, self.error, 'city').notEmpty().required()
-  new Validation(self.province, self.error, 'province').notEmpty().required()
+  new Validation(self.address_line, self.error, 'address_line').required().notEmpty()
+  new Validation(self.city, self.error, 'city').required().notEmpty()
+  new Validation(self.province, self.error, 'province').required().notEmpty()
   new Validation(self.zipcode, self.error, 'zipcode').zipcode().required()
+  new Validation(self.country, self.error, 'country').required().notEmpty()
 }
 
 const validateUpdate = (self) => {
@@ -35,6 +37,7 @@ const validateUpdate = (self) => {
   new Validation(self.city, self.error, 'city').notEmpty()
   new Validation(self.province, self.error, 'province').notEmpty()
   new Validation(self.zipcode, self.error, 'zipcode').zipcode()
+  new Validation(self.country, self.error, 'country').notEmpty()
 }
 
 module.exports = Address
