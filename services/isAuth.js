@@ -3,7 +3,8 @@ const jwt = require('jsonwebtoken');
 const pool = require('../config/db');
 const dotenv = require('dotenv');
 const responseMsg = require('../helper/response')
-const { JWT_SECRET_KEY } = dotenv.config().parsed;
+const env = process.env.NODE_ENV == 'production' ? process.env : dotenv.config().parsed;
+const { JWT_SECRET_KEY } = env;
 
 exports.authenticated = async (req, res, next) => {
   try {

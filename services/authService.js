@@ -2,7 +2,6 @@ const bcrypt = require('bcrypt');
 const pool = require('../config/db');
 const jwt = require('jsonwebtoken');
 const dotenv = require('dotenv');
-const { JWT_SECRET_KEY } = dotenv.config().parsed;
 const responseMsg = require('../helper/response')
 const codeService = require('./codeService');
 const helperService = require('./helperService');
@@ -13,6 +12,8 @@ const User = require('../model/user');
 const Person = require('../model/person');
 const Address = require('../model/address');
 const SocialLogin = require('../model/social_login');
+const env = process.env.NODE_ENV == 'production' ? process.env : dotenv.config().parsed;
+const { JWT_SECRET_KEY } = env;
 
 const { FB_VERIFY_TOKEN, FB_GET_APP_TOKEN } = CONSTANTS();
 
