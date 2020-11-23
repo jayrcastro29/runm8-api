@@ -33,13 +33,16 @@ delete person.error;
 delete address.error;
 
 exports.seed = function(knex) {
-  return knex('user').insert([user])
-  .then(function () {
-    return Promise.all(
-      [{ table: 'person', data: person },
-      { table: 'address', data: address }].map( (seed) => {
-        return knex(seed.table).insert([seed.data]);
-      })
-    )
+  return knex.select('id').table('user').then(function(data) {
+    if(data.length > 0) return // return if table has data
+    return knex('user').insert([user])
+    .then(function () {
+      return Promise.all(
+        [{ table: 'person', data: person },
+        { table: 'address', data: address }].map( (seed) => {
+          return knex(seed.table).insert([seed.data]);
+        })
+      )
+    })
   })
 };
