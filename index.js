@@ -14,6 +14,9 @@ const PORT = process.env.PORT || 3000;
 
 app.use(cors())
 app.use(bodyParser.json({ limit: '5mb', extended: true }))
+app.use('/', (req, res) => {
+  res.status(200).send({})
+});
 app.use('/auth', auth);
 app.use('/profile', profile);
 app.use('/activities', activity);
