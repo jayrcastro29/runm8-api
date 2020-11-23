@@ -1,5 +1,6 @@
 const validator = require('validator');
 const CONSTANTS = require('./constants')
+const bcrypt = require('bcrypt');
 
 module.exports = {
   isPassword: function (password) {
@@ -129,5 +130,11 @@ module.exports = {
   isImagePath: function (data){
     if(data === null || data === '') return false
     return Object.values(CONSTANTS().FILE_PATHS).includes(data)
+  },
+  hashPassword: function (password) {
+    const saltRounds = 10; // make the password stronger
+    const salt = bcrypt.genSaltSync(saltRounds);
+    const hash = bcrypt.hashSync(password, salt);
+    return hash
   }
 }

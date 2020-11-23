@@ -1,6 +1,5 @@
 const { v4: uuidv4 } = require('uuid');
 const Validation = require('../helper/validation')
-const bcrypt = require('bcrypt');
 const helper = require('../helper');
 const responseMsg = require('../helper/response');
 
@@ -65,14 +64,7 @@ const validatePassword = (self, role) => {
     self.error.push(responseMsg('password_confirmation').PASSWORD_NOT_MATCH)
   }
   if(self.error.length > 0) return
-  hashPassword(self)
-}
-
-const hashPassword = (self) => {
-  const saltRounds = 10; // make the password stronger
-  const salt = bcrypt.genSaltSync(saltRounds);
-  const hash = bcrypt.hashSync(self.password, salt);
-  self.password = hash
+  self.password = helper.hashPassword(self.password)
 }
 
 module.exports = User

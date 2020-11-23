@@ -5,7 +5,11 @@
  - MySQL 8.0.22
 
 ## Installation
- - npm install
+ - run `npm install`
+ - run `cp .env.test .env`
+ - configure your database in .env file
  - create database "runmate"
- - db-migrate up:all
- - npm test (run locally)
+ - run `npm install knex -g`
+ - run `knex migrate:latest`
+ - seed data by running `knex seed:run`
+ - run `npm test` for development use
