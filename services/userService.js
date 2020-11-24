@@ -317,8 +317,8 @@ exports.searchUser = async (authUserId, keyword, limit, offset) => {
 
 const getGlobalRanking = async (userId, limit, offset, filters) => {
 	let { category, gender } = filters;
-	let filter = gender ? `WHERE p.gender = '${gender}'` : ''
-	let myRankFilter = filter ? `${filter} AND u.id = @user_id` : 'WHERE u.id = @user_id'
+	let filter = gender ? `WHERE p.gender = '${gender}' AND u.role = 'user'` : `WHERE u.role = 'user'`
+	let myRankFilter = filter ? `${filter} AND u.id = @user_id AND u.role = 'user'` : `WHERE u.id = @user_id AND u.role = 'user'`
   try{
 		const query = `SET @user_id := ?;
 									SELECT RANK() OVER w AS 'rank', u.id, u.bib_number, COALESCE(s.distance, 0) as distance, COALESCE(s.pacing, 0) as pacing,
@@ -329,7 +329,7 @@ const getGlobalRanking = async (userId, limit, offset, filters) => {
 										FROM sprint GROUP BY user_id
 									) as s ON s.user_id = u.id
 									${filter} WINDOW w AS (ORDER BY s.${category} DESC, p.created_at ASC) LIMIT ? OFFSET ?;
-									
+
 									SELECT RANK() OVER w AS 'rank', u.id, u.bib_number, COALESCE(s.distance, 0) as distance, COALESCE(s.pacing, 0) as pacing,
 										p.avatar_url, p.first_name, p.last_name, IF(u.id = @user_id, 1, 0) AS is_me FROM user u
 									LEFT JOIN person p ON p.user_id = u.id
@@ -347,8 +347,9 @@ const getGlobalRanking = async (userId, limit, offset, filters) => {
 
 const getFriendsRanking = async (authUserId, limit, offset, filters) => {
 	let { category, gender } = filters;
-	let filter = gender ? `AND p.gender = '${gender}'` : ''
-	let myRankFilter = `${filter} AND u.id = @user_id`;
+	let filter = gender ? `AND p.gender = '${gender}' AND u.role = 'user'` : `AND u.role = 'user'`
+	let myRankFilter = `${filter} AND u.id = @user_id AND u.role = 'user'`;
+	console.log(filter)
 	try {
 		const query = `SET @user_id = ?;
 									SELECT RANK() OVER w AS 'rank', u.id, u.bib_number, COALESCE(s.distance, 0) as distance, COALESCE(s.pacing, 0) as pacing,
