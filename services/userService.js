@@ -306,7 +306,7 @@ exports.searchUser = async (authUserId, keyword, limit, offset) => {
 									LEFT JOIN (
 										SELECT * FROM user_relation WHERE follower_id = ?
 									) ur ON ur.user_id = u.id
-									WHERE first_name LIKE '%${keyword}%' OR last_name LIKE '%${keyword}%' OR bib_number = ?
+									WHERE u.role = 'user' AND (first_name LIKE '%${keyword}%' OR last_name LIKE '%${keyword}%' OR bib_number = ?)
 									ORDER BY p.first_name ASC, p.last_name ASC LIMIT ? OFFSET ?;`
 		const data = await pool.query(query, [authUserId, authUserId, keyword, limit, offset])
 		return { status: 200, data, count: data.length }
