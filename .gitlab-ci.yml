@@ -15,6 +15,7 @@ before_script:
 
 stages:
     - staging
+    - master
 
 staging:
     type: deploy
@@ -24,3 +25,12 @@ staging:
         - 'eb deploy runm8-api-stg'
     only:
         - staging
+
+master:
+    type: deploy
+    stage: master
+    image: ruby:latest
+    script:
+        - 'eb deploy runmate-prod'
+    only:
+        - master
