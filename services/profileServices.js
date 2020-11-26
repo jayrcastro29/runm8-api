@@ -3,6 +3,7 @@ const responseMsg = require('../helper/response')
 const Person = require('../model/person')
 const CONSTANTS = require('../helper/constants')
 const imageService = require('./imageService')
+const helperService = require('./helperService')
 
 exports.getProfile = async (userId) => {
   try {
@@ -68,17 +69,8 @@ exports.updateAvatar = async (userId, image) => {
 }
 
 exports.getStats = async (userId) => {
-  try {
-    const query = `SELECT COUNT(id) as total_count, ROUND(COALESCE(SUM(distance), 0), 2) as total_distance,
-                  ROUND(COALESCE(AVG(pacing), 0), 2) as average_pacing FROM sprint WHERE user_id = ?`
-    const data = await pool.query(query, userId)
-    if(data.length === 0){
-      return { error: responseMsg('Profile statistics').ERROR_NOT_FOUND }
-    }
-    return { status: 200, data: data[0] }
-  } catch (error) {
-    return { error: { message: error.sqlMessage, status: 500 } }
-  }
+  const fields = ['total_runs as total_count', 'total_distance', 'total_duration', 'average_pacing']
+  return await helperService.getByField('sprint_stats', 'user_id', userId, 'User statistics', fields);
 }
 
 exports.getBadges = async (userId, limit, offset, filters) => {

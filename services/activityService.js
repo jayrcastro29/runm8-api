@@ -12,12 +12,14 @@ exports.createSprint = async (sprint, raceSprints) => {
   const isPublic = sprint.is_public;
   delete sprint.is_public;
 
-  const sprintRes = await helperService.singleInsert('sprint', sprint)
+  const sprintRes = await createSprint(sprint)
   if(sprintRes.error) return sprintRes;
 
-  const rsRes = await helperService.insert('race_sprint', raceSprints)
-  if(rsRes.error) return rsRes;
-
+  if(raceSprints.length > 0) {
+    const rsRes = await helperService.insert('race_sprint', raceSprints)
+    if(rsRes.error) return rsRes;
+  }
+  
   const updateRace = await updateUserRaces(sprint)
   if(updateRace.error) return updateRace;
 
@@ -237,6 +239,22 @@ const getFriendsMelogs = async (authUserId, limit, offset, type) => {
                   ORDER BY al.created_at DESC LIMIT ? OFFSET ?;`
     const data = await pool.query(query, [authUserId, limit, offset])
     return { status: 200, data: data[1], count: data[1].length }
+  } catch (error) {
+    return { error: { message: error.sqlMessage, status: 500 } }
+  }
+}
+
+const createSprint = async (sprint) => {
+  const sprintRes = await helperService.singleInsert('sprint', sprint)
+  if(sprintRes.error) return sprintRes;
+  let { distance, duration, user_id } = sprint
+  try {
+    const query = `UPDATE sprint_stats SET total_distance = @distance:= total_distance + ?,
+                  total_duration = @duration:= total_duration + ?,
+                  total_runs = total_runs + 1, average_pacing = @distance / ( ( @duration/1000 )/ 3600 )
+                  WHERE user_id = ?;`
+    await pool.query(query, [distance, duration, user_id ])
+    return { status: 200 }
   } catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
   }

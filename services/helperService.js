@@ -54,7 +54,7 @@ exports.deleteByQuery = async (table, query, values = []) => {
 	}
 }
 
-exports.getAllFromTable = async (fields, table, query, values = []) => {
+exports.getAllFromTable = async (fields, table, query, values) => {
 	try{
 		fields = Array.isArray(fields) ? fields.join(', ') : '*'
     const data = await pool.query(`SELECT ${fields} FROM ${table} ${query}`, values)
@@ -64,10 +64,11 @@ exports.getAllFromTable = async (fields, table, query, values = []) => {
   }
 }
 
-exports.getByField = async (table, field, value, placeholder) => {
+exports.getByField = async (table, field, value, placeholder, fields) => {
 	try {
+		fields = Array.isArray(fields) ? fields.join(', ') : '*'
 		placeholder = placeholder ? placeholder : table.toUpperCase();
-    const data = await pool.query(`SELECT * FROM ${table} WHERE ${field} = ?`, [value])
+    const data = await pool.query(`SELECT ${fields} FROM ${table} WHERE ${field} = ?`, [value])
     if(data.length == 0) return { error: responseMsg(placeholder).NOT_EXIST }
     return { status: 200, data: data[0] }
   } catch (error) {

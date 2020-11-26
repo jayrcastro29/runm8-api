@@ -12,16 +12,18 @@ const User = require('../model/user');
 const Person = require('../model/person');
 const Address = require('../model/address');
 const SocialLogin = require('../model/social_login');
+const SprintStats = require('../model/sprint_stats');
 const env = process.env.NODE_ENV == 'production' ? process.env : dotenv.config().parsed;
 const { JWT_SECRET_KEY } = env;
-
 const { FB_VERIFY_TOKEN, FB_GET_APP_TOKEN } = CONSTANTS();
 
 exports.signUp = async ({ user, person, address }) => {
   const runningPoint = new RunningPoint({ user_id: user.id })
   const userPoint = new UserPoint({ user_id: user.id })
+  const sprintStats = new SprintStats({ user_id: user.id })
   delete runningPoint.error;
   delete userPoint.error;
+  delete sprintStats.error;
   delete person.error
 	delete user.error
   delete address.error
@@ -31,10 +33,13 @@ exports.signUp = async ({ user, person, address }) => {
     const addressRes = pool.query('INSERT INTO address SET ?', address)
     const rpRes = pool.query('INSERT INTO running_point SET ?', runningPoint)
     const upRes = pool.query('INSERT INTO user_point SET ?', userPoint)
-
-    return Promise.all([ personRes, addressRes, rpRes, upRes ]).then(() => {
+    const ssRes = pool.query('INSERT INTO sprint_stats SET ?', sprintStats)
+    return Promise.all([ personRes, addressRes, rpRes, upRes, ssRes ]).then(() => {
       let {password, ...withoutPw} = user;
       return withoutPw
+    }).catch(async (error) => {
+      await helperService.delete('user', user.id)
+      return { error: { message: error.sqlMessage, status: 500 } }
     })
   } catch (error) {
     await helperService.delete('user', user.id)
