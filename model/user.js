@@ -39,7 +39,7 @@ const User = function (user){
 const validateInsert = (self) => {
   self.role = self.role || 'user'
   self.active = self.active !== undefined ? self.active : 0
-
+  self.email = self.email !== undefined ? self.email.toLowerCase() : self.email
   new Validation(self.email, self.error, 'email').required().email()
   new Validation(self.role, self.error, 'role').role()
   new Validation(self.active, self.error, 'active').boolean()

@@ -58,10 +58,11 @@ exports.sendEmailCode = async (req, res) => {
 }
 
 exports.checkEmailAvailability = async (req, res) => {
-	if(!helper.isEmail(req.params.email)) return res.status(422).send({ error: responseMsg('email').INVALID_EMAIL })
-  const email = await helperService.getByField('user', 'email', req.params.email, 'User')
-	if(email.error){
-		if(email.error.status === 500) return res.status(email.error.status).send(email);
+	let email = req.params.email.toLowerCase()
+	if(!helper.isEmail(email)) return res.status(422).send({ error: responseMsg('email').INVALID_EMAIL })
+  const emailRes = await helperService.getByField('user', 'email', email, 'User')
+	if(emailRes.error){
+		if(emailRes.error.status === 500) return res.status(emailRes.error.status).send(emailRes);
 		const emailAvailable = responseMsg().EMAIL_AVAILABLE
 		return res.status(emailAvailable.status).send(emailAvailable)
 	}
