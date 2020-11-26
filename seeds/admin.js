@@ -14,7 +14,7 @@ const info = {
   active: 1,
   first_name: 'Admin',
   last_name: 'Admin',
-  birthdate: '2020-10-26',
+  birthdate: '1997-10-26',
   gender: 'male',
   mobile_number: '+639111111111',
   avatar_url: '',
