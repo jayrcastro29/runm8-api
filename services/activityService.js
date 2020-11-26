@@ -6,7 +6,8 @@ const eventRegService = require('./eventRegService')
 const helperService = require('./helperService')
 const pointService = require('./pointService')
 const voucherService = require('./voucherService')
-const CONSTANTS = require('../helper/constants')
+const CONSTANTS = require('../helper/constants');
+const RaceSprint = require('../model/race_sprint');
 
 exports.createSprint = async (sprint) => {
   delete sprint.error;
@@ -16,6 +17,12 @@ exports.createSprint = async (sprint) => {
 
   const sprintRes = await helperService.singleInsert('sprint', sprint)
   if(sprintRes.error) return sprintRes;
+
+  const raceSprints = await createRaceSprintsRelation(sprint)
+  if(raceSprints.error) return raceSprints;
+
+  const rsRes = await helperService.insert('race_sprint', raceSprints.data)
+  if(rsRes.error) return rsRes;
 
   const updateRace = await updateUserRaces(sprint)
   if(updateRace.error) return updateRace;
@@ -94,20 +101,19 @@ exports.getActivityLogs = async (authUserId, limit, offset, filters) => {
 exports.getEventSprints = async (userId, eventId, limit, offset) => {
   try {
     const query = `SET @user_id := ?, @event_id := ?;
-                  SELECT s.* FROM sprint s LEFT JOIN event e ON s.created_at >= e.start_date AND s.created_at <= e.end_date
-                  LEFT JOIN event_registration er ON er.event_id = e.id
+                  SELECT s.* FROM event_registration er
                   LEFT JOIN race r ON r.event_registration_id = er.id
-                  WHERE (s.user_id = @user_id AND er.user_id = @user_id AND e.id = @event_id AND UTC_TIMESTAMP() >= e.start_date
-                    AND UTC_TIMESTAMP() <= e.end_date AND s.created_at >= er.registered_at)
-                    AND ((r.is_completed = 1 AND s.created_at <= r.completed_at) OR (r.is_completed = 0 AND r.completed_at is NULL))
+                  LEFT JOIN race_sprint rs ON rs.race_id = r.id
+                  LEFT JOIN sprint s ON s.id = rs.sprint_id
+                  WHERE er.user_id = @user_id AND er.event_id = @event_id AND s.id IS NOT NULL
                   ORDER BY s.created_at DESC LIMIT ? OFFSET ?;
 
-                  SELECT ROUND(COALESCE(SUM(s.distance), 0), 2) as total_distance, ROUND(COALESCE(AVG(s.pacing), 0), 2) as average_pacing
-                  FROM sprint s LEFT JOIN event e ON s.created_at >= e.start_date AND s.created_at <= e.end_date
-                  LEFT JOIN event_registration er ON er.event_id = e.id
+                  SELECT ROUND(COALESCE(SUM(s.distance), 0), 2) as total_distance,
+                  ROUND(COALESCE(AVG(s.pacing), 0), 2) as average_pacing FROM event_registration er
                   LEFT JOIN race r ON r.event_registration_id = er.id
-                  WHERE s.user_id = @user_id AND er.user_id = @user_id AND e.id = @event_id AND UTC_TIMESTAMP() >= e.start_date
-                    AND UTC_TIMESTAMP() <= e.end_date AND s.created_at >= er.registered_at
+                  LEFT JOIN race_sprint rs ON rs.race_id = r.id
+                  LEFT JOIN sprint s ON s.id = rs.sprint_id
+                  WHERE er.user_id = @user_id AND er.event_id = @event_id AND s.id IS NOT NULL
                   ORDER BY s.created_at DESC;`
     const data = await pool.query(query, [userId, eventId, limit, offset])
     return {
@@ -242,3 +248,17 @@ const getFriendsMelogs = async (authUserId, limit, offset, type) => {
   }
 }
 
+const createRaceSprintsRelation = async ({ user_id, id }) => {
+  const races = await eventRegService.getUserActiveRaces(user_id, { completed: 0 })
+  if(races.error) return races
+
+  let raceSprints = [], errors = []
+  races.data.map((race) => {
+    let temp = new RaceSprint({ race_id: race.id, sprint_id: id })
+    errors = [...errors, ...temp.error]
+    delete temp.error;
+    raceSprints.push(temp)
+  })
+
+  return { data: raceSprints, error: errors.length > 0 }
+}

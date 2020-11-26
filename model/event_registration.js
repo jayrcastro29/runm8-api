@@ -8,7 +8,6 @@ const EventRegistration = function (event_reg){
   this.event_category_id = event_reg.category_id
   this.event_package_id = event_reg.package_id
   this.is_registered = event_reg.is_registered || 0
-  this.registered_at = event_reg.is_registered ? new Date() : null
   this.registration_number = generateRegNumber(this.event_id)
   this.created_at = new Date()
   this.updated_at = new Date()

@@ -32,8 +32,7 @@ exports.activateUserRegistration = async (regId) => {
 	if(regData.error) return regData;
 	if(regData.is_registered === 1) return responseMsg().REGISTRATION_ALREADY_ACTIVATED
 
-  const fields = { is_registered: 1, registered_at: new Date() }
-  const updateRes = await helperService.updateByField('event_registration', fields, 'registration_number', regId)
+  const updateRes = await helperService.updateByField('event_registration', { is_registered: 1 }, 'registration_number', regId)
   if(updateRes.error) return updateRes;
 
   let { user_id, event_id, title } = regData.data;
