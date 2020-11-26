@@ -97,15 +97,17 @@ exports.getEventSprints = async (userId, eventId, limit, offset) => {
                   SELECT s.* FROM sprint s LEFT JOIN event e ON s.created_at >= e.start_date AND s.created_at <= e.end_date
                   LEFT JOIN event_registration er ON er.event_id = e.id
                   LEFT JOIN race r ON r.event_registration_id = er.id
-                  WHERE (s.user_id = @user_id AND er.user_id = @user_id AND e.id = @event_id AND UTC_TIMESTAMP() >= e.start_date AND UTC_TIMESTAMP() <= e.end_date)
-                  AND ((r.is_completed = 1 AND s.created_at <= r.completed_at) OR (r.is_completed = 0 AND r.completed_at is NULL))
+                  WHERE (s.user_id = @user_id AND er.user_id = @user_id AND e.id = @event_id AND UTC_TIMESTAMP() >= e.start_date
+                    AND UTC_TIMESTAMP() <= e.end_date AND s.created_at >= er.registered_at)
+                    AND ((r.is_completed = 1 AND s.created_at <= r.completed_at) OR (r.is_completed = 0 AND r.completed_at is NULL))
                   ORDER BY s.created_at DESC LIMIT ? OFFSET ?;
 
                   SELECT ROUND(COALESCE(SUM(s.distance), 0), 2) as total_distance, ROUND(COALESCE(AVG(s.pacing), 0), 2) as average_pacing
                   FROM sprint s LEFT JOIN event e ON s.created_at >= e.start_date AND s.created_at <= e.end_date
                   LEFT JOIN event_registration er ON er.event_id = e.id
                   LEFT JOIN race r ON r.event_registration_id = er.id
-                  WHERE s.user_id = @user_id AND er.user_id = @user_id AND e.id = @event_id AND UTC_TIMESTAMP() >= e.start_date AND UTC_TIMESTAMP() <= e.end_date
+                  WHERE s.user_id = @user_id AND er.user_id = @user_id AND e.id = @event_id AND UTC_TIMESTAMP() >= e.start_date
+                    AND UTC_TIMESTAMP() <= e.end_date AND s.created_at >= er.registered_at
                   ORDER BY s.created_at DESC;`
     const data = await pool.query(query, [userId, eventId, limit, offset])
     return {
@@ -129,7 +131,7 @@ const updateUserRaces = async (sprint) => {
                   LEFT JOIN event_category ec ON ec.id = er.event_category_id
                   SET r.updated_at = @now, r.total_distance = (@tempDistance:= r.total_distance + ?), r.total_duration = (@tempDuration:= r.total_duration + ?),
                       r.pacing = @tempDistance / ( ( @tempDuration/1000 )/ 3600 ), r.is_completed = IF(@tempDistance >= ec.distance, 1, 0),
-                      completed_at = IF(@tempDistance >= ec.distance, @now, null)
+                      completed_at = IF(@tempDistance >= ec.distance, UTC_TIMESTAMP(), null)
                   WHERE er.user_id = @user_id AND r.is_completed = 0 AND er.is_registered = 1 AND @now >= e.start_date AND @now < e.end_date;
 
                   SELECT @user_id as user_id, e.id as reference_id, ec.badge_url as image_url, CONCAT('(', ROUND(ec.distance), 'K) ', e.title) as name

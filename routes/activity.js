@@ -15,7 +15,7 @@ module.exports = (() => {
 
   route.get('/logs', isAuth.authenticated, isAuth.authorized(['user', 'admin']), activity.getActivityLogs )
   
-  route.get('/race/:id', isAuth.authenticated, isAuth.authorized(['user', 'admin']), activity.getEventSprints )
+  route.get('/race/:event_id', isAuth.authenticated, isAuth.authorized(['user', 'admin']), activity.getEventSprints )
 
   route.get('/event_registration/:registration_id', isAuth.authenticated, isAuth.authorized(['user', 'admin']), activity.getEventRegistrationDetails )
 

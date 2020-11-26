@@ -9,11 +9,9 @@ const ParticipantRewardList = require('../model/participant_reward_list');
 exports.checkIfUserRegistrationExist = async (eventId, userId) => {
 	try{
 		const data = await pool.query('SELECT * FROM event_registration WHERE event_id = ? AND user_id = ?', [eventId, userId])
-		if(data.length > 0){
-			if(data[0].is_registered === 1) return responseMsg().EVENT_ALREADY_JOINED
-			return responseMsg().EXISTING_REGISTRATION_PENDING
-		}
-		return { status: 200 }
+		if(data.length === 0) return responseMsg('Event registration').NOT_EXIST
+		if(data[0].is_registered === 1) return responseMsg().EVENT_ALREADY_JOINED
+		return responseMsg().EXISTING_REGISTRATION_PENDING
 	}catch(error){
 		return { error: { message: error.sqlMessage, status: 500 } }
 	}

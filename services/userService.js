@@ -349,7 +349,6 @@ const getFriendsRanking = async (authUserId, limit, offset, filters) => {
 	let { category, gender } = filters;
 	let filter = gender ? `AND p.gender = '${gender}' AND u.role = 'user'` : `AND u.role = 'user'`
 	let myRankFilter = `${filter} AND u.id = @user_id AND u.role = 'user'`;
-	console.log(filter)
 	try {
 		const query = `SET @user_id = ?;
 									SELECT RANK() OVER w AS 'rank', u.id, u.bib_number, COALESCE(s.distance, 0) as distance, COALESCE(s.pacing, 0) as pacing,

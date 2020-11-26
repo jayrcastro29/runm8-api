@@ -2,6 +2,7 @@
 const Sprint = require('../model/sprint')
 const activityService = require('../services/activityService')
 const eventRegService = require('../services/eventRegService')
+const helperService = require('../services/helperService')
 const voucherService = require('../services/voucherService')
 const EventRegistration = require('../model/event_registration');
 const Participant = require('../model/participant');
@@ -43,9 +44,13 @@ exports.joinEvent = async (req, res) => {
     discount = voucher.data.discount
   }
 
-  const eventReg = new EventRegistration({ ...req.params, ...{ user_id: id} })
+  const eventReg = new EventRegistration({ ...req.params,
+    ...{
+      user_id: id,
+      is_registered: (package_fee - discount) === 0
+    }
+  })
   const payment = new PaymentDetail({ registration_fee: package_fee, discount, voucher_id, event_registration_id: eventReg.id })
-  eventReg.is_registered = payment.total_fee === 0 ? 1 : 0
 
   const participant = new Participant({...req.body, ...{ event_registration_id: eventReg.id } })
   const race = new Race({ event_registration_id: eventReg.id })
@@ -73,8 +78,12 @@ exports.getActivityLogs = async (req, res) => {
 }
 
 exports.getEventSprints = async (req, res) => {
+  const eventReg = await eventRegService.checkIfUserRegistrationExist(req.params.event_id, req.currentUser.id)
+  if(eventReg.error) return res.status(eventReg.error.status).send(eventReg)
+  if(eventReg.status === 404) return res.status(eventReg.status).send({ error: eventReg })
+
   const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
-  const response = await activityService.getEventSprints(req.currentUser.id, req.params.id, limit, offset)
+  const response = await activityService.getEventSprints(req.currentUser.id, req.params.event_id, limit, offset)
   if(response.error) return res.status(response.error.status).send(response)
   res.status(response.status).send(response)
 }
