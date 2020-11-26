@@ -23,5 +23,7 @@ module.exports = (() => {
 
   route.post('/image/upload', isAuth.authenticated, isAuth.authorized(['admin']), image.uploadImage )
 
+  route.delete('/image', isAuth.authenticated, isAuth.authorized(['admin']), image.deleteImage )
+
   return route;
 })();

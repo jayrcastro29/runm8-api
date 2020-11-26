@@ -10,7 +10,6 @@ const Person = function (person){
   this.last_name = person.last_name
   this.birthdate = person.birthdate
   this.avatar_url = person.avatar_url
-  this.avatar_key = person.avatar_key
   this.gender = person.gender ? person.gender.toLowerCase() : undefined
   this.mobile_number = person.mobile_number
   this.created_at = new Date()
@@ -22,13 +21,13 @@ const Person = function (person){
   }
   this.validateUpdate = () => {
     validateUpdate(this)
-    let {id, created_at, avatar_url, avatar_key, ...updateParams} = this;
+    let {id, created_at, avatar_url, ...updateParams} = this;
     return {...this.error, ...helper.sanitizeObj(updateParams)}
   }
   this.uploadAvatar = () => {
     validateAvatar(this)
-    let { updated_at, avatar_url, avatar_key, error } = this;
-    return { error, updated_at, avatar_url, avatar_key }
+    let { updated_at, avatar_url, error } = this;
+    return { error, updated_at, avatar_url }
   }
 }
 
@@ -53,7 +52,6 @@ const validateUpdate = (self) => {
 
 const validateAvatar = (self) => {
   new Validation(self.avatar_url, self.error, 'avatar_url' ).required().URL()
-  new Validation(self.avatar_key, self.error, 'avatar_key' ).required().notEmpty()
 }
 
 const initializeAvatar = (self) => {

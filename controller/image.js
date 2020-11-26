@@ -14,7 +14,7 @@ exports.uploadImage = async (req, res) => {
 }
 
 exports.deleteImage = async (req, res) => {
-  const deleteRes = await imageService.delete(req.params.key)
+  const deleteRes = await imageService.delete(req.query.key)
   if(deleteRes.error) return res.status(deleteRes.error.status).send(deleteRes);
 
   res.status(200).send(deleteRes)
