@@ -7,21 +7,15 @@ const helperService = require('./helperService')
 const pointService = require('./pointService')
 const voucherService = require('./voucherService')
 const CONSTANTS = require('../helper/constants');
-const RaceSprint = require('../model/race_sprint');
 
-exports.createSprint = async (sprint) => {
-  delete sprint.error;
-
+exports.createSprint = async (sprint, raceSprints) => {
   const isPublic = sprint.is_public;
   delete sprint.is_public;
 
   const sprintRes = await helperService.singleInsert('sprint', sprint)
   if(sprintRes.error) return sprintRes;
 
-  const raceSprints = await createRaceSprintsRelation(sprint)
-  if(raceSprints.error) return raceSprints;
-
-  const rsRes = await helperService.insert('race_sprint', raceSprints.data)
+  const rsRes = await helperService.insert('race_sprint', raceSprints)
   if(rsRes.error) return rsRes;
 
   const updateRace = await updateUserRaces(sprint)
@@ -137,14 +131,14 @@ const updateUserRaces = async (sprint) => {
                   LEFT JOIN event_category ec ON ec.id = er.event_category_id
                   SET r.updated_at = @now, r.total_distance = (@tempDistance:= r.total_distance + ?), r.total_duration = (@tempDuration:= r.total_duration + ?),
                       r.pacing = @tempDistance / ( ( @tempDuration/1000 )/ 3600 ), r.is_completed = IF(@tempDistance >= ec.distance, 1, 0),
-                      completed_at = IF(@tempDistance >= ec.distance, UTC_TIMESTAMP(), null)
+                      completed_at = IF(@tempDistance >= ec.distance, @now, null)
                   WHERE er.user_id = @user_id AND r.is_completed = 0 AND er.is_registered = 1 AND @now >= e.start_date AND @now < e.end_date;
 
                   SELECT @user_id as user_id, e.id as reference_id, ec.badge_url as image_url, CONCAT('(', ROUND(ec.distance), 'K) ', e.title) as name
                   FROM race r LEFT JOIN event_registration er ON r.event_registration_id = er.id
                   LEFT JOIN event e ON e.id = er.event_id
                   LEFT JOIN event_category ec ON ec.id = er.event_category_id
-                  WHERE r.updated_at = @now AND er.user_id = @user_id AND r.is_completed = 1;`
+                  WHERE r.completed_at = @now AND er.user_id = @user_id;`
     const data = await pool.query(query, [user_id, distance, duration])
     return { completedRaces: data[data.length-1], status: 200 }
   }catch(error){
@@ -246,19 +240,4 @@ const getFriendsMelogs = async (authUserId, limit, offset, type) => {
   } catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
   }
-}
-
-const createRaceSprintsRelation = async ({ user_id, id }) => {
-  const races = await eventRegService.getUserActiveRaces(user_id, { completed: 0 })
-  if(races.error) return races
-
-  let raceSprints = [], errors = []
-  races.data.map((race) => {
-    let temp = new RaceSprint({ race_id: race.id, sprint_id: id })
-    errors = [...errors, ...temp.error]
-    delete temp.error;
-    raceSprints.push(temp)
-  })
-
-  return { data: raceSprints, error: errors.length > 0 }
 }

@@ -2,18 +2,25 @@
 const Sprint = require('../model/sprint')
 const activityService = require('../services/activityService')
 const eventRegService = require('../services/eventRegService')
-const helperService = require('../services/helperService')
 const voucherService = require('../services/voucherService')
 const EventRegistration = require('../model/event_registration');
 const Participant = require('../model/participant');
 const Race = require('../model/race');
 const PaymentDetail = require('../model/payment_detail');
+const RaceSprint = require('../model/race_sprint');
 const helper = require('../helper')
 
 exports.createSprint = async (req, res) => {
   const sprint = new Sprint({...req.body, ...{ user_id: req.currentUser.id } })
-  if(sprint.error.length > 0) return res.status(422).send({ error: sprint.error, status: 422 })
-  const sprintRes = await activityService.createSprint(sprint)
+  const raceSprints = await createRaceSprintsRelation(sprint)
+
+  const errors = [...sprint.error, ...raceSprints.error]
+  if(errors.length > 0) return res.status(422).send({ error: errors, status: 422 })
+
+  delete sprint.error;
+  delete raceSprints.error;
+
+  const sprintRes = await activityService.createSprint(sprint, raceSprints.data)
   if(sprintRes.error) return res.status(sprintRes.error.status).send(sprintRes)
   res.status(sprintRes.status).send(sprintRes)
 }
@@ -92,4 +99,19 @@ exports.getEventRegistrationDetails = async (req, res) => {
   const response = await eventRegService.getEventRegistrationDetails(req.currentUser.id, req.params.registration_id)
   if(response.error) return res.status(response.error.status).send(response)
   res.status(response.status).send(response)
+}
+
+const createRaceSprintsRelation = async ({ user_id, id }) => {
+  const races = await eventRegService.getUserActiveRaces(user_id, { completed: 0 })
+  if(races.error) return races
+
+  let raceSprints = [], errors = []
+  races.data.map((race) => {
+    let temp = new RaceSprint({ race_id: race.id, sprint_id: id })
+    errors = [...errors, ...temp.error]
+    delete temp.error;
+    raceSprints.push(temp)
+  })
+
+  return { data: raceSprints, error: errors }
 }
