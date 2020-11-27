@@ -20,6 +20,7 @@ const Sprint = function (sprint){
 }
 
 const validate = (self) => {
+  new Validation(self.user_id, self.error, 'user_id').required().notEmpty()
   new Validation(self.started_at, self.error, 'started_at').date().required()
   new Validation(self.ended_at, self.error, 'ended_at').date().required()
   new Validation(self.start_location, self.error, 'start_location').latLng()

@@ -15,23 +15,11 @@ exports.createSprint = async (sprint, raceSprints) => {
   const sprintRes = await createSprint(sprint)
   if(sprintRes.error) return sprintRes;
 
-  if(raceSprints.length > 0) {
-    const rsRes = await helperService.insert('race_sprint', raceSprints)
-    if(rsRes.error) return rsRes;
-  }
-  
-  const updateRace = await updateUserRaces(sprint)
+  const updateRace = await updateRaceProgress(raceSprints, sprint)
   if(updateRace.error) return updateRace;
 
   const runLog = await createRunEventLog(sprint, isPublic);
   if(runLog.error) return runLog;
-
-  if(updateRace.completedRaces.length > 0){
-    const badgeRes = await createBadge(Object.assign([], updateRace.completedRaces ));
-    if(badgeRes.error) return badgeRes;
-    const finishLogs = await saveFinishEventLog(Object.assign([], updateRace.completedRaces ));
-    if(finishLogs.error) return finishLogs;
-  }
 
   const point = await pointService.checkRunningPoint(sprint)
   if(point.error) return point;
@@ -124,7 +112,7 @@ exports.getEventSprints = async (userId, eventId, limit, offset) => {
   }
 }
 
-const updateUserRaces = async (sprint) => {
+const updateUserRaces =  async (sprint) => {
   try{
     let { user_id, distance, duration } = sprint;
     const query = `SET @now := UTC_TIMESTAMP(), @user_id := ?;
@@ -258,4 +246,25 @@ const createSprint = async (sprint) => {
   } catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
   }
+}
+
+const updateRaceProgress = async (raceSprints, sprint) => {
+  if(raceSprints.length === 0) return {}
+  const rsRes = await helperService.insert('race_sprint', raceSprints)
+  if(rsRes.error) return rsRes;
+
+  const updateRace = await updateUserRaces(sprint)
+  if(updateRace.error) return updateRace;
+
+  if(updateRace.completedRaces.length > 0){
+    const onFinishRes = await onFinishRace(updateRace.completedRaces)
+    if(onFinishRes.error) return onFinishRes;
+  }
+  return {}
+}
+
+const onFinishRace = async (completedRaces) => {
+  const badgeRes = await createBadge(Object.assign([], completedRaces ));
+  if(badgeRes.error) return badgeRes;
+  return await saveFinishEventLog(Object.assign([], completedRaces ));
 }

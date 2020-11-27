@@ -13,9 +13,8 @@ const helper = require('../helper')
 exports.createSprint = async (req, res) => {
   const sprint = new Sprint({...req.body, ...{ user_id: req.currentUser.id } })
   const raceSprints = await createRaceSprintsRelation(sprint)
-
-  const errors = [...sprint.error, ...raceSprints.error]
-  if(errors.length > 0) return res.status(422).send({ error: errors, status: 422 })
+  if(raceSprints.error) return res.status(raceSprints.error.status).send(raceSprints)
+  if(sprint.error.length > 0) return res.status(422).send({ error: sprint.error, status: 422 })
 
   delete sprint.error;
   delete raceSprints.error;
@@ -102,16 +101,17 @@ exports.getEventRegistrationDetails = async (req, res) => {
 }
 
 const createRaceSprintsRelation = async ({ user_id, id }) => {
-  const races = await eventRegService.getUserActiveRaces(user_id, { completed: 0 })
+  const races = await eventRegService.getStartedRaces(user_id)
   if(races.error) return races
 
-  let raceSprints = [], errors = []
-  races.data.map((race) => {
-    let temp = new RaceSprint({ race_id: race.id, sprint_id: id })
-    errors = [...errors, ...temp.error]
-    delete temp.error;
-    raceSprints.push(temp)
-  })
+  let raceSprints = []
+  if(races.data.length > 0){
+    races.data.map((race) => {
+      let temp = new RaceSprint({ race_id: race.id, sprint_id: id })
+      delete temp.error;
+      raceSprints.push(temp)
+    })
+  }
 
-  return { data: raceSprints, error: errors }
+  return { data: raceSprints }
 }

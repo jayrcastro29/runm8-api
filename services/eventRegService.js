@@ -245,7 +245,7 @@ exports.getUserActiveRaces = async (userId, filters = {}) => {
 	let filter = completed != undefined ? `AND r.is_completed = ${completed}` : ''
 	try {
 		const query = `SELECT r.id, er.registration_number, er.id as event_registration_id, er.event_id, er.event_category_id, er.event_package_id,
-									r.total_distance, r.total_duration, r.pacing, r.is_completed, e.title, e.start_date, e.end_date, ec.distance as goal
+									r.total_distance, r.total_duration, r.pacing, r.is_completed, r.completed_at, e.title, e.start_date, e.end_date, ec.distance as goal
 									FROM event_registration er LEFT JOIN event e ON er.event_id = e.id
 									LEFT JOIN race r ON er.id = r.event_registration_id
 									LEFT JOIN event_category ec ON ec.id = er.event_category_id
@@ -283,3 +283,16 @@ const getUserRegistrationByRegId = async (eventRegId) => {
 	}
 }
 
+exports.getStartedRaces = async (userId) => {
+  try {
+    const query = `SELECT r.id FROM event_registration er
+									LEFT JOIN event e ON e.id = er.event_id
+									LEFT JOIN race r ON r.event_registration_id = er.id
+                  WHERE UTC_TIMESTAMP() >= e.start_date AND UTC_TIMESTAMP() <= e.end_date
+                  AND er.user_id = ?;`
+    const data = await pool.query(query, [userId])
+    return { status: 200, data }
+  } catch (error) {
+		return { error: { message: error.sqlMessage, status: 500 } }
+  }
+}
