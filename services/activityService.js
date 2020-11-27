@@ -213,19 +213,19 @@ const getFriendsMelogs = async (authUserId, limit, offset, type) => {
                     IF(al.user_id =  @auth_user, 1, 0) as is_me FROM activity_log al
                   LEFT JOIN person p ON p.user_id = al.user_id
                   LEFT JOIN user u ON u.id = al.user_id
-                  WHERE al.is_public = 1 AND
-                      ( al.user_id = @auth_user OR
-                        (
-                          al.user_id IN (
-                            SELECT follower_id FROM user_relation WHERE user_id = @auth_user
-                          ) AND al.user_id IN (
-                            SELECT user_id FROM user_relation WHERE follower_id = @auth_user
-                          )
-                        )
-                      )
+                  WHERE al.is_public = 1 AND (
+                    al.user_id = @auth_user 
+                    OR al.user_id IN (
+                      SELECT user_id FROM user_relation WHERE follower_id = @auth_user
+                    )
+                  )
                   ${filter}
                   ORDER BY al.created_at DESC LIMIT ? OFFSET ?;`
     const data = await pool.query(query, [authUserId, limit, offset])
+    // al.user_id IN (
+    // SELECT follower_id FROM user_relation WHERE user_id = @auth_user
+    // ) AND al.user_id IN (
+    // SELECT user_id FROM user_relation WHERE follower_id = @auth_user )))
     return { status: 200, data: data[1], count: data[1].length }
   } catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
