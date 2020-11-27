@@ -4,6 +4,8 @@ const Person = require('../model/person')
 const CONSTANTS = require('../helper/constants')
 const imageService = require('./imageService')
 const helperService = require('./helperService')
+const dotenv = require('dotenv');
+const { AWS_S3 } = process.env.NODE_ENV == 'production' ? process.env : dotenv.config().parsed;
 
 exports.getProfile = async (userId) => {
   try {
@@ -52,14 +54,19 @@ exports.editProfile = async (person, address, authUserId) => {
   }
 }
 
-exports.updateAvatar = async (userId, image) => {
+exports.updateAvatar = async (userId, oldUrl, image) => {
+  const delSrc = new URL(oldUrl).pathname.slice(1)
+
+  if(delSrc && !CONSTANTS().DEFAULT_AVATAR_KEYS.includes(delSrc)){
+    // delete ONLY if not default avatar
+    const delImgRes = await imageService.delete(delSrc)
+    if(delImgRes.error) return delImgRes
+  }
+
   const imageRes = await imageService.upload(image);
   if(imageRes.error) return imageRes
 
-  const person = new Person({
-    avatar_url: imageRes.image_url,
-    avatar_key: imageRes.key
-  }).uploadAvatar()
+  const person = new Person({ avatar_url: imageRes.image_url }).validateAvatar()
   if(person.error.length > 0) return { error: person.error, status: 500 }
 
   const updateRes = await updateAvatar(userId, person);

@@ -4,7 +4,7 @@ const CONSTANTS = require('../helper/constants')
 
 const ImageFile = function (file){
   this.path = CONSTANTS().FILE_PATHS[file.path]
-  this.key = file.key || `${this.path}/${uuidv4()}.jpg`
+  this.key = `${this.path}/${new Date().getTime()}_${uuidv4()}.jpg`
   this.data = file.data
   this.error = []
   validate(this)
