@@ -89,14 +89,11 @@ exports.getLeaderboards = async (limit, offset, filters) => {
 	let { category, gender } = filters;
 	filter = gender ? `WHERE p.gender = '${gender}'` : ''
   try{
-		const query = `SELECT RANK() OVER w AS 'rank', u.id, u.bib_number, COALESCE(s.distance, 0) as distance, COALESCE(s.pacing, 0) as pacing,
+		const query = `SELECT RANK() OVER w AS 'rank', u.id, u.bib_number, COALESCE(s.total_distance, 0) as distance, COALESCE(s.average_pacing, 0) as pacing,
 										p.avatar_url, p.first_name, p.last_name FROM user u
 									LEFT JOIN person p ON p.user_id = u.id
-									LEFT JOIN (
-										SELECT user_id, SUM(distance) as distance, AVG(pacing) as pacing
-									FROM sprint GROUP BY user_id
-									) as s ON s.user_id = u.id ${filter}
-									WINDOW w AS (ORDER BY s.${category} DESC, p.created_at ASC) LIMIT ? OFFSET ?`
+									LEFT JOIN sprint_stats s ON s.user_id = u.id
+									${filter} WINDOW w AS (ORDER BY s.${category} DESC, p.created_at ASC) LIMIT ? OFFSET ?`
 		const data = await pool.query(query, [limit, offset])
 		return { status: 200, data }
   }catch(error){

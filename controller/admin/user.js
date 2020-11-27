@@ -85,11 +85,15 @@ exports.deleteUser = async (req, res) => {
 }
 
 exports.getLeaderboards = async (req, res) => {
-  let { category, gender, scope  } = req.query
+  let { category, gender } = req.query
+  const fields = {
+    pacing: 'average_pacing',
+    distance: 'total_distance'
+  }
   const filters = {
-    category: category && ['pacing', 'distance'].includes(category.toLowerCase()) ? category.toLowerCase() : 'distance',
-		gender: gender && ['male', 'female'].includes(gender.toLowerCase()) ? gender.toLowerCase() : null,
-		scope: scope ? scope.toLowerCase() : 'global'
+    category: category && Object.keys(fields).includes(category.toLowerCase())
+              ? fields[category.toLowerCase()] : 'total_distance',
+		gender: gender && ['male', 'female'].includes(gender.toLowerCase()) ? gender.toLowerCase() : null
   }
   const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
 

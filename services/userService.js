@@ -321,22 +321,18 @@ const getGlobalRanking = async (userId, limit, offset, filters) => {
 	let myRankFilter = filter ? `${filter} AND u.id = @user_id AND u.role = 'user'` : `WHERE u.id = @user_id AND u.role = 'user'`
   try{
 		const query = `SET @user_id := ?;
-									SELECT RANK() OVER w AS 'rank', u.id, u.bib_number, COALESCE(s.distance, 0) as distance, COALESCE(s.pacing, 0) as pacing,
+									SELECT RANK() OVER w AS 'rank', u.id, u.bib_number,
+										COALESCE(s.total_distance, 0) as distance, COALESCE(s.average_pacing, 0) as pacing,
 										p.avatar_url, p.first_name, p.last_name, IF(u.id = @user_id, 1, 0) AS is_me FROM user u
 									LEFT JOIN person p ON p.user_id = u.id
-									LEFT JOIN (
-										SELECT user_id, SUM(distance) as distance, AVG(pacing) as pacing
-										FROM sprint GROUP BY user_id
-									) as s ON s.user_id = u.id
+									LEFT JOIN sprint_stats s ON s.user_id = u.id
 									${filter} WINDOW w AS (ORDER BY s.${category} DESC, p.created_at ASC) LIMIT ? OFFSET ?;
 
-									SELECT RANK() OVER w AS 'rank', u.id, u.bib_number, COALESCE(s.distance, 0) as distance, COALESCE(s.pacing, 0) as pacing,
+									SELECT RANK() OVER w AS 'rank', u.id, u.bib_number,
+										COALESCE(s.total_distance, 0) as distance, COALESCE(s.average_pacing, 0) as pacing,
 										p.avatar_url, p.first_name, p.last_name, IF(u.id = @user_id, 1, 0) AS is_me FROM user u
 									LEFT JOIN person p ON p.user_id = u.id
-									LEFT JOIN (
-										SELECT user_id, SUM(distance) as distance, AVG(pacing) as pacing
-										FROM sprint GROUP BY user_id
-									) as s ON s.user_id = u.id
+									LEFT JOIN sprint_stats s ON s.user_id = u.id
 									${myRankFilter} WINDOW w AS (ORDER BY s.${category} DESC, p.created_at ASC)`
 		const data = await pool.query(query, [userId, limit, offset])
 		return { status: 200, my_rank: data[2][0], data: data[1], count: data[1].length }
@@ -351,13 +347,11 @@ const getFriendsRanking = async (authUserId, limit, offset, filters) => {
 	let myRankFilter = `${filter} AND u.id = @user_id AND u.role = 'user'`;
 	try {
 		const query = `SET @user_id = ?;
-									SELECT RANK() OVER w AS 'rank', u.id, u.bib_number, COALESCE(s.distance, 0) as distance, COALESCE(s.pacing, 0) as pacing,
+									SELECT RANK() OVER w AS 'rank', u.id, u.bib_number,
+										COALESCE(s.total_distance, 0) as distance, COALESCE(s.average_pacing, 0) as pacing,
 										p.avatar_url, p.first_name, p.last_name, IF(u.id = @user_id, 1, 0) AS is_me FROM user u
 									LEFT JOIN person p ON p.user_id = u.id
-									LEFT JOIN (
-										SELECT user_id, SUM(distance) as distance, AVG(pacing) as pacing
-										FROM sprint GROUP BY user_id
-									) as s ON s.user_id = u.id
+									LEFT JOIN sprint_stats s ON s.user_id = u.id
 									WHERE (
 										u.id = @user_id OR (
 											u.id IN (
@@ -369,13 +363,11 @@ const getFriendsRanking = async (authUserId, limit, offset, filters) => {
 									) ${filter}
 									WINDOW w AS (ORDER BY s.${category} DESC, p.created_at ASC) LIMIT ? OFFSET ?;
 
-									SELECT RANK() OVER w AS 'rank', u.id, u.bib_number, COALESCE(s.distance, 0) as distance, COALESCE(s.pacing, 0) as pacing,
+									SELECT RANK() OVER w AS 'rank', u.id, u.bib_number,
+										COALESCE(s.total_distance, 0) as distance, COALESCE(s.average_pacing, 0) as pacing,
 										p.avatar_url, p.first_name, p.last_name, IF(u.id = @user_id, 1, 0) AS is_me FROM user u
 									LEFT JOIN person p ON p.user_id = u.id
-									LEFT JOIN (
-										SELECT user_id, SUM(distance) as distance, AVG(pacing) as pacing
-										FROM sprint GROUP BY user_id
-									) as s ON s.user_id = u.id
+									LEFT JOIN sprint_stats s ON s.user_id = u.id
 									WHERE (
 										u.id = @user_id OR (
 											u.id IN (
