@@ -58,7 +58,7 @@ exports.joinEvent = async (req, res) => {
   })
   const payment = new PaymentDetail({ registration_fee: package_fee, discount, voucher_id, event_registration_id: eventReg.id })
 
-  const participant = new Participant({...req.body, ...{ event_registration_id: eventReg.id } })
+  const participant = new Participant({...req.body, ...{ event_registration_id: eventReg.id, email } })
   const race = new Race({ event_registration_id: eventReg.id })
 
   const rewards = await eventRegService.createParticipantRewards(package_id, participant.id, req.body.rewards)
