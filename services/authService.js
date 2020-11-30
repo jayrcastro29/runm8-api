@@ -28,19 +28,16 @@ exports.signUp = async ({ user, person, address }) => {
 	delete user.error
   delete address.error
   try {
-    await pool.query('INSERT INTO user SET ?', user)
-    const personRes = pool.query('INSERT INTO person SET ?', person)
-    const addressRes = pool.query('INSERT INTO address SET ?', address)
-    const rpRes = pool.query('INSERT INTO running_point SET ?', runningPoint)
-    const upRes = pool.query('INSERT INTO user_point SET ?', userPoint)
-    const ssRes = pool.query('INSERT INTO sprint_stats SET ?', sprintStats)
-    return Promise.all([ personRes, addressRes, rpRes, upRes, ssRes ]).then(() => {
-      let {password, ...withoutPw} = user;
-      return withoutPw
-    }).catch(async (error) => {
-      await helperService.delete('user', user.id)
-      return { error: { message: error.sqlMessage, status: 500 } }
-    })
+    const userRes = await saveUser(user)
+    if(userRes.error) return userRes
+    const query = `INSERT INTO person SET ?;
+                  INSERT INTO address SET ?;
+                  INSERT INTO running_point SET ?;
+                  INSERT INTO user_point SET ?;
+                  INSERT INTO sprint_stats SET ?;`
+    await pool.query(query, [person, address, runningPoint, userPoint, sprintStats])
+    let { password, ...withoutPw } = user;
+    return withoutPw
   } catch (error) {
     await helperService.delete('user', user.id)
     return { error: { message: error.sqlMessage, status: 500 } }
@@ -209,4 +206,16 @@ const createFBuser = async (params, fbRes) => {
   if(socialLoginRes.error) return socialLoginRes;
 
   return { status: 200, data: user}
+}
+
+const saveUser = async (user) => {
+  try {
+    const query = `INSERT INTO user SET ?;
+                  UPDATE user SET bib_number = CONCAT('PH', LPAD(LAST_INSERT_ID(), 7, 0) ) WHERE id = ?;`
+    const data = await pool.query(query, [user, user.id])
+    return { data, status: 200 }
+  } catch (error) {
+    await helperService.delete('user', user.id)
+    return { error: { message: error.sqlMessage, status: 500 } }
+  }
 }
