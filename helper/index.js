@@ -136,5 +136,17 @@ module.exports = {
     const salt = bcrypt.genSaltSync(saltRounds);
     const hash = bcrypt.hashSync(password, salt);
     return hash
+  },
+  extractValue: function (objArray = [], key) {
+    if(objArray.length === 0) return []
+    return objArray.map(a => a[key]);
+  },
+  setMultipleOrQuery: function (key, array = []){
+    let string = ''
+    array.map((val, index) => {
+      string += `${key} = '${val}'`
+      string = index + 1 < array.length ? `${string} OR ` : string
+    })
+    return string
   }
 }

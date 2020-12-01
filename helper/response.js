@@ -95,4 +95,5 @@ module.exports = (field = '', field2 = '') => Object.freeze({
   USER_UPDATED_SUCCESSFULLY: { status: 200, message: 'User information successfully updated.' },
   EVENT_CATEGORY_CREATED_SUCCESSFULLY: { message: 'Event Category has been created successfully.', status: 200 },
   EVENT_PACKAGE_CREATED_SUCCESSFULLY: { message: 'Event Package has been created successfully.', status: 200 },
+  EVENT_REWARD_CREATED_SUCCESSFULLY: { message: 'Package reward has been created successfully.', status: 200 },
 })

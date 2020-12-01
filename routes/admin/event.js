@@ -13,6 +13,8 @@ module.exports = (() => {
 
   route.post('/:id/package', isAuth.authenticated, isAuth.authorized(['admin']), entitlement.createEventPackage )
 
+  route.post('/:id/package/:package_id/reward', isAuth.authenticated, isAuth.authorized(['admin']), entitlement.createPackageReward )
+
   route.put('/:registration_number/activation', isAuth.authenticated, isAuth.authorized(['admin']), event.activateUserRegistration )
 
   return route;

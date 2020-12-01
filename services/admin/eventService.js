@@ -4,8 +4,6 @@ const helperService = require('../helperService')
 const activityService = require('../activityService')
 const imageService = require('../imageService')
 const ImageList = require('../../model/image_list')
-const dotenv = require('dotenv');
-const env = process.env.NODE_ENV == 'production' ? process.env : dotenv.config().parsed;
 
 exports.saveEvent = async (event, imageFiles) => {
   delete event.error;
