@@ -33,7 +33,7 @@ exports.decreaseUserVoucher = async (id, quantity) =>  {
 }
 
 exports.createOrIncreaseUserVoucher = async (userId, item, quantity) => {
-  const userVoucher = await helperService.getByField('voucher', 'item_reward_id', item.id);
+  const userVoucher = await getUserVoucher(userId, item.id);
   if(userVoucher.error && userVoucher.status === 500) return userVoucher;
   if(userVoucher.data){
     return await this.increaseUserVoucher(userVoucher.data.id, quantity);
@@ -56,6 +56,16 @@ exports.createUserVoucher = async (user_id, item, quantity) => {
     delete voucher.error
     await pool.query('INSERT INTO voucher SET ?', voucher)
     return { status: 200 }
+  } catch (error) {
+    return { error: { message: error.sqlMessage, status: 500 } }
+  }
+}
+
+const getUserVoucher = async (userId, voucherId) => {
+  try {
+    const query = `SELECT id FROM voucher WHERE user_id = ? AND item_reward_id = ?;`
+    const data = await pool.query(query, [userId, voucherId])
+    return { data: data[0], status: 200}
   } catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
   }
