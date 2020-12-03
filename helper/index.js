@@ -151,7 +151,7 @@ module.exports = {
   },
   validateDuplicateValue: function (data = [], key) {
     if(new Set(data.map((item, index) => {
-      return item[key] && item[key] !== 9999 ? item[key] : index
+      return item[key] !== 9999 ? item[key] : index
     })).size !== data.length ){
       return { error: responseMsg(key).DUPLICATE_VALUE_ERROR }
     }
