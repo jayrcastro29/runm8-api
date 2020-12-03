@@ -58,7 +58,7 @@ const resizeImage = async (data) => {
   }
 }
 
-exports.validateImage = async (images, type, required = false) => {
+exports.validateImage = async (images, required = false) => {
   if(images.length === 0){
     let error = [];
     if(required){
@@ -67,15 +67,15 @@ exports.validateImage = async (images, type, required = false) => {
     return { error: error[0], status: 422 }
   }
 
-  return await validateImageData(images, type, require)
+  return await validateImageData(images, require)
 }
 
-const validateImageData = async (images = [], type = '') => {
+const validateImageData = async (images = []) => {
   if(images.length === 0) return {}
   let currentImgId = images[0];
   if(!currentImgId) return { error: responseMsg('id').FIELD_REQUIRE, status: 422 }
   const img = await helperService.getByField('image', 'id', currentImgId, `Image '${currentImgId}'`)
   if(img.error) return { error: img.error, status: 404 } ;
   images.shift();
-  return validateImageData(images, type)
+  return validateImageData(images)
 }
