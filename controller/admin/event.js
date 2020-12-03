@@ -1,24 +1,28 @@
 const Event = require('../../model/event')
 const eventService = require('../../services/admin/eventService')
-const CategoryList = require('../../model/category_list')
-const PackageList = require('../../model/package_list')
-const ImageList = require('../../model/image_list')
-const RewardList = require('../../model/reward_list')
-const AttributeList = require('../../model/attribute_list')
-var merge = require('lodash.merge');
+const imageService = require('../../services/imageService')
+const ImageRelation = require('../../model/image_relation')
+const helper = require('../../helper')
 
 exports.createEvent = async (req, res) => {
-  const event = new Event(req.body)
-  const images = new ImageList(req.body.images, event.id, null, 'event', 'required')
-  const packages = new PackageList({ list: merge([], req.body.packages), event_id: event.id })
-  const rewardAttr = getRewardList( merge([], packages.list), req.body.packages)
-  const category = new CategoryList({ categories: req.body.categories, event_id: event.id })
-  const errors = [...event.error, ...packages.error, ...category.error, ...images.error, ...rewardAttr.error]
-  if(errors.length > 0) return res.status(422).send({ error: errors, status: 422 })
+  let { images, ...eventParams } = req.body;
+  const event = new Event(eventParams)
 
-  const eventRes = await eventService.saveEvent(event, packages, category, images, rewardAttr)
-  if(eventRes.error) return res.status(eventRes.error.status).send(eventRes)
-  res.status(eventRes.status).send(eventRes)
+  const duplicates = helper.validateDuplicates(['position', 'id'], images)
+  if(duplicates.error) return res.status(422).send(duplicates)
+
+  const imgIds = helper.extractValue(images, 'id')
+  const img = await imageService.validateImage(Object.assign([], imgIds), 'event', true)
+  if(img.error) return res.status(img.status).send(img)
+
+  const imgRelation = setImageRelation(Object.assign([], images), event.id)
+  if(imgRelation.error.length > 0) return res.status(422).send(imgRelation)
+
+  delete imgRelation.error;
+  delete event.error;
+  const eventRes = await eventService.createEvent(event, imgRelation.data);
+  if(eventRes.error) return res.status(eventRes.status).send(eventRes);
+  res.send(eventRes)
 }
 
 exports.activateUserRegistration = async (req, res) => {
@@ -27,54 +31,14 @@ exports.activateUserRegistration = async (req, res) => {
   res.status(activation.status).send(activation)
 }
 
-const getRewardList = (packages, origPackages, rewards = [], attributes = [], images = [], error = []) => {
-  if(packages.length === 0) return { rewards, attributes, images, error };
+const setImageRelation = (images = [], eventId, imageList = [], error = []) => {
+  if(images.length === 0) return { data: imageList, error };
+  let { id, position } = images[0];
+  const relation = new ImageRelation({ image_id: id, primary_ref_id: eventId, is_used: 1, position });
+  error = [...error, ...relation.error];
+  delete relation.error;
+  imageList.push(relation);
 
-  let tempReward = new RewardList( merge({}, { ...origPackages[0], ...packages[0] }) )
-  let tempAttributes = getAttributeList(merge([], tempReward.list), merge([], origPackages[0].rewards) )
-  let tempImages = getImagesList(merge([], tempReward.list), merge([], origPackages[0].rewards) )
-
-  error = [...error, ...tempReward.error, ...tempAttributes.error, ...tempImages.error]
-  delete tempAttributes.error
-  delete tempReward.error
-  delete tempImages.error
-
-  rewards = [...rewards, ...tempReward.list]
-  attributes = [...attributes, ...tempAttributes.list]
-  images = [...images, ...tempImages.list]
-
-  packages.shift()
-  origPackages.shift()
-  return getRewardList(packages, origPackages, rewards, attributes, images, error)
-}
-
-const getImagesList = (rewards, origRewards, img = [], error = []) => {
-  if(rewards.length === 0){
-    return { list: img, error };
-  }
-  let tempImages = new ImageList(origRewards[0].images, rewards[0].id, rewards[0].event_id, 'reward')
-  error = [...error, ...tempImages.error]
-  delete tempImages.error
-
-  img = [...img, ...tempImages.list]
-  rewards.shift()
-  origRewards.shift()
-
-  return getImagesList(rewards, origRewards, img, error)
-}
-
-const getAttributeList = (rewards, origRewards, attr = [], error = []) => {
-  if(rewards.length === 0){
-    return { list: attr, error };
-  } 
-
-  let tempAttributes = new AttributeList({ ...rewards[0], ...origRewards[0] })
-  error = [...error, ...tempAttributes.error]
-  delete tempAttributes.error
-
-  attr = [...attr, ...tempAttributes.list]
-  rewards.shift()
-  origRewards.shift()
-
-  return getAttributeList(rewards, origRewards, attr, error)
+  images.shift();
+  return setImageRelation(images, eventId, imageList, error)
 }

@@ -1,28 +1,14 @@
 const pool = require('../../config/db');
 const responseMsg = require('../../helper/response')
 const helperService = require('../helperService')
-const activityService = require('../activityService')
+const activityService = require('../activityService');
 
-exports.saveEvent = async (event, packages, categories, images, rewardAttr) => {
-  const eventRes = await createEvent(event, packages.list)
-  if(eventRes.error) return await deleteEventOnError(event.id, eventRes)
+exports.createEvent = async (event, relations) => {
+  const eventRes = await helperService.singleInsert('event', event);
+  if(eventRes.error) return { status: eventRes.error.status, error: eventRes.error };
 
-  const categoryRes = await helperService.insert('event_category', categories.list)
-  if(categoryRes.error) return await deleteEventOnError(event.id, categoryRes)
-
-  const packagesRes = await helperService.insert('event_package', packages.list)
-  if(packagesRes.error) return await deleteEventOnError(event.id, packagesRes)
-
-  if(rewardAttr.rewards.length > 0) {
-    const rewardRes = await helperService.insert('event_reward', rewardAttr.rewards)
-    if(rewardRes.error) return await deleteEventOnError(event.id, rewardRes)
-    
-    const attrRes = await helperService.insert('reward_attribute', rewardAttr.attributes)
-    if(attrRes.error) return await deleteEventOnError(event.id, attrRes)
-  }
-
-  const imagesRes = await helperService.insert('image', [...images.list, ...rewardAttr.images])
-  if(imagesRes.error) return await deleteEventOnError(event.id, imagesRes)
+  const relationRes = await helperService.insert('image_relation', relations)
+  if(relationRes.error) return { status: relationRes.error.status, error: relationRes.error };
 
   return responseMsg().EVENT_CREATED_SUCCESSFUL
 }
@@ -40,6 +26,18 @@ exports.activateUserRegistration = async (regId) => {
   if(logRes.error) return logRes;
 
   return responseMsg().REGISTRATION_ACTIVATED_SUCCESSFULLY
+}
+
+exports.getEventById = async (eventId) => {
+  try{
+    const data = await pool.query('SELECT * FROM event WHERE id = ?', [eventId])
+    if(data.length === 0){
+      return { error: responseMsg('Event').ERROR_NOT_FOUND }
+    }
+    return { status: 200, data: data[0] }
+  }catch(error){
+    return { error: { message: error.sqlMessage, status: 500 } }
+  }
 }
 
 const deleteEventOnError = async (id, error) => {

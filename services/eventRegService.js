@@ -2,6 +2,7 @@ const pool = require('../config/db')
 const responseMsg = require('../helper/response')
 const helper = require('../helper')
 const eventService = require('./eventService')
+const adminEventService = require('./admin/eventService')
 const EmailService = require('./emailService')
 const emailService = new EmailService()
 const ParticipantRewardList = require('../model/participant_reward_list');
@@ -125,7 +126,7 @@ exports.getEventRegistrationDetails = async (authUserId, eventRegId) => {
 	if(eventReg.error) return eventReg;
 
 	let { event_id } = eventReg.data;
-	const event = await eventService.getEventById(event_id);
+	const event = await adminEventService.getEventById(event_id);
 	if(event.error) return event;
 
 	let { limit, offset } = helper.limitPage()

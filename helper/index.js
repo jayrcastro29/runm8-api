@@ -1,6 +1,7 @@
 const validator = require('validator');
 const CONSTANTS = require('./constants')
 const bcrypt = require('bcrypt');
+const responseMsg = require('./response')
 
 module.exports = {
   isPassword: function (password) {
@@ -136,5 +137,39 @@ module.exports = {
     const salt = bcrypt.genSaltSync(saltRounds);
     const hash = bcrypt.hashSync(password, salt);
     return hash
+  },
+  getS3ObjectKey: function (url) {
+    return new URL(url).pathname.slice(1)
+  },
+  setMultipleOrQuery: function (key, array = []){
+    let string = ''
+    array.map((val, index) => {
+      string += `${key} = '${val}'`
+      string = index + 1 < array.length ? `${string} OR ` : string
+    })
+    return string
+  },
+  validateDuplicateValue: function (data = [], key) {
+    if(new Set(data.map((item, index) => {
+      return item[key] && item[key] !== 9999 ? item[key] : index
+    })).size !== data.length ){
+      return { error: responseMsg(key).DUPLICATE_VALUE_ERROR }
+    }
+    return {}
+  },
+  validateDuplicates: function (uniqueKeys, data = []) {
+    let duplicateError = []
+    uniqueKeys.map((key) => {
+      const duplicate = this.validateDuplicateValue(data, key);
+      if(duplicate.error){
+        duplicateError.push(duplicate.error)
+      }
+    })
+    if(duplicateError.length > 0) return { error: duplicateError }
+    return {}
+  },
+  extractValue: function (objArray = [], key) {
+    if(objArray.length === 0) return []
+    return objArray.map(a => a[key]);
   }
 }

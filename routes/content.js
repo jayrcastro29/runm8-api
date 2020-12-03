@@ -22,6 +22,8 @@ module.exports = (() => {
   route.post('/item_reward/:id/purchase', isAuth.authenticated, isAuth.authorized(['user', 'admin']), item.purchaseItem )
 
   route.post('/image/upload', isAuth.authenticated, isAuth.authorized(['admin']), image.uploadImage )
+  
+  route.delete('/image/:id', isAuth.authenticated, isAuth.authorized(['admin']), image.deleteImage )
 
   return route;
 })();

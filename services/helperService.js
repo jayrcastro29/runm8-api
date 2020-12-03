@@ -28,8 +28,8 @@ exports.updateByField = async (table, params = {}, field, fValue) => {
 	try {
 		delete params.error;
 		const query = `UPDATE ${table} SET ? WHERE ${field} = ?`
-		await pool.query(query, [params, fValue])
-		return { status: 200 }
+		const data = await pool.query(query, [params, fValue])
+		return { status: 200, data }
 	} catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
 	}
@@ -69,6 +69,18 @@ exports.getByField = async (table, field, value, placeholder, fields) => {
 		fields = Array.isArray(fields) ? fields.join(', ') : '*'
 		placeholder = placeholder ? placeholder : table.toUpperCase();
     const data = await pool.query(`SELECT ${fields} FROM ${table} WHERE ${field} = ?`, [value])
+    if(data.length == 0) return { error: responseMsg(placeholder).NOT_EXIST }
+    return { status: 200, data: data[0] }
+  } catch (error) {
+    return { error: { message: error.sqlMessage, status: 500 } }
+  }
+}
+
+exports.getByQuery = async (table, query, values = [], placeholder, fields) => {
+	try {
+		fields = Array.isArray(fields) ? fields.join(', ') : '*'
+		placeholder = placeholder ? placeholder : table.toUpperCase();
+    const data = await pool.query(`SELECT ${fields} FROM ${table} ${query}`, values)
     if(data.length == 0) return { error: responseMsg(placeholder).NOT_EXIST }
     return { status: 200, data: data[0] }
   } catch (error) {

@@ -2,6 +2,9 @@ const S3 = require('aws-sdk/clients/s3');
 const dotenv = require('dotenv');
 const env = process.env.NODE_ENV == 'production' ? process.env : dotenv.config().parsed;
 const sharp = require('sharp');
+const helperService = require('../services/helperService')
+const responseMsg = require('../helper/response')
+const Validation = require('../helper/validation')
 
 const s3 = new S3({
   accessKeyId: env.S3_ACCESS_KEY_ID,
@@ -53,4 +56,26 @@ const resizeImage = async (data) => {
   } catch (error) {
 		return { error: { message: error.message, status: 500 } }
   }
+}
+
+exports.validateImage = async (images, type, required = false) => {
+  if(images.length === 0){
+    let error = [];
+    if(required){
+      new Validation(images, error, 'event.images').required().array(1)
+    }
+    return { error: error[0], status: 422 }
+  }
+
+  return await validateImageData(images, type, require)
+}
+
+const validateImageData = async (images = [], type = '') => {
+  if(images.length === 0) return {}
+  let currentImgId = images[0];
+  if(!currentImgId) return { error: responseMsg('id').FIELD_REQUIRE, status: 422 }
+  const img = await helperService.getByField('image', 'id', currentImgId, `Image '${currentImgId}'`)
+  if(img.error) return { error: img.error, status: 404 } ;
+  images.shift();
+  return validateImageData(images, type)
 }
