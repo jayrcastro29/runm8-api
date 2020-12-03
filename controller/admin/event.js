@@ -12,7 +12,7 @@ exports.createEvent = async (req, res) => {
   if(duplicates.error) return res.status(422).send(duplicates)
 
   const imgIds = helper.extractValue(images, 'id')
-  const img = await imageService.validateImage(Object.assign([], imgIds), true)
+  const img = await imageService.validateImage(Object.assign([], imgIds), 'event', true)
   if(img.error) return res.status(img.status).send(img)
 
   const imgRelation = setImageRelation(Object.assign([], images), event.id)

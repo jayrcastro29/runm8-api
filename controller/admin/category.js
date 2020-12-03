@@ -12,7 +12,7 @@ exports.addEventCategory = async (req, res) => {
   const category = new Category({...req.body, event_id })
   if(category.error.length > 0) return res.status(422).send({ error: category.error, status: 422 });
 
-  const imgValidation = await imageService.validateImage([req.body.image_id], true)
+  const imgValidation = await imageService.validateImage([req.body.image_id], 'badge', true)
   if(imgValidation.error) return res.status(imgValidation.status).send(imgValidation)
 
   const imageRel = new ImageRelation({...req.body, primary_ref_id: category.id, secondary_ref_id: event_id })
