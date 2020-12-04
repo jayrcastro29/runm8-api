@@ -73,10 +73,10 @@ exports.validateImage = async (images, type, required = false) => {
 const validateImageData = async (images = [], type = '') => {
   if(images.length === 0) return {}
   let currentImgId = images[0];
-  if(!currentImgId) return { error: responseMsg('id').FIELD_REQUIRE, status: 422 }
+  if(!currentImgId) return { error: responseMsg('image.id').FIELD_REQUIRE, status: 422 }
   const query = `WHERE id = ? AND type = ?;`
   const img = await helperService.getByQuery('image', query, [currentImgId, type], `Image '${currentImgId}'`)
   if(img.error) return { error: img.error, status: 404 } ;
   images.shift();
-  return validateImageData(images)
+  return validateImageData(images, type)
 }

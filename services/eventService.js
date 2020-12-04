@@ -230,7 +230,6 @@ const getCategoriesByEventId = async (eventId) => {
     const data = await pool.query(query, [eventId])
     return { data: data[1], status: 200, total_count: data[1].length }
   } catch (error) {
-    console.log(error)
     return { error: { message: error.sqlMessage, status: 500 } }
   }
 }

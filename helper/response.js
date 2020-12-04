@@ -43,6 +43,7 @@ module.exports = (field = '', field2 = '') => Object.freeze({
   INVALID_SPRINT_TYPE: { field, message: 'Invalid sprint type.' },
   EVENT_CREATED_SUCCESSFUL: { message: 'Event successfully created.', status: 200 },
   EVENT_CATEGORY_CREATED_SUCCESSFUL: { message: 'Event category successfully created.', status: 200 },
+  EVENT_PACKAGE_CREATED_SUCCESSFUL: { message: 'Event package successfully created.', status: 200 },
   INVALID_ARRAY_VALUE: { field, message: 'Invalid array or array length is lesser than the minimum or greather than the maximum.' },
   INVALID_NATURAL_NUMBER: { field, message: 'Number should not have a negative value.' },
   INVALID_REWARD_TYPE: { field, message: 'Invalid reward type or reward type is not defined.' },

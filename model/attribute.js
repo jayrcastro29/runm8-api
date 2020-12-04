@@ -1,9 +1,9 @@
 const { v4: uuidv4 } = require('uuid');
 const Validation = require('../helper/validation')
 
-const Attribute = function (attribute, event_reward_id){
+const Attribute = function (attribute){
   this.id = uuidv4()
-  this.event_reward_id = event_reward_id
+  this.event_reward_id = attribute.event_reward_id
   this.name = attribute.name
   this.options = attribute.options
   this.created_at = new Date()
