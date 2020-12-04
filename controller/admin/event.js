@@ -1,8 +1,10 @@
 const Event = require('../../model/event')
 const eventService = require('../../services/admin/eventService')
 const imageService = require('../../services/imageService')
+const helperService = require('../../services/helperService')
 const ImageRelation = require('../../model/image_relation')
 const helper = require('../../helper')
+const responseMsg = require('../../helper/response')
 
 exports.createEvent = async (req, res) => {
   let { images, ...eventParams } = req.body;
@@ -25,6 +27,19 @@ exports.createEvent = async (req, res) => {
   res.send(eventRes)
 }
 
+exports.activateEvent = async (req, res) => {
+  let { event_id } = req.params;
+  const event = await eventService.getEventById(event_id)
+  if(event.error) return res.status(event.error.status).send(event)
+
+  const validation = await validateEventActivation(event_id);
+  if(validation.error) return res.status(validation.error.status).send(validation)
+
+  const updateRes = await helperService.updateByField('event', { active: 1 }, 'id', event_id)
+  if(updateRes.error) return res.status(updateRes.error.status).send(updateRes)
+  res.send({})
+}
+
 exports.activateUserRegistration = async (req, res) => {
   const activation = await eventService.activateUserRegistration(req.params.registration_number);
   if(activation.error) return res.status(activation.error.status).send(activation)
@@ -41,4 +56,14 @@ const setImageRelation = (images = [], eventId, imageList = [], error = []) => {
 
   images.shift();
   return setImageRelation(images, eventId, imageList, error)
+}
+
+const validateEventActivation = async (eventId) => {
+  const categories = await helperService.getAllFromTable('id', 'event_category', 'WHERE event_id = ?', [eventId])
+  if(categories.error) return categories
+  const packages = await helperService.getAllFromTable('id', 'event_package', 'WHERE event_id = ?', [eventId])
+  if(packages.error) return packages
+
+  if(categories.total_count === 0 || packages.total_count === 0) return { error: responseMsg().EVENT_ACTIVATION_ERROR }
+  return {}
 }
