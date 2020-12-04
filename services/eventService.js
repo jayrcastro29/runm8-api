@@ -229,7 +229,7 @@ const getEntitlementImagesByEventId = async (eventId) => {
 const getCategoriesByEventId = async (eventId) => {
   try {
     const query = `SET @eventId = ?;
-                  SELECT i.id, event_id, distance, src FROM event_category ec
+                  SELECT ec.id, event_id, distance, src FROM event_category ec
                   LEFT JOIN image_relation ir ON ir.primary_ref_id = ec.id AND ir.secondary_ref_id = @eventId
                   LEFT JOIN image i ON i.id = ir.image_id
                   WHERE ec.event_id = @eventId AND i.type = 'badge';`
