@@ -124,10 +124,12 @@ const updateUserRaces =  async (sprint) => {
                       completed_at = IF(@tempDistance >= ec.distance, @now, null)
                   WHERE er.user_id = @user_id AND r.is_completed = 0 AND er.is_registered = 1 AND @now >= e.start_date AND @now < e.end_date;
 
-                  SELECT @user_id as user_id, e.id as reference_id, ec.badge_url as image_url, CONCAT('(', ROUND(ec.distance), 'K) ', e.title) as name
+                  SELECT @user_id as user_id, e.id as reference_id, i.src as image_url, CONCAT('(', ROUND(ec.distance), 'K) ', e.title) as name
                   FROM race r LEFT JOIN event_registration er ON r.event_registration_id = er.id
                   LEFT JOIN event e ON e.id = er.event_id
                   LEFT JOIN event_category ec ON ec.id = er.event_category_id
+                  LEFT JOIN image_relation ir ON ir.primary_ref_id = ec.id
+                  LEFT JOIN image i ON i.id = ir.image_id AND i.type = 'badge'
                   WHERE r.completed_at = @now AND er.user_id = @user_id;`
     const data = await pool.query(query, [user_id, distance, duration])
     return { completedRaces: data[data.length-1], status: 200 }
