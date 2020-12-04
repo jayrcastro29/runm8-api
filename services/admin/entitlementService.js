@@ -9,11 +9,15 @@ exports.createPackage = async (package, rewards, images, attributes) => {
   const rewardRes = await helperService.insert('event_reward', rewards);
   if(rewardRes.error) return onErrorDelete(package.id, rewards, rewardRes)
 
-  const attrRes = await helperService.insert('reward_attribute', attributes);
-  if(attrRes.error) return onErrorDelete(package.id, rewards, attrRes)
+  if(attributes.length > 0){
+    const attrRes = await helperService.insert('reward_attribute', attributes);
+    if(attrRes.error) return onErrorDelete(package.id, rewards, attrRes)
+  }
 
-  const imageRes = await helperService.insert('image_relation', images);
-  if(imageRes.error) return onErrorDelete(package.id, rewards, imageRes)
+  if(images.length > 0){
+    const imageRes = await helperService.insert('image_relation', images);
+    if(imageRes.error) return onErrorDelete(package.id, rewards, imageRes)
+  }
 
   return responseMsg().EVENT_PACKAGE_CREATED_SUCCESSFUL
 }
