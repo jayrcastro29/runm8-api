@@ -202,9 +202,15 @@ exports.getRewardAttrByRewardId = async (rewardId) => {
 }
 
 const getRewardImagesByRewardId = async (rewardId) => {
-  const imgFields = ['id', 'primary_ref_id as reward_id', 'secondary_ref_id as event_id', 'src', 'position']
-  const imgQuery = 'WHERE primary_ref_id = ? AND type = "reward"'
-  return await helperService.getAllFromTable(imgFields, 'image', imgQuery, [rewardId])
+  try {
+    const query = `SELECT i.id, primary_ref_id as reward_id, secondary_ref_id as event_id, src, position FROM image_relation ir
+                  LEFT JOIN image i ON i.id = ir.image_id
+                  WHERE ir.primary_ref_id = ? AND i.type = 'reward';`
+    const data = await pool.query(query, [rewardId])
+    return { data, status: 200, total_count: data.length }
+  } catch (error) {
+    return { error: { message: error.sqlMessage, status: 500 } }
+  }
 }
 
 const getEntitlementImagesByEventId = async (eventId) => {
@@ -212,7 +218,7 @@ const getEntitlementImagesByEventId = async (eventId) => {
     const query = `SET @eventId = ?;
                   SELECT src FROM image_relation ir
                   LEFT JOIN image i ON i.id = ir.image_id
-                  WHERE ir.secondary_ref_id = @eventId AND (i.type = 'reward' OR i.type = 'badge');`
+                  WHERE ir.secondary_ref_id = @eventId AND i.type = 'reward';`
     const data = await pool.query(query, [eventId])
     return { data: data[1], status: 200, total_count: data[1].length }
   } catch (error) {
