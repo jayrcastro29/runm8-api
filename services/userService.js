@@ -318,7 +318,6 @@ exports.searchUser = async (authUserId, keyword, limit, offset) => {
 const getGlobalRanking = async (userId, limit, offset, filters) => {
 	let { category, gender } = filters;
 	let filter = gender ? `WHERE p.gender = '${gender}' AND u.role = 'user'` : `WHERE u.role = 'user'`
-	let myRankFilter = filter ? `${filter} AND u.id = @user_id AND u.role = 'user'` : `WHERE u.id = @user_id AND u.role = 'user'`
   try{
 		const query = `SET @user_id := ?;
 									SELECT RANK() OVER w AS 'rank', u.id, u.bib_number,
@@ -328,15 +327,18 @@ const getGlobalRanking = async (userId, limit, offset, filters) => {
 									LEFT JOIN sprint_stats s ON s.user_id = u.id
 									${filter} WINDOW w AS (ORDER BY s.${category} DESC, p.created_at ASC) LIMIT ? OFFSET ?;
 
-									SELECT RANK() OVER w AS 'rank', u.id, u.bib_number,
+									SELECT * FROM (
+										SELECT RANK() OVER w AS 'rank', u.id, u.bib_number,
 										COALESCE(s.total_distance, 0) as distance, COALESCE(s.average_pacing, 0) as pacing,
 										p.avatar_url, p.first_name, p.last_name, IF(u.id = @user_id, 1, 0) AS is_me FROM user u
-									LEFT JOIN person p ON p.user_id = u.id
-									LEFT JOIN sprint_stats s ON s.user_id = u.id
-									${myRankFilter} WINDOW w AS (ORDER BY s.${category} DESC, p.created_at ASC)`
+										LEFT JOIN person p ON p.user_id = u.id
+										LEFT JOIN sprint_stats s ON s.user_id = u.id
+										${filter} WINDOW w AS (ORDER BY s.${category} DESC, p.created_at ASC)
+									) ranking WHERE id = @user_id;`
 		const data = await pool.query(query, [userId, limit, offset])
 		return { status: 200, my_rank: data[2][0], data: data[1], count: data[1].length }
   }catch(error){
+		console.log(error)
     return { error: { message: error.sqlMessage, status: 500 } }
   }
 }
@@ -344,7 +346,6 @@ const getGlobalRanking = async (userId, limit, offset, filters) => {
 const getFriendsRanking = async (authUserId, limit, offset, filters) => {
 	let { category, gender } = filters;
 	let filter = gender ? `AND p.gender = '${gender}' AND u.role = 'user'` : `AND u.role = 'user'`
-	let myRankFilter = `${filter} AND u.id = @user_id AND u.role = 'user'`;
 	try {
 		const query = `SET @user_id = ?;
 									SELECT RANK() OVER w AS 'rank', u.id, u.bib_number,
@@ -363,21 +364,23 @@ const getFriendsRanking = async (authUserId, limit, offset, filters) => {
 									) ${filter}
 									WINDOW w AS (ORDER BY s.${category} DESC, p.created_at ASC) LIMIT ? OFFSET ?;
 
-									SELECT RANK() OVER w AS 'rank', u.id, u.bib_number,
-										COALESCE(s.total_distance, 0) as distance, COALESCE(s.average_pacing, 0) as pacing,
-										p.avatar_url, p.first_name, p.last_name, IF(u.id = @user_id, 1, 0) AS is_me FROM user u
-									LEFT JOIN person p ON p.user_id = u.id
-									LEFT JOIN sprint_stats s ON s.user_id = u.id
-									WHERE (
-										u.id = @user_id OR (
-											u.id IN (
-												SELECT follower_id FROM user_relation WHERE user_id = @user_id
-											) AND u.id IN (
-												SELECT user_id FROM user_relation WHERE follower_id = @user_id
+									SELECT * FROM (
+										SELECT RANK() OVER w AS 'rank', u.id, u.bib_number,
+											COALESCE(s.total_distance, 0) as distance, COALESCE(s.average_pacing, 0) as pacing,
+											p.avatar_url, p.first_name, p.last_name, IF(u.id = @user_id, 1, 0) AS is_me FROM user u
+										LEFT JOIN person p ON p.user_id = u.id
+										LEFT JOIN sprint_stats s ON s.user_id = u.id
+										WHERE (
+											u.id = @user_id OR (
+												u.id IN (
+													SELECT follower_id FROM user_relation WHERE user_id = @user_id
+												) AND u.id IN (
+													SELECT user_id FROM user_relation WHERE follower_id = @user_id
+												)
 											)
-										)
-									) ${myRankFilter}
-									WINDOW w AS (ORDER BY s.${category} DESC, p.created_at ASC)`
+										) ${filter}
+										WINDOW w AS (ORDER BY s.${category} DESC, p.created_at ASC)
+									) ranking WHERE id = @user_id;`
 		const data = await pool.query(query, [authUserId, limit, offset])
 		return { status: 200, my_rank: data[2][0], data: data[1], count: data[1].length, }
 	} catch (error) {
