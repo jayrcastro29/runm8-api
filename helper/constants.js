@@ -21,6 +21,8 @@ module.exports = () => Object.freeze({
     reward: 'events/PH/rewards',
     avatar: 'users/PH/avatar',
     badge: 'events/PH/badges',
+    announcement: 'announcements',
+    item: 'items'
   },
   DEFAULT_AVATAR_KEYS: ['users/PH/avatar/default_female_user_avatar.jpg', 'users/PH/avatar/default_male_user_avatar.jpg'],
   ROLES: ['user', 'admin'],
