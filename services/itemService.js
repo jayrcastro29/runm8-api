@@ -6,9 +6,26 @@ const responseMsg = require('../helper/response')
 
 exports.getItemRewards = async (limit, offset) => {
 	try {
-    const query = `SELECT * FROM item_reward ORDER BY created_at DESC LIMIT ? OFFSET ?`
+    const query = `SELECT it.*, i.src as image_url FROM item_reward it
+                  LEFT JOIN image_relation ir ON it.id = ir.primary_ref_id
+                  LEFT JOIN image i ON i.id = ir.image_id AND i.type = 'item'
+                  ORDER BY created_at DESC LIMIT ? OFFSET ?`
     const data = await pool.query(query, [limit, offset])
     return { data, count: data.length, status: 200 }
+  } catch (error) {
+    return { error: { message: error.sqlMessage, status: 500 } }
+  }
+}
+
+exports.getItemRewardById = async (itemId) => {
+  try {
+    const query = `SELECT it.*, i.src as image_url FROM item_reward it
+                  LEFT JOIN image_relation ir ON it.id = ir.primary_ref_id
+                  LEFT JOIN image i ON i.id = ir.image_id AND i.type = 'item'
+                  WHERE it.id = ?`
+    const data = await pool.query(query, [itemId])
+    if(data.length == 0) return { error: responseMsg('Item reward').NOT_EXIST }
+    return { status: 200, data: data[0] }
   } catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
   }

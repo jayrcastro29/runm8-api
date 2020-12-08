@@ -76,7 +76,7 @@ const validateImageData = async (images = [], type = '') => {
   if(!currentImgId) return { error: responseMsg('image.id').FIELD_REQUIRE, status: 422 }
   const query = `WHERE id = ? AND type = ?;`
   const img = await helperService.getByQuery('image', query, [currentImgId, type], `Image '${currentImgId}'`)
-  if(img.error) return { error: img.error, status: 404 } ;
+  if(img.error) return { error: img.error.message, status: 404 } ;
   images.shift();
   return validateImageData(images, type)
 }
