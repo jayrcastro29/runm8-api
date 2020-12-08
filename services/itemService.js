@@ -35,7 +35,7 @@ exports.purchaseItem = async (authUserId, itemId, quantity) => {
   const points = await pointService.getUserPoints(authUserId)
   if(points.error) return points
 
-  const item = await helperService.getByField('item_reward', 'id', itemId)
+  const item = await this.getItemRewardById(itemId)
   if(item.error) return item;
 
   let { available_quantity, cost } = item.data;
