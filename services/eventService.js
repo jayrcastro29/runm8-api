@@ -245,7 +245,8 @@ exports.getEventImagesByEventId = async (eventId) => {
     const query = `SET @eventId = ?;
                   SELECT i.id, primary_ref_id as event_id, src, position FROM image_relation ir
                   LEFT JOIN image i ON i.id = ir.image_id
-                  WHERE ir.primary_ref_id = @eventId AND ir.secondary_ref_id = @eventId AND i.type = 'event';`
+                  WHERE ir.primary_ref_id = @eventId AND ir.secondary_ref_id = @eventId AND i.type = 'event' 
+                  ORDER BY ir.position ASC;`
     const data = await pool.query(query, [eventId])
     return { data: data[1], status: 200, total_count: data[1].length }
   } catch (error) {
