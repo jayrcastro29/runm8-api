@@ -38,6 +38,14 @@ exports.signIn = async (req, res) => {
 	res.status(authenticate.status).send(authenticate)
 }
 
+exports.adminSignIn = async (req, res) => {
+	if(!req.body.email || !req.body.password) return res.status(422).send({ error: responseMsg().INVALID_PARAMETER })
+	const authenticate = await authService.signIn(req.body, 'admin')
+	if(authenticate.error) return res.status(authenticate.error.status).send(authenticate)
+	res.cookie('Token', authenticate.token, { httpOnly: true } )
+	res.status(200).send({})
+}
+
 exports.verifyUserEmail = async(req, res) => {
 	const verify = await authService.verifyUserEmail(req.params)
 	if(verify.error) return res.status(verify.error.status).send(verify)

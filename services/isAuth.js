@@ -8,7 +8,7 @@ const { JWT_SECRET_KEY } = env;
 
 exports.authenticated = async (req, res, next) => {
   try {
-    const token = getTokenFromHeader(req)
+    const token = getToken(req)
     if(!token) return res.status(401).send({ error: responseMsg().ACCESS_DENIED })
     const decoded = jwt.verify(token, JWT_SECRET_KEY);
     if(!decoded || !decoded.id) return res.status(401).send({ error: responseMsg().ACCESS_DENIED })
@@ -48,12 +48,15 @@ const currentUser = async (id) => {
   }
 }
 
-const getTokenFromHeader = (req) => {
+const getToken = (req) => {
   if (
     (req.headers.authorization && req.headers.authorization.split(' ')[0] === 'Token') ||
     (req.headers.authorization && req.headers.authorization.split(' ')[0] === 'Bearer')
   ) {
     return req.headers.authorization.split(' ')[1]
+  }
+  if((req.headers.cookie && req.headers.cookie.split('=')[0] === 'Token')){
+    return decodeURI(req.headers.cookie).split(' ')[1]
   }
   return null;
 }

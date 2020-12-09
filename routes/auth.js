@@ -8,6 +8,8 @@ module.exports = (() => {
   route.post('/sign_up', auth.signUp )
 
   route.post('/sign_in', auth.signIn )
+
+  route.post('/admin_sign_in', auth.adminSignIn )
   
   route.post('/facebook/sign_in', auth.signInViaFB )
 

@@ -44,8 +44,8 @@ exports.signUp = async ({ user, person, address }) => {
   }
 }
 
-exports.signIn = async (req) => {
-  const user = await this.getNormalUserByEmail(req.email)
+exports.signIn = async (req, role) => {
+  const user = await this.getNormalUserByEmail(req.email, role)
   if(user.error){
     if(user.error.status === 500) return user;
     return { error: responseMsg().INVALID_LOGIN }
@@ -126,9 +126,9 @@ exports.verifyResetPwCode = async (user, code) => {
   return { status: 200, token }
 }
 
-exports.getNormalUserByEmail = async (email) => {
+exports.getNormalUserByEmail = async (email, role = 'user') => {
   try {
-    const data = await pool.query('SELECT * FROM user WHERE is_fb_login = 0 AND email = ?', [email])
+    const data = await pool.query('SELECT * FROM user WHERE is_fb_login = 0 AND email = ? AND role = ?', [email, role])
     if(data.length === 0) return { error: responseMsg('User').NOT_EXIST };
     return { status: 200, data: data[0] }
   } catch (error) {

@@ -10,9 +10,11 @@ const admin_user = require('./routes/admin/user');
 const admin_events = require('./routes/admin/event');
 const bodyParser = require('body-parser')
 const cors = require('cors')
+const cookieParser = require('cookie-parser')
 const PORT = process.env.PORT || 3000;
 
 app.use(cors())
+app.use(cookieParser())
 app.use(bodyParser.json({ limit: '5mb', extended: true }))
 app.use('/health', (req, res) => {
   res.status(200).send({})
