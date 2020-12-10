@@ -95,5 +95,7 @@ module.exports = (field = '', field2 = '') => Object.freeze({
   INSUFFICIENT_ACTIVE_POINTS: { status: 422, message: 'You have insufficient active points to purchase an item.' },
   INVALID_IMAGE_PATH_VALUE: { field, message: 'Invalid image path value.' },
   USER_UPDATED_SUCCESSFULLY: { status: 200, message: 'User information successfully updated.' },
-  EVENT_ACTIVATION_ERROR: { status: 422, message: 'Event cannot be activated with the current state.' }
+  EVENT_ACTIVATION_ERROR: { status: 422, message: 'Event cannot be activated with the current state.' },
+  PENDING_PAYMENT_PROOF: { status: 422, message: `You aleady have an existing request.` },
+  PAYMENT_PROOF_CREATED_SUCCESSFULLY: { status: 200, message: 'Payment confirmation request successfully created.' }
 })

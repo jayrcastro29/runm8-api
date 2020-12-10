@@ -2,10 +2,13 @@ const pool = require('../config/db')
 const responseMsg = require('../helper/response')
 const helper = require('../helper')
 const eventService = require('./eventService')
+const imageService = require('./imageService')
+const helperService = require('./helperService')
 const adminEventService = require('./admin/eventService')
 const EmailService = require('./emailService')
 const emailService = new EmailService()
 const ParticipantRewardList = require('../model/participant_reward_list');
+const CONSTANTS = require('../helper/constants')
 
 exports.checkIfUserRegistrationExist = async (eventId, userId) => {
 	try{
@@ -122,7 +125,7 @@ exports.sendInstructionEmail = async (eventReg, payment, email) => {
 }
 
 exports.getEventRegistrationDetails = async (authUserId, eventRegId) => {
-	const eventReg = await getUserRegistrationByRegId(eventRegId);
+	const eventReg = await helperService.getByField('event_registration', '', eventRegId);
 	if(eventReg.error) return eventReg;
 
 	let { event_id } = eventReg.data;
@@ -160,6 +163,24 @@ exports.getEventRegistrationDetails = async (authUserId, eventRegId) => {
 			package: package.data
 		}
 	}
+}
+
+exports.uploadPaymentProof = async (payment, currentProof) => {
+	let { image_url, event_registration_id } = payment
+	if(currentProof.data){
+		const params = { is_rejected: 0, image_url }
+		const paymentRes = await helperService.updateByField('payment_proof', params, 'event_registration_id', event_registration_id)
+		if(paymentRes.error) return await onPaymentProofError(image_url, paymentRes)
+
+		const delSrc = new URL(currentProof.data.image_url).pathname.slice(1)
+		const delImgRes = await imageService.delete(delSrc)
+		if(delImgRes.error) return delImgRes
+	}else{
+		const paymentRes = await helperService.singleInsert('payment_proof', payment)
+		if(paymentRes.error) return await onPaymentProofError(image_url, paymentRes)
+	}
+
+  return responseMsg().PAYMENT_PROOF_CREATED_SUCCESSFULLY
 }
 
 const getEventRegistrationCategory = async (eventRegId) => {
@@ -274,10 +295,29 @@ const getRaceEventImages = async (races, tempRaces = []) => {
   return tempRaces
 }
 
-const getUserRegistrationByRegId = async (eventRegId) => {
+exports.getActiveEventPendingRegistration = async (eventRegId) => {
 	try{
-		const data = await pool.query('SELECT * FROM event_registration WHERE id = ?', [eventRegId])
+		const query = `SELECT er.* FROM event_registration er
+									LEFT JOIN event e ON e.id = er.event_id
+									WHERE er.is_registered = 0 AND er.id = ?
+									AND UTC_TIMESTAMP() >= e.reg_start_date AND UTC_TIMESTAMP() <= e.reg_end_date;`
+		const data = await pool.query(query, [eventRegId])
 		if(data.length === 0) return { error: responseMsg('Event registration').NOT_EXIST }
+		return { status: 200, data: data[0] }
+	}catch(error){
+		return { error: { message: error.sqlMessage, status: 500 } }
+	}
+}
+
+exports.getActiveEventPayment = async (eventRegId) => {
+	try{
+		const query = `SELECT pp.* FROM payment_proof pp
+									LEFT JOIN event_registration er ON er.id = pp.event_registration_id
+									LEFT JOIN event e ON e.id = er.event_id
+									WHERE er.is_registered = 0 AND er.id = ?
+									AND UTC_TIMESTAMP() >= e.reg_start_date AND UTC_TIMESTAMP() <= e.reg_end_date;`
+		const data = await pool.query(query, [eventRegId])
+		if(data.length === 0) return { error: responseMsg('Payment proof').NOT_EXIST }
 		return { status: 200, data: data[0] }
 	}catch(error){
 		return { error: { message: error.sqlMessage, status: 500 } }
@@ -296,4 +336,11 @@ exports.getStartedRaces = async (userId) => {
   } catch (error) {
 		return { error: { message: error.sqlMessage, status: 500 } }
   }
+}
+
+const onPaymentProofError = async (url, error) => {	
+	const delSrc = new URL(url).pathname.slice(1)
+	const delImgRes = await imageService.delete(delSrc)
+	if(delImgRes.error) return delImgRes
+	return error
 }

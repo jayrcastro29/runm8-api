@@ -3,12 +3,16 @@ const Sprint = require('../model/sprint')
 const activityService = require('../services/activityService')
 const eventRegService = require('../services/eventRegService')
 const voucherService = require('../services/voucherService')
+const imageService = require('../services/imageService')
 const EventRegistration = require('../model/event_registration');
 const Participant = require('../model/participant');
 const Race = require('../model/race');
 const PaymentDetail = require('../model/payment_detail');
 const RaceSprint = require('../model/race_sprint');
-const helper = require('../helper')
+const helper = require('../helper');
+const PaymentProof = require('../model/payment_proof');
+const ImageFile = require('../model/image_file');
+const responseMsg = require('../helper/response')
 
 exports.createSprint = async (req, res) => {
   const sprint = new Sprint({...req.body, ...{ user_id: req.currentUser.id } })
@@ -100,6 +104,25 @@ exports.getEventRegistrationDetails = async (req, res) => {
   res.status(response.status).send(response)
 }
 
+exports.uploadPaymentProof = async (req, res) => {
+  let { registration_id } = req.params;
+  let authUserId = req.currentUser.id;
+
+  const regData = await eventRegService.getActiveEventPendingRegistration(registration_id)
+  if(regData.error) return res.status(regData.error.status).send(regData)
+
+	const currentProof = await eventRegService.getActiveEventPayment(registration_id)
+  if(currentProof.error && currentProof.error.status === 500) return res.status(500).send(currentProof)
+  if(currentProof.data && !currentProof.data.is_rejected) return res.status(422).send(responseMsg().PENDING_PAYMENT_PROOF)
+
+  const proof = await setParams(req.body, authUserId, registration_id);
+  if(proof.error) return res.status(proof.status).send(proof) 
+
+  const upload = await eventRegService.uploadPaymentProof(proof, currentProof);
+  if(upload.error) return res.status(upload.error.status).send({ error: image.error, status: 422 })
+  res.send(upload)
+}
+
 const createRaceSprintsRelation = async ({ user_id, id }) => {
   const races = await eventRegService.getStartedRaces(user_id)
   if(races.error) return races
@@ -114,4 +137,24 @@ const createRaceSprintsRelation = async ({ user_id, id }) => {
   }
 
   return { data: raceSprints }
+}
+
+const setParams = async (params, authUserId, registrationId) => {
+  const imageFile = new ImageFile({ path: 'payment', ...params })
+  if(imageFile.error.length > 0) return { error: imageFile.error, status: 422 }
+  delete imageFile.error
+
+  const imageRes = await imageService.upload(imageFile);
+  if(imageRes.error) return { error: imageRes.error.message, status: imageRes.error.status }
+
+  const proof = new PaymentProof({
+    user_id: authUserId,
+    event_registration_id: registrationId,
+    image_url: imageRes.image_url
+  })
+
+  if(proof.error.length > 0) return { error: proof.error, status: 422 }
+  delete proof.error;
+
+  return proof
 }
