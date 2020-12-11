@@ -47,6 +47,7 @@ module.exports = (field = '', field2 = '') => Object.freeze({
   INVALID_ARRAY_VALUE: { field, message: 'Invalid array or array length is lesser than the minimum or greather than the maximum.' },
   INVALID_NATURAL_NUMBER: { field, message: 'Number should not have a negative value.' },
   INVALID_REWARD_TYPE: { field, message: 'Invalid reward type or reward type is not defined.' },
+  INVALID_RELATION_TYPE: { field, message: 'Invalid relation type or relation type is not defined.' },
   ERROR_NOT_FOUND: { message: `${field} not found.`, status: 404 },
   EVENT_REGISTRATION_SUCCESSFUL: {
     message: 'Event registration successful!',

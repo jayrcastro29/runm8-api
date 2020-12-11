@@ -107,6 +107,10 @@ const Validation = function (data, error, field) {
     if(data != undefined && !helper.isImagePath(data) ) error.push(responseMsg(field).INVALID_IMAGE_PATH_VALUE)
     return this;
   }
+  this.relationType = () => {
+    if(data != undefined && !helper.isRelationType(data) ) error.push(responseMsg(field).INVALID_RELATION_TYPE)
+    return this;
+  }
 }
 
 module.exports = Validation

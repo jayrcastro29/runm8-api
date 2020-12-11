@@ -171,5 +171,9 @@ module.exports = {
   extractValue: function (objArray = [], key) {
     if(objArray.length === 0) return []
     return objArray.map(a => a[key]);
+  },
+  isRelationType: function (type) {
+    if(type === null || type === '') return false
+    return ['follow', 'block'].includes(type)
   }
 }

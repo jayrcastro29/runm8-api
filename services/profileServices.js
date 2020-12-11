@@ -12,11 +12,11 @@ exports.getProfile = async (userId) => {
                   LEFT JOIN person p ON p.user_id = u.id
                   LEFT JOIN address a ON a.user_id = u.id
                   LEFT JOIN (
-										SELECT COUNT(*) as count, follower_id FROM user_relation GROUP BY follower_id
-                  ) f ON f.follower_id = u.id
+										SELECT COUNT(*) as count, related_id FROM user_relation GROUP BY related_id
+                  ) f ON f.related_id = u.id
                   LEFT JOIN (
-										SELECT COUNT(*) as count, user_id FROM user_relation GROUP BY user_id
-									) fl ON fl.user_id = u.id
+										SELECT COUNT(*) as count, relating_id FROM user_relation GROUP BY relating_id
+									) fl ON fl.relating_id = u.id
                   WHERE u.id = ?`
     const data = await pool.query(query, [userId])
     if(data.length == 0) return { error: responseMsg('Profile').NOT_EXIST }
@@ -105,19 +105,19 @@ exports.getVouchers = async (userId, limit, offset) => {
 
 exports.getUserProfile = async (authUserId, userId) => {
   try {
-    const query = `SELECT u.*, p.*, a.*, IF(ur.user_id IS NOT NULL, 1, 0) as is_following,
+    const query = `SELECT u.*, p.*, a.*, IF(ur.relating_id IS NOT NULL, 1, 0) as is_following,
                   COALESCE(f.count, 0) as following, COALESCE(fl.count, 0) as followers FROM user u
-                  LEFT JOIN person p ON p.user_id = u.id
-                  LEFT JOIN address a ON a.user_id = u.id
+                  LEFT JOIN person p ON p.relating_id = u.id
+                  LEFT JOIN address a ON a.relating_id = u.id
                   LEFT JOIN (
-										SELECT * FROM user_relation WHERE follower_id = ?
-                  ) ur ON ur.user_id = u.id
+										SELECT * FROM user_relation WHERE related_id = ?
+                  ) ur ON ur.relating_id = u.id
                   LEFT JOIN (
-										SELECT COUNT(*) as count, follower_id FROM user_relation GROUP BY follower_id
-                  ) f ON f.follower_id = u.id
+										SELECT COUNT(*) as count, related_id FROM user_relation GROUP BY related_id
+                  ) f ON f.related_id = u.id
                   LEFT JOIN (
-										SELECT COUNT(*) as count, user_id FROM user_relation GROUP BY user_id
-									) fl ON fl.user_id = u.id
+										SELECT COUNT(*) as count, relating_id FROM user_relation GROUP BY relating_id
+									) fl ON fl.relating_id = u.id
                   WHERE u.id = ?`
     const data = await pool.query(query, [authUserId, userId])
     if(data.length == 0) return { error: responseMsg('Profile').NOT_EXIST }

@@ -55,7 +55,7 @@ exports.getEventParticipants = async (authUserId, eventId, limit, offset) => {
 									LEFT JOIN user u ON u.id = er.user_id
 									LEFT JOIN person p ON p.user_id = er.user_id
 									LEFT JOIN (
-										SELECT * FROM user_relation WHERE follower_id = ?
+										SELECT * FROM user_relation WHERE related_id = ?
 									) following ON following.user_id = u.id
 									WHERE er.event_id = ? AND er.is_registered = 1 ORDER BY er.created_at DESC LIMIT ? OFFSET ?`
 		const data = await pool.query(query, [authUserId, authUserId, eventId, limit, offset])
@@ -73,7 +73,7 @@ exports.searchEventParticipants = async (authUserId, eventId, limit, offset, key
 									LEFT JOIN user u ON u.id = er.user_id
 									LEFT JOIN person p ON p.user_id = er.user_id
 									LEFT JOIN (
-										SELECT * FROM user_relation WHERE follower_id = ?
+										SELECT * FROM user_relation WHERE related_id = ?
 									) following ON following.user_id = u.id
 									WHERE (p.first_name LIKE '%${keyword}%' OR p.last_name LIKE '%${keyword}%' OR u.bib_number = ?) AND
 										er.event_id = ? AND er.is_registered = 1 ORDER BY er.created_at DESC LIMIT ? OFFSET ?`
