@@ -107,8 +107,8 @@ exports.getUserProfile = async (authUserId, userId) => {
   try {
     const query = `SELECT u.*, p.*, a.*, IF(ur.relating_id IS NOT NULL, 1, 0) as is_following,
                   COALESCE(f.count, 0) as following, COALESCE(fl.count, 0) as followers FROM user u
-                  LEFT JOIN person p ON p.relating_id = u.id
-                  LEFT JOIN address a ON a.relating_id = u.id
+                  LEFT JOIN person p ON p.user_id = u.id
+                  LEFT JOIN address a ON a.user_id = u.id
                   LEFT JOIN (
 										SELECT * FROM user_relation WHERE related_id = ?
                   ) ur ON ur.relating_id = u.id
