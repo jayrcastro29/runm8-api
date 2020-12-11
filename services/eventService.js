@@ -216,7 +216,7 @@ const getRewardImagesByRewardId = async (rewardId) => {
 const getEntitlementImagesByEventId = async (eventId) => {
   try {
     const query = `SET @eventId = ?;
-                  SELECT src FROM image_relation ir
+                  SELECT DISTINCT src FROM image_relation ir
                   LEFT JOIN image i ON i.id = ir.image_id
                   WHERE ir.secondary_ref_id = @eventId AND i.type = 'reward';`
     const data = await pool.query(query, [eventId])
