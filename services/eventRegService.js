@@ -125,7 +125,7 @@ exports.sendInstructionEmail = async (eventReg, payment, email) => {
 }
 
 exports.getEventRegistrationDetails = async (authUserId, eventRegId) => {
-	const eventReg = await helperService.getByField('event_registration', '', eventRegId);
+	const eventReg = await helperService.getByField('event_registration', 'id', eventRegId);
 	if(eventReg.error) return eventReg;
 
 	let { event_id } = eventReg.data;
