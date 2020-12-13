@@ -218,16 +218,16 @@ const getFriendsMelogs = async (authUserId, limit, offset, type) => {
                   WHERE al.is_public = 1 AND (
                     al.user_id = @auth_user 
                     OR al.user_id IN (
-                      SELECT user_id FROM user_relation WHERE related_id = @auth_user
+                      SELECT relating_id FROM user_relation WHERE related_id = @auth_user
                     )
                   )
                   ${filter}
                   ORDER BY al.created_at DESC LIMIT ? OFFSET ?;`
     const data = await pool.query(query, [authUserId, limit, offset])
     // al.user_id IN (
-    // SELECT related_id FROM user_relation WHERE user_id = @auth_user
+    // SELECT related_id FROM user_relation WHERE relating_id = @auth_user
     // ) AND al.user_id IN (
-    // SELECT user_id FROM user_relation WHERE related_id = @auth_user )))
+    // SELECT relating_id FROM user_relation WHERE related_id = @auth_user )))
     return { status: 200, data: data[1], count: data[1].length }
   } catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
