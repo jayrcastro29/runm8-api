@@ -369,6 +369,20 @@ exports.unblockUser = async (authUserId, userId) => {
 	return { ...responseMsg().USER_UNBLOCKED_SUCCESSFUL, user_id: userId }
 }
 
+exports.getBlacklist = async (authUserId, limit, offset) => {
+	try {
+		const query = `SELECT u.id, u.bib_number, p.first_name, p.last_name, p.avatar_url FROM user_relation ur
+									LEFT JOIN user u ON u.id = ur.relating_id
+									LEFT JOIN person p ON p.user_id = u.id
+									WHERE ur.related_id = ? AND ur.type = 'block'
+									ORDER BY ur.created_at DESC LIMIT ? OFFSET ?`
+		const data = await pool.query(query, [authUserId, limit, offset])
+		return { status: 200, data }
+	} catch (error) {
+    return { error: { message: error.sqlMessage, status: 500 } }
+	}
+}
+
 const getGlobalRanking = async (userId, limit, offset, filters) => {
 	let { category, gender } = filters;
 	let filter = gender ? `WHERE p.gender = '${gender}' AND u.role = 'user'` : `WHERE u.role = 'user'`

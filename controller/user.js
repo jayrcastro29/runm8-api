@@ -145,3 +145,10 @@ exports.unblockUser =  async (req, res) => {
   if(unfollowRes.error) return res.status(unfollowRes.error.status).send(unfollowRes)
   res.status(unfollowRes.status).send(unfollowRes)
 }
+
+exports.getBlacklist = async (req, res) => {
+  const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
+  const followers = await userService.getBlacklist(req.currentUser.id, limit, offset)
+  if(followers.error) return res.status(followers.error.status).send(followers)
+  res.status(followers.status).send(followers)
+}

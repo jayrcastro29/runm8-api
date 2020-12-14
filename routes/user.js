@@ -15,6 +15,8 @@ module.exports = (() => {
 
   route.delete('/blacklist/:user_id', isAuth.authenticated, isAuth.authorized(['user', 'admin']), user.unblockUser )
 
+  route.get('/blacklist', isAuth.authenticated, isAuth.authorized(['user', 'admin']), user.getBlacklist )
+
   route.get('/me/followers', isAuth.authenticated, isAuth.authorized(['user', 'admin']), user.getMyFollowers )
 
   route.get('/me/following', isAuth.authenticated, isAuth.authorized(['user', 'admin']), user.getMyFollowing )
