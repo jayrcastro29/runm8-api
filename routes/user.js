@@ -11,7 +11,9 @@ module.exports = (() => {
 
   route.delete('/following/:user_id', isAuth.authenticated, isAuth.authorized(['user', 'admin']), user.unfollowUser )
 
-  route.delete('/block/:user_id', isAuth.authenticated, isAuth.authorized(['user', 'admin']), user.blockUser )
+  route.post('/blacklist/:user_id', isAuth.authenticated, isAuth.authorized(['user', 'admin']), user.blockUser )
+
+  route.delete('/blacklist/:user_id', isAuth.authenticated, isAuth.authorized(['user', 'admin']), user.unblockUser )
 
   route.get('/me/followers', isAuth.authenticated, isAuth.authorized(['user', 'admin']), user.getMyFollowers )
 

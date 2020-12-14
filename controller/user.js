@@ -139,3 +139,9 @@ exports.blockUser = async (req, res) => {
   if(blockRes.error) return res.status(blockRes.error.status).send(blockRes)
   res.status(blockRes.status).send(blockRes)
 }
+
+exports.unblockUser =  async (req, res) => {
+  const unfollowRes = await userService.unblockUser(req.currentUser.id, req.params.user_id)
+  if(unfollowRes.error) return res.status(unfollowRes.error.status).send(unfollowRes)
+  res.status(unfollowRes.status).send(unfollowRes)
+}

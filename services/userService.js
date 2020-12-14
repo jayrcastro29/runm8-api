@@ -25,9 +25,6 @@ exports.followUser = async (userRelation) => {
 exports.unfollowUser = async (authUserId, userId) => {
 	if(userId === authUserId) return responseMsg().CANNOT_UNFOLLOW_USER
 
-	const userRes = await helperService.getByField('user', 'id', userId, 'User', ['id'])
-	if(userRes.error) return userRes;
-
 	const isFollowed = await getUserRelation(authUserId, userId, 'follow');
 	if(isFollowed.error) return isFollowed;
 	if(isFollowed.data.length === 0) return responseMsg().CANNOT_UNFOLLOW_USER
@@ -355,7 +352,21 @@ exports.blockUser = async (userRelation) => {
 	const followRes = await helperService.singleInsert('user_relation', userRelation)
 	if(followRes.error) return followRes;
 
-	return responseMsg().USER_BLOCKED_SUCCESSFUL
+	return { ...responseMsg().USER_BLOCKED_SUCCESSFUL, user_id: relating_id }
+}
+
+exports.unblockUser = async (authUserId, userId) => {
+	if(userId === authUserId) return responseMsg().CANNOT_UNBLOCK_USER
+
+	const isBlocked = await getUserRelation(authUserId, userId, 'block');
+	if(isBlocked.error) return isBlocked;
+	if(isBlocked.data.length === 0) return responseMsg().CANNOT_UNBLOCK_USER
+
+	const query = 'WHERE related_id = ? AND relating_id = ?'
+	const unblockRes = await helperService.deleteByQuery('user_relation', query, [authUserId, userId])
+	if(unblockRes.error) return unblockRes;
+
+	return { ...responseMsg().USER_UNBLOCKED_SUCCESSFUL, user_id: userId }
 }
 
 const getGlobalRanking = async (userId, limit, offset, filters) => {
