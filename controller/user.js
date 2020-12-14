@@ -1,6 +1,8 @@
 const userService = require('../services/userService')
+const helperService = require('../services/helperService')
 const helper = require('../helper')
 const UserRelation = require('../model/user_relation')
+const responseMsg = require('../helper/response')
 
 exports.getMyRanking = async (req, res) => {
   let { category, gender, scope  } = req.query
@@ -126,4 +128,14 @@ exports.searchUserFriend = async (req, res) => {
   const users = await userService.searchUserFriend(req.params.user_id, req.currentUser.id, req.query.keyword, limit, offset)
   if(users.error) return res.status(users.error.status).send(users)
   res.status(users.status).send(users)
+}
+
+exports.blockUser = async (req, res) => {
+  const userRelation = new UserRelation({ type: 'block', related_id: req.currentUser.id, relating_id: req.params.user_id })
+  if(userRelation.error.length > 0) return res.status(422).send({ status: 422, error: userRelation.error })
+
+  delete userRelation.error
+  const blockRes = await userService.blockUser(userRelation);
+  if(blockRes.error) return res.status(blockRes.error.status).send(blockRes)
+  res.status(blockRes.status).send(blockRes)
 }

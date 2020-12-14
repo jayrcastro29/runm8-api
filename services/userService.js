@@ -4,9 +4,13 @@ const responseMsg = require('../helper/response')
 
 exports.followUser = async (userRelation) => {
 	let { related_id, relating_id } = userRelation;
-	if(relating_id === related_id) return responseMsg().ERROR_FOLLOWING_SELF
+	if(relating_id === related_id) return responseMsg().CANNOT_FOLLOW_USER
 	const userRes = await helperService.getByField('user', 'id', relating_id, 'User', ['id'])
 	if(userRes.error) return userRes;
+
+	const isBlocked = await getUserRelation(related_id, relating_id, 'block');
+	if(isBlocked.error) return isBlocked;
+	if(isBlocked.data.length > 0) return responseMsg().CANNOT_FOLLOW_USER
 
 	const isFollowed = await getUserRelation(related_id, relating_id, 'follow');
 	if(isFollowed.error) return isFollowed;
@@ -14,19 +18,19 @@ exports.followUser = async (userRelation) => {
 
 	const followRes = await helperService.singleInsert('user_relation', userRelation)
 	if(followRes.error) return followRes;
-	
+
 	return { ...responseMsg().USER_FOLLOWED_SUCCESSFUL, user_id: relating_id }
 }
 
 exports.unfollowUser = async (authUserId, userId) => {
-	if(userId === authUserId) return responseMsg().ERROR_UNFOLLOWING_SELF
+	if(userId === authUserId) return responseMsg().CANNOT_UNFOLLOW_USER
 
 	const userRes = await helperService.getByField('user', 'id', userId, 'User', ['id'])
 	if(userRes.error) return userRes;
 
 	const isFollowed = await getUserRelation(authUserId, userId, 'follow');
 	if(isFollowed.error) return isFollowed;
-	if(isFollowed.data.length === 0) return responseMsg().ERROR_NOT_FOLLOWED
+	if(isFollowed.data.length === 0) return responseMsg().CANNOT_UNFOLLOW_USER
 
 	const query = 'WHERE related_id = ? AND relating_id = ?'
 	const unfollowRes = await helperService.deleteByQuery('user_relation', query, [authUserId, userId])
@@ -325,6 +329,27 @@ exports.searchUser = async (authUserId, keyword, limit, offset) => {
 	}
 }
 
+exports.blockUser = async (userRelation) => {
+	let { related_id, relating_id } = userRelation;
+	if(relating_id === related_id) return responseMsg().CANNOT_BLOCK_USER
+	const userRes = await helperService.getByField('user', 'id', relating_id, 'User')
+	if(userRes.error) return userRes
+
+	const isBlocked = await getUserRelation(related_id, relating_id, 'block');
+	if(isBlocked.error) return isBlocked;
+	if(isBlocked.data.length > 0) return responseMsg().USER_ALREADY_BLOCKED
+
+	const query = 'WHERE (relating_id = ? AND related_id = ?) OR (relating_id = ? AND related_id = ?)'
+	const values = [relating_id, related_id, related_id, relating_id]
+	const deleteRel = await helperService.deleteByQuery('user_relation', query, values)
+	if(deleteRel.error) return deleteRel;
+
+	const followRes = await helperService.singleInsert('user_relation', userRelation)
+	if(followRes.error) return followRes;
+
+	return responseMsg().USER_BLOCKED_SUCCESSFUL
+}
+
 const getGlobalRanking = async (userId, limit, offset, filters) => {
 	let { category, gender } = filters;
 	let filter = gender ? `WHERE p.gender = '${gender}' AND u.role = 'user'` : `WHERE u.role = 'user'`
@@ -398,7 +423,7 @@ const getFriendsRanking = async (authUserId, limit, offset, filters) => {
 	}
 }
 
-const getUserRelation = async (followerId, userId, type) => {
+const getUserRelation = async (followerId, userId, type)  => {
 	try {
 		const query = 'SELECT * FROM user_relation WHERE related_id = ? AND relating_id = ? AND type = ?'
 		const data = await pool.query(query, [followerId, userId, type])
