@@ -15,7 +15,7 @@ exports.followUser = async (userRelation) => {
 	const followRes = await helperService.singleInsert('user_relation', userRelation)
 	if(followRes.error) return followRes;
 	
-	return responseMsg().USER_FOLLOWED_SUCCESSFUL
+	return { ...responseMsg().USER_FOLLOWED_SUCCESSFUL, user_id: relating_id }
 }
 
 exports.unfollowUser = async (followerId, userId) => {
@@ -29,7 +29,7 @@ exports.unfollowUser = async (followerId, userId) => {
 	const unfollowRes = await helperService.deleteByQuery('user_relation', query, [followerId, userId])
 	if(unfollowRes.error) return unfollowRes;
 
-	return responseMsg().USER_UNFOLLOWED_SUCCESSFUL
+	return { ...responseMsg().USER_UNFOLLOWED_SUCCESSFUL, user_id: userId }
 }
 
 exports.getMyFollowers = async (userId, limit, offset) => {
