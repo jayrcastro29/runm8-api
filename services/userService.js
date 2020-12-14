@@ -5,10 +5,10 @@ const responseMsg = require('../helper/response')
 exports.followUser = async (userRelation) => {
 	let { related_id, relating_id } = userRelation;
 	if(relating_id === related_id) return responseMsg().ERROR_FOLLOWING_SELF
-	const userRes = await helperService.getByField('user', 'id', relating_id, 'User')
+	const userRes = await helperService.getByField('user', 'id', relating_id, 'User', ['id'])
 	if(userRes.error) return userRes;
 
-	const isFollowed = await getUserRelation(related_id, relating_id);
+	const isFollowed = await getUserRelation(related_id, relating_id, 'follow');
 	if(isFollowed.error) return isFollowed;
 	if(isFollowed.data.length > 0) return responseMsg().USER_ALREADY_FOLLOWED
 
@@ -18,15 +18,18 @@ exports.followUser = async (userRelation) => {
 	return { ...responseMsg().USER_FOLLOWED_SUCCESSFUL, user_id: relating_id }
 }
 
-exports.unfollowUser = async (followerId, userId) => {
-	if(userId === followerId) return responseMsg().ERROR_UNFOLLOWING_SELF
+exports.unfollowUser = async (authUserId, userId) => {
+	if(userId === authUserId) return responseMsg().ERROR_UNFOLLOWING_SELF
 
-	const isFollowed = await getUserRelation(followerId, userId);
+	const userRes = await helperService.getByField('user', 'id', userId, 'User', ['id'])
+	if(userRes.error) return userRes;
+
+	const isFollowed = await getUserRelation(authUserId, userId, 'follow');
 	if(isFollowed.error) return isFollowed;
 	if(isFollowed.data.length === 0) return responseMsg().ERROR_NOT_FOLLOWED
 
 	const query = 'WHERE related_id = ? AND relating_id = ?'
-	const unfollowRes = await helperService.deleteByQuery('user_relation', query, [followerId, userId])
+	const unfollowRes = await helperService.deleteByQuery('user_relation', query, [authUserId, userId])
 	if(unfollowRes.error) return unfollowRes;
 
 	return { ...responseMsg().USER_UNFOLLOWED_SUCCESSFUL, user_id: userId }
@@ -34,11 +37,12 @@ exports.unfollowUser = async (followerId, userId) => {
 
 exports.getMyFollowers = async (userId, limit, offset) => {
   try {
-    const query = `SELECT u.id, u.bib_number, p.first_name, p.last_name, p.avatar_url, IF(following.relating_id IS NOT NULL, 1, 0) as is_following FROM user_relation ur
+		const query = `SELECT u.id, u.bib_number, p.first_name, p.last_name, p.avatar_url,
+										IF(following.relating_id IS NOT NULL, 1, 0) as is_following FROM user_relation ur
                   LEFT JOIN user u ON u.id = ur.related_id
 									LEFT JOIN person p ON p.user_id = u.id
 									LEFT JOIN (
-										SELECT * FROM user_relation WHERE related_id = ?
+										SELECT * FROM user_relation WHERE related_id = ? AND type = 'follow'
 									) following ON following.relating_id = u.id
                   WHERE ur.relating_id = ?
 									ORDER BY p.first_name ASC, p.last_name ASC LIMIT ? OFFSET ?;
@@ -46,7 +50,7 @@ exports.getMyFollowers = async (userId, limit, offset) => {
 									SELECT COUNT(*) as total_count FROM user_relation ur
                   LEFT JOIN user u ON u.id = ur.related_id
                   LEFT JOIN person p ON p.user_id = u.id
-                  WHERE ur.relating_id = ?
+                  WHERE ur.relating_id = ? AND ur.type = 'follow'
 									ORDER BY p.first_name ASC, p.last_name ASC;`
 		//AND u.id NOT IN (SELECT relating_id FROM user_relation WHERE relating_id = u.id AND related_id = ?)
 		const data = await pool.query(query, [userId, userId, limit, offset, userId])
@@ -61,13 +65,13 @@ exports.getMyFollowing = async (userId, limit, offset) => {
 		const query = `SELECT u.id, u.bib_number, p.first_name, p.last_name, p.avatar_url FROM user_relation ur
 									LEFT JOIN user u ON u.id = ur.relating_id
 									LEFT JOIN person p ON p.user_id = u.id
-									WHERE ur.related_id = ?
+									WHERE ur.related_id = ? AND ur.type = 'follow'
 									ORDER BY p.first_name ASC, p.last_name ASC LIMIT ? OFFSET ?;
 									
 									SELECT COUNT(*) as total_count FROM user_relation ur
 									LEFT JOIN user u ON u.id = ur.relating_id
 									LEFT JOIN person p ON p.user_id = u.id
-									WHERE ur.related_id = ?
+									WHERE ur.related_id = ? AND ur.type = 'follow'
 									ORDER BY p.first_name ASC, p.last_name ASC;`
 		// AND u.id NOT IN ( SELECT related_id FROM user_relation WHERE relating_id = ? AND related_id = u.id )
 		const data = await pool.query(query, [userId, limit, offset, userId])
@@ -83,15 +87,17 @@ exports.getMyFriends = async (userId, limit, offset) => {
 									LEFT JOIN user u ON u.id = ur.relating_id
 									LEFT JOIN person p ON p.user_id = u.id
 									WHERE ur.related_id = ? AND u.id IN (
-										SELECT related_id FROM user_relation WHERE relating_id = ? AND related_id = u.id
+										SELECT related_id FROM user_relation
+										WHERE relating_id = ? AND related_id = u.id AND type = 'follow'
 									)
 									ORDER BY p.first_name ASC, p.last_name ASC LIMIT ? OFFSET ?;
-									
+
 									SELECT COUNT(*) as total_count FROM user_relation ur
 									LEFT JOIN user u ON u.id = ur.relating_id
 									LEFT JOIN person p ON p.user_id = u.id
 									WHERE ur.related_id = ? AND u.id IN (
-										SELECT related_id FROM user_relation WHERE relating_id = ? AND related_id = u.id
+										SELECT related_id FROM user_relation
+										WHERE relating_id = ? AND related_id = u.id AND type = 'follow'
 									)
 									ORDER BY p.first_name ASC, p.last_name ASC;`
 		const data = await pool.query(query, [userId, userId, limit, offset, userId, userId])
@@ -107,10 +113,10 @@ exports.searchMyFollower = async (authUserId, keyword, limit, offset) => {
 										IF(following.relating_id IS NOT NULL, 1,0) as is_following FROM person p
 									LEFT JOIN user u ON p.user_id = u.id
 									LEFT JOIN (
-										SELECT * FROM user_relation WHERE related_id = ?
+										SELECT * FROM user_relation WHERE related_id = ? AND type = 'follow'
 									) following ON following.relating_id = u.id
 									WHERE (p.first_name LIKE '%${keyword}%' OR p.last_name LIKE '%${keyword}%' OR u.bib_number = ?) AND u.id IN (
-										SELECT related_id FROM user_relation WHERE relating_id = ?
+										SELECT related_id FROM user_relation WHERE relating_id = ? AND type = 'follow'
 									)
 									ORDER BY p.first_name ASC, p.last_name ASC LIMIT ? OFFSET ?;`
 		const data = await pool.query(query, [authUserId, keyword, authUserId, limit, offset])
@@ -125,7 +131,7 @@ exports.searchMyFollowing = async (authUserId, keyword, limit, offset) => {
 		const query = `SELECT u.id, u.bib_number, p.first_name, p.last_name, p.avatar_url FROM person p
 									LEFT JOIN user u ON p.user_id = u.id
 									WHERE (p.first_name LIKE '%${keyword}%' OR p.last_name LIKE '%${keyword}%' OR u.bib_number = ?) AND u.id IN (
-										SELECT relating_id FROM user_relation WHERE related_id = ?
+										SELECT relating_id FROM user_relation WHERE related_id = ? AND type = 'follow'
 									)
 									ORDER BY p.first_name ASC, p.last_name ASC LIMIT ? OFFSET ?;`
 		const data = await pool.query(query, [keyword, authUserId, limit, offset])
@@ -140,8 +146,9 @@ exports.searchMyFriend = async (authUserId, keyword, limit, offset) => {
 		const query = `SELECT u.id, u.bib_number, p.first_name, p.last_name, p.avatar_url FROM user_relation ur
 									LEFT JOIN user u ON u.id = ur.relating_id
 									LEFT JOIN person p ON p.user_id = u.id
-									WHERE ur.related_id = ? AND ur.relating_id IN (
-										SELECT related_id FROM user_relation WHERE relating_id = ? AND related_id = u.id
+									WHERE ur.related_id = ? AND ur.type = 'follow' AND ur.relating_id IN (
+										SELECT related_id FROM user_relation
+										WHERE relating_id = ? AND related_id = u.id AND type = 'follow'
 									) AND (p.first_name LIKE '%${keyword}%' OR p.last_name LIKE '%${keyword}%' OR u.bib_number = ?)
 									ORDER BY p.first_name ASC, p.last_name ASC LIMIT ? OFFSET ?;`
 		const data = await pool.query(query, [authUserId, authUserId, keyword, limit, offset])
@@ -158,15 +165,15 @@ exports.getUserFollowers = async (userId, authUserId, limit, offset) => {
                   LEFT JOIN user u ON u.id = ur.related_id
 									LEFT JOIN person p ON p.user_id = u.id
 									LEFT JOIN (
-										SELECT * FROM user_relation WHERE related_id = ?
+										SELECT * FROM user_relation WHERE related_id = ? AND type = 'follow'
 									) following ON following.relating_id = u.id
-                  WHERE ur.relating_id = ?
+                  WHERE ur.relating_id = ? AND ur.type = 'follow'
 									ORDER BY p.first_name ASC, p.last_name ASC LIMIT ? OFFSET ?;
 
 									SELECT COUNT(*) as total_count FROM user_relation ur
                   LEFT JOIN user u ON u.id = ur.related_id
                   LEFT JOIN person p ON p.user_id = u.id
-                  WHERE ur.relating_id = ?
+                  WHERE ur.relating_id = ? AND ur.type = 'follow'
 									ORDER BY p.first_name ASC, p.last_name ASC;`
 		//AND u.id NOT IN (SELECT relating_id FROM user_relation WHERE relating_id = u.id AND related_id = ?)
 		const data = await pool.query(query, [authUserId, authUserId, userId, limit, offset, userId])
@@ -184,15 +191,15 @@ exports.getUserFollowing = async (userId, authUserId, limit, offset) => {
 									LEFT JOIN user u ON u.id = ur.relating_id
 									LEFT JOIN person p ON p.user_id = u.id
 									LEFT JOIN (
-										SELECT * FROM user_relation WHERE related_id = ?
+										SELECT * FROM user_relation WHERE related_id = ? AND type = 'follow'
 									) following ON following.relating_id = u.id
-									WHERE ur.related_id = ?
+									WHERE ur.related_id = ? AND ur.type = 'follow'
 									ORDER BY p.first_name ASC, p.last_name ASC LIMIT ? OFFSET ?;
 									
 									SELECT COUNT(*) as total_count FROM user_relation ur
 									LEFT JOIN user u ON u.id = ur.relating_id
 									LEFT JOIN person p ON p.user_id = u.id
-									WHERE ur.related_id = ?
+									WHERE ur.related_id = ? AND ur.type = 'follow'
 									ORDER BY p.first_name ASC, p.last_name ASC;`
 		// AND u.id NOT IN ( SELECT related_id FROM user_relation WHERE relating_id = ? AND related_id = u.id )
 		const data = await pool.query(query, [authUserId, authUserId, userId, limit, offset, userId])
@@ -210,18 +217,20 @@ exports.getUserFriends = async (userId, authUserId, limit, offset) => {
 									LEFT JOIN user u ON u.id = ur.relating_id
 									LEFT JOIN person p ON p.user_id = u.id
 									LEFT JOIN (
-										SELECT * FROM user_relation WHERE related_id = ?
+										SELECT * FROM user_relation WHERE related_id = ? AND type = 'follow'
 									) following ON following.relating_id = u.id
-									WHERE ur.related_id = ? AND u.id IN (
-										SELECT related_id FROM user_relation WHERE relating_id = ? AND related_id = u.id
+									WHERE ur.related_id = ? AND ur.type = 'follow' AND u.id IN (
+										SELECT related_id FROM user_relation
+										WHERE relating_id = ? AND related_id = u.id AND type = 'follow'
 									)
 									ORDER BY p.first_name ASC, p.last_name ASC LIMIT ? OFFSET ?;
 									
 									SELECT COUNT(*) as total_count FROM user_relation ur
 									LEFT JOIN user u ON u.id = ur.relating_id
 									LEFT JOIN person p ON p.user_id = u.id
-									WHERE ur.related_id = ? AND u.id IN (
-										SELECT related_id FROM user_relation WHERE relating_id = ? AND related_id = u.id
+									WHERE ur.related_id = ? AND ur.type = 'follow' AND u.id IN (
+										SELECT related_id FROM user_relation
+										WHERE relating_id = ? AND related_id = u.id AND type = 'follow'
 									)
 									ORDER BY p.first_name ASC, p.last_name ASC;`
 		const data = await pool.query(query, [authUserId, authUserId, userId, userId, limit, offset, userId, userId])
@@ -238,10 +247,10 @@ exports.searchUserFollower = async (userId, authUserId, keyword, limit, offset) 
 										IF(u.id = ?, 1, 0) as is_me FROM person p
 									LEFT JOIN user u ON p.user_id = u.id
 									LEFT JOIN (
-										SELECT * FROM user_relation WHERE related_id = ?
+										SELECT * FROM user_relation WHERE related_id = ? AND type = 'follow'
 									) following ON following.relating_id = u.id
 									WHERE (p.first_name LIKE '%${keyword}%' OR p.last_name LIKE '%${keyword}%' OR u.bib_number = ?) AND u.id IN (
-										SELECT related_id FROM user_relation WHERE relating_id = ?
+										SELECT related_id FROM user_relation WHERE relating_id = ? AND type = 'follow'
 									)
 									ORDER BY p.first_name ASC, p.last_name ASC LIMIT ? OFFSET ?;`
 		const data = await pool.query(query, [authUserId, authUserId, keyword, userId, limit, offset])
@@ -258,10 +267,10 @@ exports.searchUserFollowing = async (userId, authUserId, keyword, limit, offset)
 										IF(u.id = ?, 1, 0) as is_me FROM person p
 									LEFT JOIN user u ON p.user_id = u.id
 									LEFT JOIN (
-										SELECT * FROM user_relation WHERE related_id = ?
+										SELECT * FROM user_relation WHERE related_id = ? AND type = 'follow'
 									) following ON following.relating_id = u.id
 									WHERE (p.first_name LIKE '%${keyword}%' OR p.last_name LIKE '%${keyword}%' OR u.bib_number = ?) AND u.id IN (
-										SELECT relating_id FROM user_relation WHERE related_id = ?
+										SELECT relating_id FROM user_relation WHERE related_id = ? AND type = 'follow'
 									)
 									ORDER BY p.first_name ASC, p.last_name ASC LIMIT ? OFFSET ?;`
 		const data = await pool.query(query, [authUserId, authUserId, keyword, userId, limit, offset])
@@ -279,10 +288,11 @@ exports.searchUserFriend = async (userId, authUserId, keyword, limit, offset) =>
 									LEFT JOIN user u ON u.id = ur.relating_id
 									LEFT JOIN person p ON p.user_id = u.id
 									LEFT JOIN (
-										SELECT * FROM user_relation WHERE related_id = ?
+										SELECT * FROM user_relation WHERE related_id = ? AND type = 'follow'
 									) following ON following.relating_id = u.id
-									WHERE ur.related_id = ? AND ur.relating_id IN (
-										SELECT related_id FROM user_relation WHERE relating_id = ? AND related_id = u.id
+									WHERE ur.related_id = ? AND ur.type = 'follow' AND ur.relating_id IN (
+										SELECT related_id FROM user_relation
+										WHERE relating_id = ? AND related_id = u.id AND type = 'follow'
 									) AND (p.first_name LIKE '%${keyword}%' OR p.last_name LIKE '%${keyword}%' OR u.bib_number = ?)
 									ORDER BY p.first_name ASC, p.last_name ASC LIMIT ? OFFSET ?;`
 		const data = await pool.query(query, [authUserId, authUserId, userId, userId, keyword, limit, offset])
@@ -304,7 +314,7 @@ exports.searchUser = async (authUserId, keyword, limit, offset) => {
 										IF(u.id = ?, 1,0) as is_me FROM person p
 									LEFT JOIN user u ON p.user_id = u.id
 									LEFT JOIN (
-										SELECT * FROM user_relation WHERE related_id = ?
+										SELECT * FROM user_relation WHERE related_id = ? AND type = 'follow'
 									) ur ON ur.relating_id = u.id
 									WHERE u.role = 'user' AND (first_name LIKE '%${keyword}%' OR last_name LIKE '%${keyword}%' OR bib_number = ?)
 									ORDER BY p.first_name ASC, p.last_name ASC LIMIT ? OFFSET ?;`
@@ -356,9 +366,9 @@ const getFriendsRanking = async (authUserId, limit, offset, filters) => {
 									WHERE (
 										u.id = @user_id OR (
 											u.id IN (
-												SELECT related_id FROM user_relation WHERE relating_id = @user_id
+												SELECT related_id FROM user_relation WHERE relating_id = @user_id AND type = 'follow'
 											) AND u.id IN (
-												SELECT relating_id FROM user_relation WHERE related_id = @user_id
+												SELECT relating_id FROM user_relation WHERE related_id = @user_id AND type = 'follow'
 											)
 										)
 									) ${filter}
@@ -373,9 +383,9 @@ const getFriendsRanking = async (authUserId, limit, offset, filters) => {
 										WHERE (
 											u.id = @user_id OR (
 												u.id IN (
-													SELECT related_id FROM user_relation WHERE relating_id = @user_id
+													SELECT related_id FROM user_relation WHERE relating_id = @user_id AND type = 'follow'
 												) AND u.id IN (
-													SELECT relating_id FROM user_relation WHERE related_id = @user_id
+													SELECT relating_id FROM user_relation WHERE related_id = @user_id AND type = 'follow'
 												)
 											)
 										) ${filter}
@@ -388,10 +398,10 @@ const getFriendsRanking = async (authUserId, limit, offset, filters) => {
 	}
 }
 
-const getUserRelation = async (followerId, userId) => {
+const getUserRelation = async (followerId, userId, type) => {
 	try {
-		const query = 'SELECT * FROM user_relation WHERE related_id = ? AND relating_id = ?'
-		const data = await pool.query(query, [followerId, userId])
+		const query = 'SELECT * FROM user_relation WHERE related_id = ? AND relating_id = ? AND type = ?'
+		const data = await pool.query(query, [followerId, userId, type])
 		return { status: 200, data }
 	} catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }

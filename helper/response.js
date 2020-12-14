@@ -71,7 +71,7 @@ module.exports = (field = '', field2 = '') => Object.freeze({
   USER_FOLLOWED_SUCCESSFUL: { message: 'User followed successfully.', status: 200 },
   USER_ALREADY_FOLLOWED: { message: 'You are already following this user.', status: 409 },
   ERROR_FOLLOWING_SELF: { message: 'Cannot follow user.', status: 500 },
-  ERROR_NOT_FOLLOWED: { message: 'You are not following this user or user does not exist.', status: 404 },
+  ERROR_NOT_FOLLOWED: { message: 'You are not following this user.', status: 400 },
   USER_UNFOLLOWED_SUCCESSFUL: { message: 'User unfollowed successfully.', status: 200 },
   ERROR_UNFOLLOWING_SELF: { message: 'Cannot unfollow user.', status: 500 },
   INVALID_LOG_TYPE: { field, message: 'Invalid log type or log type is not defined.' },

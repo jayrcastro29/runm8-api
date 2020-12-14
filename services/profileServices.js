@@ -12,10 +12,12 @@ exports.getProfile = async (userId) => {
                   LEFT JOIN person p ON p.user_id = u.id
                   LEFT JOIN address a ON a.user_id = u.id
                   LEFT JOIN (
-										SELECT COUNT(*) as count, related_id FROM user_relation GROUP BY related_id
+                    SELECT COUNT(*) as count, related_id FROM user_relation
+                    WHERE type = 'follow' GROUP BY related_id
                   ) f ON f.related_id = u.id
                   LEFT JOIN (
-										SELECT COUNT(*) as count, relating_id FROM user_relation GROUP BY relating_id
+                    SELECT COUNT(*) as count, relating_id FROM user_relation
+                    WHERE type = 'follow' GROUP BY relating_id
 									) fl ON fl.relating_id = u.id
                   WHERE u.id = ?`
     const data = await pool.query(query, [userId])
@@ -110,13 +112,15 @@ exports.getUserProfile = async (authUserId, userId) => {
                   LEFT JOIN person p ON p.user_id = u.id
                   LEFT JOIN address a ON a.user_id = u.id
                   LEFT JOIN (
-										SELECT * FROM user_relation WHERE related_id = ?
+										SELECT * FROM user_relation WHERE related_id = ? AND type = 'follow'
                   ) ur ON ur.relating_id = u.id
                   LEFT JOIN (
-										SELECT COUNT(*) as count, related_id FROM user_relation GROUP BY related_id
+                    SELECT COUNT(*) as count, related_id FROM user_relation
+                    WHERE type = 'follow' GROUP BY related_id
                   ) f ON f.related_id = u.id
                   LEFT JOIN (
-										SELECT COUNT(*) as count, relating_id FROM user_relation GROUP BY relating_id
+                    SELECT COUNT(*) as count, relating_id FROM user_relation
+                    WHERE type = 'follow' GROUP BY relating_id
 									) fl ON fl.relating_id = u.id
                   WHERE u.id = ?`
     const data = await pool.query(query, [authUserId, userId])

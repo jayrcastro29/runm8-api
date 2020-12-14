@@ -218,7 +218,7 @@ const getFriendsMelogs = async (authUserId, limit, offset, type) => {
                   WHERE al.is_public = 1 AND (
                     al.user_id = @auth_user 
                     OR al.user_id IN (
-                      SELECT relating_id FROM user_relation WHERE related_id = @auth_user
+                      SELECT relating_id FROM user_relation WHERE related_id = @auth_user AND type = 'follow'
                     )
                   )
                   ${filter}

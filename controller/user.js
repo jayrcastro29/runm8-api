@@ -22,7 +22,7 @@ exports.getMyRanking = async (req, res) => {
 }
 
 exports.followUser = async (req, res) => {
-  const userRelation = new UserRelation({ related_id: req.currentUser.id, relating_id: req.params.user_id })
+  const userRelation = new UserRelation({ related_id: req.currentUser.id, relating_id: req.params.user_id, type: 'follow' })
   if(userRelation.error.length > 0) return res.status(422).send({ status: 422, error: userRelation.error })
 
   delete userRelation.error;
