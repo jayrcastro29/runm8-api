@@ -49,17 +49,26 @@ exports.getRaces = async (userId) => {
 
 exports.getEventParticipants = async (authUserId, eventId, limit, offset) => {
 	try {
-		const query = `SELECT u.id, u.bib_number, p.first_name, p.last_name, p.avatar_url,
+		const query = `SET @authUser:= ?;
+									SELECT u.id, u.bib_number, p.first_name, p.last_name, p.avatar_url,
 										IF(following.relating_id IS NOT NULL, 1, 0) as is_following,
-										IF(u.id = ?, 1, 0) as is_me FROM event_registration er
+										IF(u.id = @authUser, 1, 0) as is_me FROM event_registration er
 									LEFT JOIN user u ON u.id = er.user_id
 									LEFT JOIN person p ON p.user_id = er.user_id
 									LEFT JOIN (
-										SELECT * FROM user_relation WHERE related_id = ? AND type = 'follow'
+										SELECT * FROM user_relation WHERE related_id = @authUser AND type = 'follow'
 									) following ON following.relating_id = u.id
-									WHERE er.event_id = ? AND er.is_registered = 1 ORDER BY er.created_at DESC LIMIT ? OFFSET ?`
-		const data = await pool.query(query, [authUserId, authUserId, eventId, limit, offset])
-		return { data, count: data.length, status: 200 }
+									WHERE er.event_id = ? AND er.is_registered = 1
+									AND u.id NOT IN (
+										SELECT related_id FROM user_relation
+										WHERE relating_id = @authUser AND type = 'block'
+									) AND u.id NOT IN (
+										SELECT relating_id FROM user_relation
+										WHERE related_id = @authUser AND type = 'block'
+									)
+									ORDER BY er.created_at DESC LIMIT ? OFFSET ?`
+		const data = await pool.query(query, [authUserId, eventId, limit, offset])
+		return { data: data[1], count: data[1].length, status: 200 }
 	} catch (error) {
 		return { error: { message: error.sqlMessage, status: 500 } }
 	}
@@ -67,18 +76,26 @@ exports.getEventParticipants = async (authUserId, eventId, limit, offset) => {
 
 exports.searchEventParticipants = async (authUserId, eventId, limit, offset, keyword) => {
 	try {
-		const query = `SELECT u.id, u.bib_number, p.first_name, p.last_name, p.avatar_url,
+		const query = `SET @authUser:= ?;
+									SELECT u.id, u.bib_number, p.first_name, p.last_name, p.avatar_url,
 										IF(following.relating_id IS NOT NULL, 1, 0) as is_following,
-										IF(u.id = ?, 1, 0) as is_me FROM event_registration er
+										IF(u.id = @authUser, 1, 0) as is_me FROM event_registration er
 									LEFT JOIN user u ON u.id = er.user_id
 									LEFT JOIN person p ON p.user_id = er.user_id
 									LEFT JOIN (
-										SELECT * FROM user_relation WHERE related_id = ? AND type = 'follow'
+										SELECT * FROM user_relation WHERE related_id = @authUser AND type = 'follow'
 									) following ON following.relating_id = u.id
-									WHERE (p.first_name LIKE '%${keyword}%' OR p.last_name LIKE '%${keyword}%' OR u.bib_number = ?) AND
-										er.event_id = ? AND er.is_registered = 1 ORDER BY er.created_at DESC LIMIT ? OFFSET ?`
-		const data = await pool.query(query, [authUserId, authUserId, keyword, eventId, limit, offset])
-		return { data, count: data.length, status: 200 }
+									WHERE (p.first_name LIKE '%${keyword}%' OR p.last_name LIKE '%${keyword}%' OR u.bib_number = ?)
+									AND er.event_id = ? AND er.is_registered = 1
+									AND u.id NOT IN (
+										SELECT related_id FROM user_relation
+										WHERE relating_id = @authUser AND type = 'block'
+									) AND u.id NOT IN (
+										SELECT relating_id FROM user_relation
+										WHERE related_id = @authUser AND type = 'block'
+									) ORDER BY er.created_at DESC LIMIT ? OFFSET ?`
+		const data = await pool.query(query, [authUserId, keyword, eventId, limit, offset])
+		return { data: data[1], count: data[1].length, status: 200 }
 	} catch (error) {
 		return { error: { message: error.sqlMessage, status: 500 } }
 	}

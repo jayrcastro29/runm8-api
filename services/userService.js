@@ -319,8 +319,11 @@ exports.searchUser = async (authUserId, keyword, limit, offset) => {
 										SELECT * FROM user_relation WHERE related_id = @authUser AND type = 'follow'
 									) ur ON ur.relating_id = u.id
 									WHERE u.role = 'user' AND u.id NOT IN (
+										SELECT related_id FROM user_relation
+										WHERE relating_id = @authUser AND type = 'block'
+									) AND u.id NOT IN (
 										SELECT relating_id FROM user_relation
-										WHERE (relating_id = @authUser OR related_id = @authUser) AND type = 'block'
+										WHERE related_id = @authUser AND type = 'block'
 									)
 									AND (first_name LIKE '%${keyword}%' OR last_name LIKE '%${keyword}%' OR bib_number = ?)
 									ORDER BY p.first_name ASC, p.last_name ASC LIMIT ? OFFSET ?;`
