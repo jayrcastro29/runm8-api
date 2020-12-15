@@ -45,7 +45,7 @@ exports.getMyFollowers = async (userId, limit, offset) => {
 									LEFT JOIN (
 										SELECT * FROM user_relation WHERE related_id = ? AND type = 'follow'
 									) following ON following.relating_id = u.id
-                  WHERE ur.relating_id = ?
+                  WHERE ur.relating_id = ? AND ur.type = 'follow'
 									ORDER BY p.first_name ASC, p.last_name ASC LIMIT ? OFFSET ?;
 
 									SELECT COUNT(*) as total_count FROM user_relation ur
@@ -87,7 +87,7 @@ exports.getMyFriends = async (userId, limit, offset) => {
 		const query = `SELECT u.id, u.bib_number, p.first_name, p.last_name, p.avatar_url FROM user_relation ur
 									LEFT JOIN user u ON u.id = ur.relating_id
 									LEFT JOIN person p ON p.user_id = u.id
-									WHERE ur.related_id = ? AND u.id IN (
+									WHERE ur.related_id = ? AND type = 'follow' AND u.id IN (
 										SELECT related_id FROM user_relation
 										WHERE relating_id = ? AND related_id = u.id AND type = 'follow'
 									)
@@ -96,7 +96,7 @@ exports.getMyFriends = async (userId, limit, offset) => {
 									SELECT COUNT(*) as total_count FROM user_relation ur
 									LEFT JOIN user u ON u.id = ur.relating_id
 									LEFT JOIN person p ON p.user_id = u.id
-									WHERE ur.related_id = ? AND u.id IN (
+									WHERE ur.related_id = ? AND type = 'follow' AND u.id IN (
 										SELECT related_id FROM user_relation
 										WHERE relating_id = ? AND related_id = u.id AND type = 'follow'
 									)
