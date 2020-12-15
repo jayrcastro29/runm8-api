@@ -20,7 +20,8 @@ const ProfilePresenter = function (data)  {
     last_login_date: data.last_login_date,
     followers: data.followers,
     following: data.following,
-    is_following: data.is_following
+    is_following: data.is_following,
+    blocked: data.blocked
   },
   this.status = 200
 }

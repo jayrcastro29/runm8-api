@@ -107,12 +107,14 @@ exports.getVouchers = async (userId, limit, offset) => {
 
 exports.getUserProfile = async (authUserId, userId) => {
   try {
-    const query = `SELECT u.*, p.*, a.*, IF(ur.relating_id IS NOT NULL, 1, 0) as is_following,
-                  COALESCE(f.count, 0) as following, COALESCE(fl.count, 0) as followers FROM user u
+    const query = `SET @authUser:= ?, @otherUser = ?;
+                  SELECT u.*, p.*, a.*, IF(ur.relating_id IS NOT NULL, 1, 0) as is_following,
+                  COALESCE(f.count, 0) as following, COALESCE(fl.count, 0) as followers,
+                  IF(bl.related_id IS NOT NULL OR bl.relating_id IS NOT NULL, 1, 0) as blocked FROM user u
                   LEFT JOIN person p ON p.user_id = u.id
                   LEFT JOIN address a ON a.user_id = u.id
                   LEFT JOIN (
-										SELECT * FROM user_relation WHERE related_id = ? AND type = 'follow'
+										SELECT * FROM user_relation WHERE related_id = @authUser AND type = 'follow'
                   ) ur ON ur.relating_id = u.id
                   LEFT JOIN (
                     SELECT COUNT(*) as count, related_id FROM user_relation
@@ -121,11 +123,16 @@ exports.getUserProfile = async (authUserId, userId) => {
                   LEFT JOIN (
                     SELECT COUNT(*) as count, relating_id FROM user_relation
                     WHERE type = 'follow' GROUP BY relating_id
-									) fl ON fl.relating_id = u.id
-                  WHERE u.id = ?`
+                  ) fl ON fl.relating_id = u.id
+                  LEFT JOIN (
+                    SELECT relating_id, related_id FROM user_relation
+                    WHERE type = 'block' AND ((relating_id = @authUser AND related_id = @otherUser)
+                      OR (relating_id = @otherUser AND related_id = @authUser))
+                  ) bl ON bl.relating_id = u.id OR bl.related_id = u.id
+                  WHERE u.id = @otherUser;`
     const data = await pool.query(query, [authUserId, userId])
-    if(data.length == 0) return { error: responseMsg('Profile').NOT_EXIST }
-    return { status: 200, data: data[0] }
+    if(data[1].length == 0) return { error: responseMsg('Profile').NOT_EXIST }
+    return { status: 200, data: data[1][0] }
   } catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
   }
