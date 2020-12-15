@@ -145,7 +145,7 @@ exports.getEventRegistrationDetails = async (authUserId, eventRegId) => {
 	const category = await getEventRegistrationCategory(eventRegId);
   if(images.error) return images;
 
-	const entitlements = await getEventRegistrationEntitlements(eventRegId)
+	const entitlements = await getRegistrationEntitlements(eventRegId)
   if(entitlements.error) return entitlements;
 
 	const package = await getEventRegistrationPackage(eventRegId);
@@ -183,6 +183,31 @@ exports.uploadPaymentProof = async (payment, currentProof) => {
   return responseMsg().PAYMENT_PROOF_CREATED_SUCCESSFULLY
 }
 
+exports.getPaysum = async (authUserId, eventId) => {
+	const regDetails = await getRegistrationDetails(authUserId, eventId)
+	if(regDetails.error) return regDetails;
+
+	let eventRegId = regDetails.data.id;
+	const currentProof = await this.getEventPaymentProof(eventRegId)
+  if(currentProof.error){
+    if(currentProof.error.status === 500) return currentProof
+		currentProof.data = []
+		delete currentProof.error;
+  }
+
+  const entitlements = await getRegistrationEntitlements(eventRegId);
+  if(entitlements.error) return entitlements
+
+	return {
+		data: {
+			...regDetails.data,
+			entitlements: entitlements.data,
+			payment_proof: currentProof.data
+		},
+		status: 200
+	}
+}
+
 const getEventRegistrationCategory = async (eventRegId) => {
 	try {
 		const query = `SELECT ec.* FROM event_registration er LEFT JOIN event_category ec
@@ -195,7 +220,7 @@ const getEventRegistrationCategory = async (eventRegId) => {
 	}
 }
 
-const getEventRegistrationEntitlements = async (eventRegId) => {
+const getRegistrationEntitlements = async (eventRegId) => {
 	try {
 		const query = `SELECT e.name, pr.id, pr.reward_id, pr.attributes FROM event_registration er
 									LEFT JOIN participant p ON p.event_registration_id = er.id
@@ -295,13 +320,13 @@ const getRaceEventImages = async (races, tempRaces = []) => {
   return tempRaces
 }
 
-exports.getActiveEventPendingRegistration = async (eventRegId) => {
+exports.getPendingEventRegistration = async (authUserId, eventId) => {
 	try{
 		const query = `SELECT er.* FROM event_registration er
 									LEFT JOIN event e ON e.id = er.event_id
-									WHERE er.is_registered = 0 AND er.id = ?
+									WHERE er.is_registered = 0 AND er.user_id = ? AND er.event_id = ?
 									AND UTC_TIMESTAMP() >= e.reg_start_date AND UTC_TIMESTAMP() <= e.reg_end_date;`
-		const data = await pool.query(query, [eventRegId])
+		const data = await pool.query(query, [authUserId, eventId])
 		if(data.length === 0) return { error: responseMsg('Event registration').NOT_EXIST }
 		return { status: 200, data: data[0] }
 	}catch(error){
@@ -309,13 +334,12 @@ exports.getActiveEventPendingRegistration = async (eventRegId) => {
 	}
 }
 
-exports.getActiveEventPayment = async (eventRegId) => {
+exports.getEventPaymentProof = async (eventRegId) => {
 	try{
 		const query = `SELECT pp.* FROM payment_proof pp
 									LEFT JOIN event_registration er ON er.id = pp.event_registration_id
 									LEFT JOIN event e ON e.id = er.event_id
-									WHERE er.is_registered = 0 AND er.id = ?
-									AND UTC_TIMESTAMP() >= e.reg_start_date AND UTC_TIMESTAMP() <= e.reg_end_date;`
+									WHERE er.is_registered = 0 AND er.id = ?`
 		const data = await pool.query(query, [eventRegId])
 		if(data.length === 0) return { error: responseMsg('Payment proof').NOT_EXIST }
 		return { status: 200, data: data[0] }
@@ -343,4 +367,21 @@ const onPaymentProofError = async (url, error) => {
 	const delImgRes = await imageService.delete(delSrc)
 	if(delImgRes.error) return delImgRes
 	return error
+}
+
+const getRegistrationDetails = async (authUserId, eventId) => {
+	try {
+		const query = `SELECT er.id, er.registration_number, e.title, ep.name, ec.distance,
+										p.registration_fee, p.discount, p.total_fee FROM event_registration er
+									LEFT JOIN event e ON e.id = er.event_id
+									LEFT JOIN event_category ec ON ec.id = er.event_category_id
+									LEFT JOIN event_package ep ON ep.id = er.event_package_id
+									LEFT JOIN payment_detail p ON p.event_registration_id = er.id
+									WHERE er.user_id = ? AND er.event_id = ?;`
+		const data = await pool.query(query, [authUserId, eventId])
+		if(data.length === 0) return { error: responseMsg('Registration summary').NOT_EXIST }
+		return { data: data[0], status: 200 }
+	} catch (error) {
+		return { error: { message: error.sqlMessage, status: 500 } }
+	}
 }

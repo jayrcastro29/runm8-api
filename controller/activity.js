@@ -105,22 +105,32 @@ exports.getEventRegistrationDetails = async (req, res) => {
 }
 
 exports.uploadPaymentProof = async (req, res) => {
-  let { registration_id } = req.params;
+  let { event_id } = req.params;
   let authUserId = req.currentUser.id;
 
-  const regData = await eventRegService.getActiveEventPendingRegistration(registration_id)
+  const regData = await eventRegService.getPendingEventRegistration(authUserId, event_id)
   if(regData.error) return res.status(regData.error.status).send(regData)
 
-	const currentProof = await eventRegService.getActiveEventPayment(registration_id)
+  let eventRegId = regData.data.id;
+  const currentProof = await eventRegService.getEventPaymentProof(eventRegId)
   if(currentProof.error && currentProof.error.status === 500) return res.status(500).send(currentProof)
   if(currentProof.data && !currentProof.data.is_rejected) return res.status(422).send(responseMsg().PENDING_PAYMENT_PROOF)
 
-  const proof = await setParams(req.body, authUserId, registration_id);
+  const proof = await setParams(req.body, authUserId, eventRegId);
   if(proof.error) return res.status(proof.status).send(proof) 
 
   const upload = await eventRegService.uploadPaymentProof(proof, currentProof);
   if(upload.error) return res.status(upload.error.status).send({ error: image.error, status: 422 })
   res.send(upload)
+}
+
+exports.getPaysum = async (req, res) => {
+  let { event_id } = req.params;
+  let authUserId = req.currentUser.id;
+
+  const regData = await eventRegService.getPaysum(authUserId, event_id)
+  if(regData.error) return res.status(regData.error.status).send(regData)
+  res.send(regData)
 }
 
 const createRaceSprintsRelation = async ({ user_id, id }) => {

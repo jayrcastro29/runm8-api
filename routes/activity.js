@@ -19,7 +19,9 @@ module.exports = (() => {
 
   route.get('/event_registration/:registration_id', isAuth.authenticated, isAuth.authorized(['user']), activity.getEventRegistrationDetails )
 
-  route.post('/event_registration/:registration_id', isAuth.authenticated, isAuth.authorized(['user']), activity.uploadPaymentProof )
+  route.post('/event_registration/:event_id/payment', isAuth.authenticated, isAuth.authorized(['user']), activity.uploadPaymentProof )
+
+  route.get('/event_registration/:event_id/payment', isAuth.authenticated, isAuth.authorized(['user']), activity.getPaysum )
 
   return route;
 })();

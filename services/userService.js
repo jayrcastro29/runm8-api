@@ -403,7 +403,6 @@ const getGlobalRanking = async (userId, limit, offset, filters) => {
 		const data = await pool.query(query, [userId, limit, offset])
 		return { status: 200, my_rank: data[2][0], data: data[1], count: data[1].length }
   }catch(error){
-		console.log(error)
     return { error: { message: error.sqlMessage, status: 500 } }
   }
 }
