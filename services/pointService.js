@@ -24,7 +24,7 @@ exports.checkRunningPoint = async (sprint) => {
 
   let currentDistance = userStat.data.total_distance;
   let lastDistance = 0;  // initialize last distance
-  let rewardPoint = new RunningPoint({}).point // initialize point
+  let rewardPoint = 1;
   const runningPoint = await getRunningPoint(authUserId);
   if(runningPoint.error){
     if(runningPoint.error.status === 500) return runningPoint;
@@ -32,7 +32,6 @@ exports.checkRunningPoint = async (sprint) => {
     if(runningPtRes.error) return runningPtRes
   }else{
     lastDistance = runningPoint.data.last_distance
-    rewardPoint = runningPoint.data.point  
   }
 
   const earned = isPointEarned(currentDistance, lastDistance, rewardPoint);
