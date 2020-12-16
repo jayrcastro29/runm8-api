@@ -13,13 +13,12 @@ const s3 = new S3({
 
 exports.upload = async (file) => {
   try {
-    const image = await resizeImage(file.data)
-    if(image.error) return image;
     const type = file.data.split(';')[0].split(':')[1]
+    const base64Data = new Buffer.from(file.data.replace(/^data:image\/\w+;base64,/, ""), 'base64');
 
     const data = await s3.upload({
       Bucket: env.S3_BUCKET,
-      Body: image,
+      Body: base64Data,
       Key: file.key,
       ContentType: type,
       ContentEncoding: 'base64',
@@ -43,15 +42,17 @@ exports.delete = async (key) => {
   }
 }
 
-const resizeImage = async (data) => {
+const resizeImage = async (data, custom) => {
+  const preset = {
+    fit: sharp.fit.cover,
+    width: 512,
+    height: 512
+  }
+  let options = custom || preset
   const base64Data = new Buffer.from(data.replace(/^data:image\/\w+;base64,/, ""), 'base64');
   try {
     return await sharp(base64Data)
-      .resize({
-        fit: sharp.fit.cover,
-        width: 512,
-        height: 512
-      })
+      .resize(options)
       .toBuffer()
   } catch (error) {
 		return { error: { message: error.message, status: 500 } }
