@@ -388,7 +388,7 @@ const onPaymentProofError = async (url, error) => {
 
 const getRegistrationDetails = async (authUserId, eventId) => {
 	try {
-		const query = `SELECT er.id, er.registration_number, e.title, ep.name, ec.distance,
+		const query = `SELECT er.id, er.is_registered, er.registration_number, e.title, ep.name, ec.distance,
 										p.registration_fee, p.discount, p.total_fee FROM event_registration er
 									LEFT JOIN event e ON e.id = er.event_id
 									LEFT JOIN event_category ec ON ec.id = er.event_category_id
