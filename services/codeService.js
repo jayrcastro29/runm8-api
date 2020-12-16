@@ -13,10 +13,11 @@ exports.sendEmailCode = async (user) => {
   let code = await saveVerificationCode(verificationCode)
   if(code.error) return code;
 
-  let mail = { //monkey patch
+  let mail = {
     receiver: user.email,
     subject: 'Email Verification',
-    text_body: `Verification code: ${code}`
+    templatePath: 'html-email/emails/registration.html',
+    replacements: { code }
   }
 
   const emailRes = await emailService.sendEmail(mail)

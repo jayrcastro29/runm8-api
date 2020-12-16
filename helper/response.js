@@ -27,7 +27,7 @@ module.exports = (field = '', field2 = '') => Object.freeze({
   INVALID_CODE: { message: 'Invalid verification code.', status: 422 },
   EXPIRED_CODE: { message: 'Verification code is already expired.', status: 422 },
   VERIFICATION_ERROR: { message: 'A problem occured while verifying user account. Please try again later.', status: 500 },
-  VERIFICATION_SUCCESSFUL: { message: 'User account is verified successfuly.', status: 200 },
+  VERIFICATION_SUCCESSFUL: { message: 'User account is verified successfully.', status: 200 },
   PROFILE_UPDATE_ERROR: { message: 'A problem occured while updating user profile. Please try again later.', status: 500 },
   PROFILE_UPDATE_SUCCESSFUL: { message: 'User profile is updated successfully.', status: 200 },
   PROFILE_NOTHING_TO_UPDATE: { message: 'User profile not updated. No fields to update.', status: 200 },
