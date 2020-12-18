@@ -53,11 +53,11 @@ exports.sendResetPwCode = async (user) => {
 
   let code = await saveVerificationCode(pwCode)
   if(code.error) return code;
-  let mail = { //monkey patch
-    receiver: user.email,
+  let mail = {
+    receiver: 'simplejayr29@gmail.com',
     subject: 'Reset Password Verification',
-    text_body: `Verification code: ${code}
-                Please note that code will expire after 5 minutes.`
+    templatePath: 'html-email/emails/reset_password.html',
+    replacements: { code }
   }
 
   const emailRes = await emailService.sendEmail(mail)
