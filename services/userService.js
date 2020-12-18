@@ -12,6 +12,10 @@ exports.followUser = async (userRelation) => {
 	if(isBlocked.error) return isBlocked;
 	if(isBlocked.data.length > 0) return responseMsg().CANNOT_FOLLOW_USER
 
+	const hasBlocked = await getUserRelation(relating_id, related_id, 'block');
+	if(hasBlocked.error) return hasBlocked;
+	if(hasBlocked.data.length > 0) return responseMsg().CANNOT_FOLLOW_USER
+
 	const isFollowed = await getUserRelation(related_id, relating_id, 'follow');
 	if(isFollowed.error) return isFollowed;
 	if(isFollowed.data.length > 0) return responseMsg().USER_ALREADY_FOLLOWED
@@ -469,10 +473,10 @@ const getFriendsRanking = async (authUserId, limit, offset, filters) => {
 	}
 }
 
-const getUserRelation = async (followerId, userId, type)  => {
+const getUserRelation = async (related, relating, type)  => {
 	try {
 		const query = 'SELECT * FROM user_relation WHERE related_id = ? AND relating_id = ? AND type = ?'
-		const data = await pool.query(query, [followerId, userId, type])
+		const data = await pool.query(query, [related, relating, type])
 		return { status: 200, data }
 	} catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
