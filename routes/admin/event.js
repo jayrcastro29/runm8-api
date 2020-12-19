@@ -4,6 +4,7 @@ const isAuth = require('../../services/isAuth')
 const event = require('../../controller/admin/event')
 const category = require('../../controller/admin/category')
 const entitlement = require('../../controller/admin/entitlement')
+const participant = require('../../controller/admin/participant')
 
 module.exports = (() => {
 
@@ -16,6 +17,8 @@ module.exports = (() => {
   route.put('/:event_id/activate', isAuth.authenticated, isAuth.authorized(['admin']), event.activateEvent )
 
   route.put('/:registration_number/activation', isAuth.authenticated, isAuth.authorized(['admin']), event.activateUserRegistration )
+
+  route.get('/:event_id/participants', isAuth.authenticated, isAuth.authorized(['admin']), participant.getParticipants )
 
   return route;
 })();
