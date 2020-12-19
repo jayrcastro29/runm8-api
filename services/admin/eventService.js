@@ -13,15 +13,16 @@ exports.createEvent = async (event, relations) => {
   return responseMsg().EVENT_CREATED_SUCCESSFUL
 }
 
-exports.activateUserRegistration = async (regId) => {
-	const regData = await getUserRegistrationByRegNumber(regId.toUpperCase())
-	if(regData.error) return regData;
-	if(regData.is_registered === 1) return responseMsg().REGISTRATION_ALREADY_ACTIVATED
+exports.activateUserRegistration = async (regNumber) => {
+	const regData = await getUserRegistrationByRegNumber(regNumber.toUpperCase())
+  if(regData.error) return regData;
+  
+  let { user_id, event_id, title, is_registered } = regData.data;
+	if(is_registered === 1) return responseMsg().REGISTRATION_ALREADY_ACTIVATED
 
-  const updateRes = await helperService.updateByField('event_registration', { is_registered: 1 }, 'registration_number', regId)
+  const updateRes = await helperService.updateByField('event_registration', { is_registered: 1 }, 'registration_number', regNumber)
   if(updateRes.error) return updateRes;
 
-  let { user_id, event_id, title } = regData.data;
   const logRes = await activityService.createJoinEventLog(user_id, { id: event_id, title }, );
   if(logRes.error) return logRes;
 
@@ -38,6 +39,19 @@ exports.getEventById = async (eventId) => {
   }catch(error){
     return { error: { message: error.sqlMessage, status: 500 } }
   }
+}
+
+exports.rejectParticipantProof = async (regNumber) => {
+  const regData = await getUserRegistrationByRegNumber(regNumber.toUpperCase())
+  if(regData.error) return regData;
+
+  let { id, is_registered } = regData.data;
+	if(is_registered === 1) return responseMsg().REGISTRATION_ALREADY_ACTIVATED
+
+  const updateRes = await helperService.updateByField('payment_proof', { is_rejected: 1 }, 'event_registration_id', id)
+  if(updateRes.error) return updateRes;
+
+  return responseMsg().PAYMENT_PROOF_REJECTED
 }
 
 const deleteEventOnError = async (id, error) => {
@@ -60,8 +74,10 @@ const createEvent = async (event, packages) => {
 
 const getUserRegistrationByRegNumber = async (regId) => {
 	try{
-		const query = `SELECT * FROM event e LEFT JOIN event_registration er ON er.event_id = e.id
-                  WHERE er.registration_number = ? AND UTC_TIMESTAMP() >= e.reg_start_date AND UTC_TIMESTAMP() < e.reg_end_date`
+    const query = `SELECT er.*, e.title FROM event_registration er
+                  LEFT JOIN event e ON er.event_id = e.id
+                  WHERE er.registration_number = ?
+                  `
 		const data = await pool.query(query, [regId])
 		if(data.length === 0){
 			return { error: responseMsg('User event registration').NOT_EXIST }
