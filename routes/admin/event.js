@@ -20,5 +20,7 @@ module.exports = (() => {
 
   route.get('/:event_id/participants', isAuth.authenticated, isAuth.authorized(['admin']), participant.getParticipants )
 
+  route.get('/:registration_number/payment', isAuth.authenticated, isAuth.authorized(['admin']), participant.getParticipantPayment )
+  
   return route;
 })();

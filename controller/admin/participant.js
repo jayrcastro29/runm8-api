@@ -18,3 +18,16 @@ exports.getParticipants = async (req, res) => {
   const data = await participantService.getAllParticipants(event_id, filters, limit, offset)
   res.status(data.status).send(data)
 }
+
+exports.getParticipantPayment = async (req, res) => {
+  let { registration_number } = req.params;
+  const registration = await helperService.getByField('event_registration', 'registration_number', registration_number)
+  if(registration.error) return res.status(registration.error.status).send(registration)
+  
+  const proof = await helperService.getByField('payment_proof', 'event_registration_id', registration.data.id);
+  if(proof.error){
+    if(proof.error.status === 500) return res.status(proof.error.status).send(proof)
+    if(proof.error.status === 404) return res.status(200).send(responseMsg().NO_PAYMENT_PROOF)
+  }
+  res.status(proof.status).send(proof)
+}
