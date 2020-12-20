@@ -130,7 +130,7 @@ const getAllEvents = async (userId, limit, offset, filters) => {
 
   query = `SELECT e.*, COALESCE(er.is_registered, -1) as is_registered FROM event e
           LEFT JOIN event_registration er ON er.user_id = ? AND e.id = er.event_id
-          ${filter} ORDER BY created_at DESC LIMIT ? OFFSET ?`
+          ${filter} ORDER BY e.reg_start_date DESC, e.start_date DESC, er.created_at DESC, e.created_at DESC LIMIT ? OFFSET ?`
 
   try{
     const data = await pool.query(query, [userId, limit, offset])
