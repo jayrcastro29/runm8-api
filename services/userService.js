@@ -230,30 +230,37 @@ exports.getUserFollowing = async (userId, authUserId, limit, offset) => {
 
 exports.getUserFriends = async (userId, authUserId, limit, offset) => {
 	try {
-		const query = `SELECT u.id, u.bib_number, p.first_name, p.last_name, p.avatar_url,
+		const query = `SET @authUser:= ?, @otherUser:= ?;
+									SELECT u.id, u.bib_number, p.first_name, p.last_name, p.avatar_url,
 										IF(following.relating_id IS NOT NULL, 1, 0) as is_following,
-										IF(ur.relating_id = ?, 1, 0) as is_me FROM user_relation ur
+										IF(ur.relating_id = @authUser, 1, 0) as is_me FROM user_relation ur
 									LEFT JOIN user u ON u.id = ur.relating_id
 									LEFT JOIN person p ON p.user_id = u.id
 									LEFT JOIN (
-										SELECT * FROM user_relation WHERE related_id = ? AND type = 'follow'
+										SELECT * FROM user_relation WHERE related_id = @authUser AND type = 'follow'
 									) following ON following.relating_id = u.id
-									WHERE ur.related_id = ? AND ur.type = 'follow' AND u.id IN (
+									WHERE ur.related_id = @otherUser AND ur.type = 'follow' AND u.id IN (
 										SELECT related_id FROM user_relation
-										WHERE relating_id = ? AND related_id = u.id AND type = 'follow'
+										WHERE relating_id = @otherUser AND related_id = u.id AND type = 'follow'
+									) AND u.id NOT IN (
+										SELECT related_id FROM user_relation
+										WHERE relating_id = @authUser AND type = 'block'
+									) AND u.id NOT IN (
+										SELECT relating_id FROM user_relation
+										WHERE related_id = @authUser AND type = 'block'
 									)
 									ORDER BY p.first_name ASC, p.last_name ASC LIMIT ? OFFSET ?;
 									
 									SELECT COUNT(*) as total_count FROM user_relation ur
 									LEFT JOIN user u ON u.id = ur.relating_id
 									LEFT JOIN person p ON p.user_id = u.id
-									WHERE ur.related_id = ? AND ur.type = 'follow' AND u.id IN (
+									WHERE ur.related_id = @otherUser AND ur.type = 'follow' AND u.id IN (
 										SELECT related_id FROM user_relation
-										WHERE relating_id = ? AND related_id = u.id AND type = 'follow'
+										WHERE relating_id = @otherUser AND related_id = u.id AND type = 'follow'
 									)
 									ORDER BY p.first_name ASC, p.last_name ASC;`
-		const data = await pool.query(query, [authUserId, authUserId, userId, userId, limit, offset, userId, userId])
-  	return { status: 200, data: data[0], total_count: data[1][0].total_count, count: data[0].length }
+		const data = await pool.query(query, [authUserId, userId, limit, offset])
+  	return { status: 200, data: data[1], total_count: data[2][0].total_count, count: data[1].length }
   } catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
   }
