@@ -54,7 +54,7 @@ exports.sendResetPwCode = async (user) => {
   let code = await saveVerificationCode(pwCode)
   if(code.error) return code;
   let mail = {
-    receiver: 'simplejayr29@gmail.com',
+    receiver: user.email,
     subject: 'Reset Password Verification',
     templatePath: 'html-email/emails/reset_password.html',
     replacements: { code }
