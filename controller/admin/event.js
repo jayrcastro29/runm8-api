@@ -40,6 +40,19 @@ exports.activateEvent = async (req, res) => {
   res.send({})
 }
 
+exports.deactivateEvent = async (req, res) => {
+  let { event_id } = req.params;
+  const event = await eventService.getEventById(event_id)
+  if(event.error) return res.status(event.error.status).send(event)
+
+  const validation = await validateEventActivation(event_id);
+  if(validation.error) return res.status(validation.error.status).send(validation)
+
+  const updateRes = await helperService.updateByField('event', { active: 0 }, 'id', event_id)
+  if(updateRes.error) return res.status(updateRes.error.status).send(updateRes)
+  res.send({})
+}
+
 exports.activateUserRegistration = async (req, res) => {
   const activation = await eventService.activateUserRegistration(req.params.registration_number);
   if(activation.error) return res.status(activation.error.status).send(activation)
