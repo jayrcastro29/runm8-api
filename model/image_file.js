@@ -13,7 +13,7 @@ const ImageFile = function (file){
 const validate = (self) => {
   new Validation(self.key, self.error, 'key').required().notEmpty()
   new Validation(self.data, self.error, 'data').required().dataURI()
-  new Validation(self.path, self.error, 'path').required().imagePath()
+  new Validation(self.path, self.error, 'type').required().imagePath()
 }
 
 module.exports = ImageFile
