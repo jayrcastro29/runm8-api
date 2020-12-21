@@ -71,8 +71,8 @@ exports.joinEvent = async (eventReg, participant, race, rewards, payment, event,
     if(voucherRes.error) return voucherRes
   }
 
-  const emailRes = await eventRegService.sendInstructionEmail(eventReg, payment, email);
-  if(emailRes.error) return emailRes;
+  // const emailRes = await eventRegService.sendInstructionEmail(eventReg, payment, email);
+  // if(emailRes.error) return emailRes;
 
   return responseMsg().EVENT_REGISTRATION_PENDING
 }
