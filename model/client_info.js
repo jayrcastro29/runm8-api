@@ -1,13 +1,13 @@
 const Validation = require('../helper/validation')
 
 const ClientInfo = function (appClient){
-  this.version = appClient.version
+  this.androidVersion = appClient.androidVersion
   this.error = []
   validate(this)
 }
 
 const validate = (self) => {
-  new Validation(self.version, self.error, 'version').notEmpty().required()
+  new Validation(self.androidVersion, self.error, 'androidVersion').notEmpty().required()
 }
 
 module.exports = ClientInfo

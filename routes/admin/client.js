@@ -9,7 +9,7 @@ module.exports = (() => {
 
   route.put('/', isAuth.authenticated, isAuth.authorized(['admin']), client.updateClientInfo )
 
-  route.get('/', isAuth.authenticated, isAuth.authorized(['admin']), client.getClientInfo )
+  route.get('/', client.getClientInfo )
 
   return route;
 })();
