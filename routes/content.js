@@ -10,6 +10,10 @@ module.exports = (() => {
   route.post('/announcements', isAuth.authenticated, isAuth.authorized(['admin']), announcement.createAnnouncement )
 
   route.get('/announcements', isAuth.authenticated, isAuth.authorized(['user', 'admin']), announcement.getAnnouncements )
+  
+  route.put('/announcements/:id/deactivate', isAuth.authenticated, isAuth.authorized(['admin']), announcement.deactivateAnnouncement )
+
+  route.put('/announcements/:id/activate', isAuth.authenticated, isAuth.authorized(['admin']), announcement.activateAnnouncement )
 
   route.post('/item_rewards', isAuth.authenticated, isAuth.authorized(['admin']), item.createItem )
 
