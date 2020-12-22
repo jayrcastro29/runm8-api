@@ -9,6 +9,7 @@ const responseMsg = require('../../helper/response')
 exports.createEvent = async (req, res) => {
   let { images, ...eventParams } = req.body;
   const event = new Event(eventParams)
+  if(event.error.length > 0) return res.status(422).send({ error: event.error, status: 422 })
 
   const duplicates = helper.validateDuplicates(['position', 'id'], images)
   if(duplicates.error) return res.status(422).send(duplicates)
