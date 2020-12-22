@@ -13,6 +13,7 @@ module.exports = (field = '', field2 = '') => Object.freeze({
   PASSWORD_SAME_AS_CURRENT: { status: 422, message: 'New password cannot be the same as the current password.' },
   INVALID_CURRENT_PASSWORD: { status: 401, message: 'Invalid current password.' },
   NOT_EXIST: { message: `${field} does not exist!`, status: 404 },
+  ALREADY_EXIST: { message: `${field} already exist.`, status: 409 },
   INVALID_LOGIN: { message: 'Invalid login credentials.', status: 401 },
   INVALID_DATE: { field, message: 'Invalid date.' },
   INVALID_GENDER: { field, message: 'Invalid gender or is not yet define to the current options.' },

@@ -8,6 +8,7 @@ const user = require('./routes/user');
 const content = require('./routes/content');
 const admin_user = require('./routes/admin/user');
 const admin_events = require('./routes/admin/event');
+const client_info = require('./routes/admin/client');
 const bodyParser = require('body-parser')
 const cors = require('cors')
 const cookieParser = require('cookie-parser')
@@ -27,5 +28,5 @@ app.use('/users', user);
 app.use('/contents', content);
 app.use('/admin/users', admin_user);
 app.use('/admin/events', admin_events);
-
+app.use('/app', client_info)
 app.listen(PORT, () => console.log(`Running on port ${PORT}`));
