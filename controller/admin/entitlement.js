@@ -96,8 +96,7 @@ const validateRewardImages = async (reward = []) => {
       })
     }
   })
-
-  return await imageService.validateImage(images, 'reward')
+  return await imageService.validateImage(images, 'reward', true)
 }
 
 const validatePackage = async (params) => {

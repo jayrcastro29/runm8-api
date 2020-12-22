@@ -60,12 +60,10 @@ const resizeImage = async (data, custom) => {
 }
 
 exports.validateImage = async (images, type, required = false) => {
-  if(images.length === 0){
-    let error = [];
-    if(required){
-      new Validation(images, error, 'event.images').required().array(1)
-    }
-    return { error: error[0], status: 422 }
+  let error = [];
+  if(required){
+    new Validation(images, error, `${type}.images`).required().array(1)
+    if(error.length > 0) return { error: error[0], status: 422 }
   }
 
   return await validateImageData(images, type, require)

@@ -38,6 +38,7 @@ const validateCategory = async (params) => {
 
 const validateCategoryImage = async (params) => {
   let { image_id, id, event_id } = params
+  if(!image_id) return { error: responseMsg('image_id').FIELD_REQUIRE, status: 422 }
   const imgValidation = await imageService.validateImage([image_id], 'badge', true)
   if(imgValidation.error) return imgValidation
 
