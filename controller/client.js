@@ -33,7 +33,8 @@ exports.updateClientInfo = async (req, res) => {
 
 exports.getClientInfo = async (req, res) => {
   const appInfo = await getClientInfo();
-  res.status(appInfo.status).send(appInfo)
+  const data = appInfo.data.length > 0 ? appInfo.data[0] : [] ;
+  res.status(appInfo.status).send({ status: 200, data })
 }
 
 const getClientInfo = async () => {
