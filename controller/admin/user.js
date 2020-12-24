@@ -1,5 +1,6 @@
 const userService = require('../../services/admin/userService')
 const helperService = require('../../services/helperService')
+const activityService = require('../../services/activityService')
 const helper = require('../../helper')
 const Person = require('../../model/person')
 const Address = require('../../model/address')
@@ -100,4 +101,11 @@ exports.getLeaderboards = async (req, res) => {
   const rankRes = await userService.getLeaderboards(limit, offset, filters)
   if(rankRes.error) return res.status(rankRes.error.status).send(rankRes)
   res.status(rankRes.status).send(rankRes)
+}
+
+exports.getUserSprints = async (req, res) => {
+  const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
+  const sprints = await activityService.getAllSprints(req.params.id, limit, offset)
+  if(sprints.error) return res.status(sprints.error.status).send(sprints)
+  res.status(sprints.status).send(sprints)
 }

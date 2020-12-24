@@ -21,5 +21,7 @@ module.exports = (() => {
 
   route.put('/:id/password', isAuth.authenticated, isAuth.authorized(['admin']), user.changeUserPassword )
 
+  route.get('/:id/sprints', isAuth.authenticated, isAuth.authorized(['admin']), user.getUserSprints )
+
   return route;
 })();
