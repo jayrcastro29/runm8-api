@@ -87,10 +87,10 @@ exports.deleteUser = async (userId) => {
 
 exports.getLeaderboards = async (limit, offset, filters) => {
 	let { category, gender } = filters;
-	let sort = category == 'average_pacing' ? 'ASC' : 'DESC'
+	let sort = category == 'average_pacing' ? 'IS NULL, average_pacing ASC' : 'DESC'
 	filter = gender ? `WHERE p.gender = '${gender}'` : ''
   try{
-		const query = `SELECT RANK() OVER w AS 'rank', u.id, u.bib_number, COALESCE(s.total_distance, 0) as distance, COALESCE(s.average_pacing, 0) as pacing,
+		const query = `SELECT RANK() OVER w AS 'rank', u.id, u.bib_number, COALESCE(s.total_distance, 0) as distance, s.average_pacing as pacing,
 										p.avatar_url, p.first_name, p.last_name FROM user u
 									LEFT JOIN person p ON p.user_id = u.id
 									LEFT JOIN sprint_stats s ON s.user_id = u.id

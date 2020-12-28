@@ -92,13 +92,9 @@ exports.getEventSprints = async (userId, eventId, limit, offset) => {
                   WHERE er.user_id = @user_id AND er.event_id = @event_id AND s.id IS NOT NULL
                   ORDER BY s.created_at DESC LIMIT ? OFFSET ?;
 
-                  SELECT ROUND(COALESCE(SUM(s.distance), 0), 2) as total_distance,
-                  ROUND(COALESCE(AVG(s.pacing), 0), 2) as average_pacing FROM event_registration er
+                  SELECT r.total_distance, r.pacing as average_pacing FROM event_registration er
                   LEFT JOIN race r ON r.event_registration_id = er.id
-                  LEFT JOIN race_sprint rs ON rs.race_id = r.id
-                  LEFT JOIN sprint s ON s.id = rs.sprint_id
-                  WHERE er.user_id = @user_id AND er.event_id = @event_id AND s.id IS NOT NULL
-                  ORDER BY s.created_at DESC;`
+                  WHERE er.user_id = @user_id AND er.event_id = @event_id`
     const data = await pool.query(query, [userId, eventId, limit, offset])
     return {
       data: data[1],
@@ -120,8 +116,8 @@ const updateUserRaces =  async (sprint) => {
                   LEFT JOIN event e ON e.id = er.event_id
                   LEFT JOIN event_category ec ON ec.id = er.event_category_id
                   SET r.updated_at = @now, r.total_distance = (@tempDistance:= r.total_distance + ?), r.total_duration = (@tempDuration:= r.total_duration + ?),
-                      r.pacing = IF(@tempDistance = 0 OR @tempDuration = 0, 0, SEC_TO_TIME((@tempDuration / @tempDistance)/1000 ) ), r.is_completed = IF(@tempDistance >= ec.distance, 1, 0),
-                      completed_at = IF(@tempDistance >= ec.distance, @now, null)
+                      r.pacing = IF(@tempDistance = 0 OR @tempDuration = 0, NULL, SEC_TO_TIME((@tempDuration / @tempDistance)/1000 ) ),
+                      r.is_completed = IF(@tempDistance >= ec.distance, 1, 0), completed_at = IF(@tempDistance >= ec.distance, @now, null)
                   WHERE er.user_id = @user_id AND r.is_completed = 0 AND er.is_registered = 1 AND @now >= e.start_date AND @now < e.end_date;
 
                   SELECT @user_id as user_id, e.id as reference_id, i.src as image_url, CONCAT('(', ROUND(ec.distance), 'K) ', e.title) as name
@@ -241,7 +237,7 @@ const createSprint = async (sprint) => {
   try {
     const query = `UPDATE sprint_stats SET total_distance = @distance:= total_distance + ?,
                   total_duration = @duration:= total_duration + ?,
-                  total_runs = total_runs + 1, average_pacing = IF(@duration = 0 OR @distance = 0, 0, SEC_TO_TIME((@duration / @distance) /1000) )
+                  total_runs = total_runs + 1, average_pacing = IF(@duration = 0 OR @distance = 0, NULL, SEC_TO_TIME((@duration / @distance) /1000) )
                   WHERE user_id = ?;`
     await pool.query(query, [distance, duration, user_id ])
     return { status: 200 }

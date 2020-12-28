@@ -410,12 +410,12 @@ exports.getBlacklist = async (authUserId, limit, offset) => {
 
 const getGlobalRanking = async (userId, limit, offset, filters) => {
 	let { category, gender } = filters;
-	let sort = category == 'average_pacing' ? 'ASC' : 'DESC'
+	let sort = category == 'average_pacing' ? 'IS NULL, average_pacing ASC' : 'DESC'
 	let filter = gender ? `WHERE p.gender = '${gender}' AND u.role = 'user'` : `WHERE u.role = 'user'`
   try{
 		const query = `SET @user_id := ?;
 									SELECT RANK() OVER w AS 'rank', u.id, u.bib_number,
-										COALESCE(s.total_distance, 0) as distance, COALESCE(s.average_pacing, 0) as pacing,
+										COALESCE(s.total_distance, 0) as distance, s.average_pacing as pacing,
 										p.avatar_url, p.first_name, p.last_name, IF(u.id = @user_id, 1, 0) AS is_me FROM user u
 									LEFT JOIN person p ON p.user_id = u.id
 									LEFT JOIN sprint_stats s ON s.user_id = u.id
@@ -423,7 +423,7 @@ const getGlobalRanking = async (userId, limit, offset, filters) => {
 
 									SELECT * FROM (
 										SELECT RANK() OVER w AS 'rank', u.id, u.bib_number,
-										COALESCE(s.total_distance, 0) as distance, COALESCE(s.average_pacing, 0) as pacing,
+										COALESCE(s.total_distance, 0) as distance, s.average_pacing as pacing,
 										p.avatar_url, p.first_name, p.last_name, IF(u.id = @user_id, 1, 0) AS is_me FROM user u
 										LEFT JOIN person p ON p.user_id = u.id
 										LEFT JOIN sprint_stats s ON s.user_id = u.id
@@ -438,12 +438,12 @@ const getGlobalRanking = async (userId, limit, offset, filters) => {
 
 const getFriendsRanking = async (authUserId, limit, offset, filters) => {
 	let { category, gender } = filters;
-	let sort = category == 'average_pacing' ? 'ASC' : 'DESC'
+	let sort = category == 'average_pacing' ? 'IS NULL, average_pacing ASC' : 'DESC'
 	let filter = gender ? `AND p.gender = '${gender}' AND u.role = 'user'` : `AND u.role = 'user'`
 	try {
 		const query = `SET @user_id = ?;
 									SELECT RANK() OVER w AS 'rank', u.id, u.bib_number,
-										COALESCE(s.total_distance, 0) as distance, COALESCE(s.average_pacing, 0) as pacing,
+										COALESCE(s.total_distance, 0) as distance, s.average_pacing as pacing,
 										p.avatar_url, p.first_name, p.last_name, IF(u.id = @user_id, 1, 0) AS is_me FROM user u
 									LEFT JOIN person p ON p.user_id = u.id
 									LEFT JOIN sprint_stats s ON s.user_id = u.id
@@ -460,7 +460,7 @@ const getFriendsRanking = async (authUserId, limit, offset, filters) => {
 
 									SELECT * FROM (
 										SELECT RANK() OVER w AS 'rank', u.id, u.bib_number,
-											COALESCE(s.total_distance, 0) as distance, COALESCE(s.average_pacing, 0) as pacing,
+											COALESCE(s.total_distance, 0) as distance, s.average_pacing as pacing,
 											p.avatar_url, p.first_name, p.last_name, IF(u.id = @user_id, 1, 0) AS is_me FROM user u
 										LEFT JOIN person p ON p.user_id = u.id
 										LEFT JOIN sprint_stats s ON s.user_id = u.id

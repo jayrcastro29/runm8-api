@@ -5,7 +5,7 @@ const SprintSummary = function (sprintSummary){
   this.total_distance = sprintSummary.total_distance || 0
   this.total_duration = sprintSummary.total_duration || 0
   this.total_runs = sprintSummary.total_runs || 0
-  this.average_pacing = sprintSummary.average_pacing || 0
+  this.average_pacing = null
   this.error = []
   validate(this)
 }

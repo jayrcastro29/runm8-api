@@ -45,7 +45,6 @@ const computePacing = (self) => {
   self.distance = parseFloat(self.distance)
   self.duration = parseFloat(self.duration)
   self.pacing = calculateAveragePacing(self.duration, self.distance)
-  console.log(self.pacing)
 }
 
 const calculateAveragePacing = (duration, distance) => {
