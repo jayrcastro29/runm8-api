@@ -410,6 +410,7 @@ exports.getBlacklist = async (authUserId, limit, offset) => {
 
 const getGlobalRanking = async (userId, limit, offset, filters) => {
 	let { category, gender } = filters;
+	let sort = category == 'average_pacing' ? 'ASC' : 'DESC'
 	let filter = gender ? `WHERE p.gender = '${gender}' AND u.role = 'user'` : `WHERE u.role = 'user'`
   try{
 		const query = `SET @user_id := ?;
@@ -418,7 +419,7 @@ const getGlobalRanking = async (userId, limit, offset, filters) => {
 										p.avatar_url, p.first_name, p.last_name, IF(u.id = @user_id, 1, 0) AS is_me FROM user u
 									LEFT JOIN person p ON p.user_id = u.id
 									LEFT JOIN sprint_stats s ON s.user_id = u.id
-									${filter} WINDOW w AS (ORDER BY s.${category} DESC, p.created_at ASC) LIMIT ? OFFSET ?;
+									${filter} WINDOW w AS (ORDER BY s.${category} ${sort}, p.created_at ASC) LIMIT ? OFFSET ?;
 
 									SELECT * FROM (
 										SELECT RANK() OVER w AS 'rank', u.id, u.bib_number,
@@ -426,7 +427,7 @@ const getGlobalRanking = async (userId, limit, offset, filters) => {
 										p.avatar_url, p.first_name, p.last_name, IF(u.id = @user_id, 1, 0) AS is_me FROM user u
 										LEFT JOIN person p ON p.user_id = u.id
 										LEFT JOIN sprint_stats s ON s.user_id = u.id
-										${filter} WINDOW w AS (ORDER BY s.${category} DESC, p.created_at ASC)
+										${filter} WINDOW w AS (ORDER BY s.${category} ${sort}, p.created_at ASC)
 									) ranking WHERE id = @user_id;`
 		const data = await pool.query(query, [userId, limit, offset])
 		return { status: 200, my_rank: data[2][0], data: data[1], count: data[1].length }
@@ -437,6 +438,7 @@ const getGlobalRanking = async (userId, limit, offset, filters) => {
 
 const getFriendsRanking = async (authUserId, limit, offset, filters) => {
 	let { category, gender } = filters;
+	let sort = category == 'average_pacing' ? 'ASC' : 'DESC'
 	let filter = gender ? `AND p.gender = '${gender}' AND u.role = 'user'` : `AND u.role = 'user'`
 	try {
 		const query = `SET @user_id = ?;
@@ -454,7 +456,7 @@ const getFriendsRanking = async (authUserId, limit, offset, filters) => {
 											)
 										)
 									) ${filter}
-									WINDOW w AS (ORDER BY s.${category} DESC, p.created_at ASC) LIMIT ? OFFSET ?;
+									WINDOW w AS (ORDER BY s.${category} ${sort}, p.created_at ASC) LIMIT ? OFFSET ?;
 
 									SELECT * FROM (
 										SELECT RANK() OVER w AS 'rank', u.id, u.bib_number,
@@ -471,7 +473,7 @@ const getFriendsRanking = async (authUserId, limit, offset, filters) => {
 												)
 											)
 										) ${filter}
-										WINDOW w AS (ORDER BY s.${category} DESC, p.created_at ASC)
+										WINDOW w AS (ORDER BY s.${category} ${sort}, p.created_at ASC)
 									) ranking WHERE id = @user_id;`
 		const data = await pool.query(query, [authUserId, limit, offset])
 		return { status: 200, my_rank: data[2][0], data: data[1], count: data[1].length, }
