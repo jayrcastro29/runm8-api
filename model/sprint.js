@@ -44,9 +44,22 @@ const validateStartEnd = (self) => {
 const computePacing = (self) => {
   self.distance = parseFloat(self.distance)
   self.duration = parseFloat(self.duration)
-  let seconds = self.duration / 1000; // convert duration milliseconds to seconds
-  let hours = seconds / 3600; // convert seconds to hours
-  self.pacing = self.distance / hours;
+  self.pacing = calculateAveragePacing(self.duration, self.distance)
+  console.log(self.pacing)
+}
+
+const calculateAveragePacing = (duration, distance) => {
+  let seconds = duration / 1000,
+    pace = seconds / distance,
+    paceHours = (pace/60) / 60
+    paceMinutes = (paceHours - Math.floor(paceHours)) * 60
+    
+    paceSeconds = Math.floor((paceMinutes - Math.floor(paceMinutes)) * 60)
+    if(paceSeconds < 10) {
+		  paceSeconds = '0' + paceSeconds;
+    }
+
+  return `${Math.floor(paceHours)}:${Math.floor(paceMinutes)}:${paceSeconds}`
 }
 
 module.exports = Sprint
