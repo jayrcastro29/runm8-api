@@ -120,7 +120,7 @@ const updateUserRaces =  async (sprint) => {
                   LEFT JOIN event e ON e.id = er.event_id
                   LEFT JOIN event_category ec ON ec.id = er.event_category_id
                   SET r.updated_at = @now, r.total_distance = (@tempDistance:= r.total_distance + ?), r.total_duration = (@tempDuration:= r.total_duration + ?),
-                      r.pacing = @tempDistance / ( ( @tempDuration/1000 )/ 3600 ), r.is_completed = IF(@tempDistance >= ec.distance, 1, 0),
+                      r.pacing = IF(@tempDistance = 0 OR @tempDuration = 0, 0, SEC_TO_TIME((@tempDuration / @tempDistance)/1000 ) ), r.is_completed = IF(@tempDistance >= ec.distance, 1, 0),
                       completed_at = IF(@tempDistance >= ec.distance, @now, null)
                   WHERE er.user_id = @user_id AND r.is_completed = 0 AND er.is_registered = 1 AND @now >= e.start_date AND @now < e.end_date;
 
@@ -241,7 +241,7 @@ const createSprint = async (sprint) => {
   try {
     const query = `UPDATE sprint_stats SET total_distance = @distance:= total_distance + ?,
                   total_duration = @duration:= total_duration + ?,
-                  total_runs = total_runs + 1, average_pacing = @distance / ( ( @duration/1000 )/ 3600 )
+                  total_runs = total_runs + 1, average_pacing = IF(@duration = 0 OR @distance = 0, 0, SEC_TO_TIME((@duration / @distance) /1000) )
                   WHERE user_id = ?;`
     await pool.query(query, [distance, duration, user_id ])
     return { status: 200 }
