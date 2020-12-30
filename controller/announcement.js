@@ -18,7 +18,8 @@ exports.createAnnouncement = async (req, res) => {
 
 exports.getAnnouncements = async (req, res) => {
   const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
-  const announcements = await contentService.getAnnouncements(limit, offset, req.query.active)
+  let active = req.query.active || 1
+  const announcements = await contentService.getAnnouncements(limit, offset, active)
   if(announcements.error) return res.status(announcements.error.status).send(announcements)
   res.status(announcements.status).send(announcements)
 }
