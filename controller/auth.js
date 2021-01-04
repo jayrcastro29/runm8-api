@@ -46,6 +46,11 @@ exports.adminSignIn = async (req, res) => {
 	res.status(200).send({})
 }
 
+exports.adminSignOut = async (req, res) => {
+	res.cookie('Token', decodeURI(req.headers.cookie).split(' ')[1], { httpOnly: true, maxAge: 0 } )
+	res.status(200).send({})
+}
+
 exports.verifyUserEmail = async(req, res) => {
 	const verify = await authService.verifyUserEmail(req.params)
 	if(verify.error) return res.status(verify.error.status).send(verify)

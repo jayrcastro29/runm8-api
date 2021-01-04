@@ -10,7 +10,9 @@ module.exports = (() => {
   route.post('/sign_in', auth.signIn )
 
   route.post('/admin_sign_in', auth.adminSignIn )
-  
+
+  route.delete('/admin_sign_out', isAuth.authenticated, isAuth.authorized(['admin']), auth.adminSignOut )
+
   route.post('/facebook/sign_in', auth.signInViaFB )
 
   route.put('/email_verification/:id/code/:code', auth.verifyUserEmail )

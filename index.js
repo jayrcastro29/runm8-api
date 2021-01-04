@@ -13,8 +13,15 @@ const bodyParser = require('body-parser')
 const cors = require('cors')
 const cookieParser = require('cookie-parser')
 const PORT = process.env.PORT || 3000;
+const dotenv = require('dotenv');
+const env = process.env.NODE_ENV == 'production' ? process.env : dotenv.config().parsed;
 
-app.use(cors())
+app.use(cors({
+  origin: env.WEB_ADMIN,
+  preflightContinue: true,
+  credentials: true
+}))
+
 app.use(cookieParser())
 app.use(bodyParser.json({ limit: '5mb', extended: true }))
 app.use('/health', (req, res) => {
