@@ -4,6 +4,7 @@ const isAuth = require('../services/isAuth')
 const item = require('../controller/item')
 const announcement = require('../controller/announcement')
 const image = require('../controller/image')
+const bank = require('../controller/admin/bank')
 
 module.exports = (() => {
 
@@ -30,6 +31,8 @@ module.exports = (() => {
   route.delete('/image/:id', isAuth.authenticated, isAuth.authorized(['admin']), image.deleteImage )
   
   route.post('/image/static_upload', isAuth.authenticated, isAuth.authorized(['admin']), image.uploadStaticImage )
+
+  route.get('/bankings', isAuth.authenticated, isAuth.authorized(['user', 'admin']), bank.getAllByType )
 
   return route;
 })();
