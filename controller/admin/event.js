@@ -28,6 +28,18 @@ exports.createEvent = async (req, res) => {
   res.send(eventRes)
 }
 
+exports.getEvents = async (req, res) => {
+  let { active, status } = req.query
+  const filters = {
+    active: active || null,
+    status: status ? status.toLowerCase() : null
+  }
+  const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
+  const eventRes = await eventService.getEvents(limit, offset, filters)
+  if(eventRes.error) return res.status(eventRes.error.status).send(eventRes)
+  res.status(eventRes.status).send(eventRes)
+}
+
 exports.activateEvent = async (req, res) => {
   let { event_id } = req.params;
   const event = await eventService.getEventById(event_id)

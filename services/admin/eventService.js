@@ -13,6 +13,24 @@ exports.createEvent = async (event, relations) => {
   return responseMsg().EVENT_CREATED_SUCCESSFUL
 }
 
+exports.getEvents = async (limit, offset, filters) => {
+  let query = '';
+  let filter = eventFilter(filters)
+
+  query = `SELECT * FROM event
+          ${filter} ORDER BY reg_start_date ASC, start_date ASC,
+          created_at ASC LIMIT ? OFFSET ?;
+
+          SELECT COUNT(*) as total FROM event ${filter};`
+
+  try{
+    const data = await pool.query(query, [limit, offset])
+    return { data: data[0], status: 200, page_count: data[0].length, total_count: data[1][0].total }
+  }catch(error){
+    return { error: { message: error.sqlMessage, status: 500 } }
+  }
+}
+
 exports.activateUserRegistration = async (regNumber) => {
 	const regData = await getUserRegistrationByRegNumber(regNumber.toUpperCase())
   if(regData.error) return regData;
@@ -86,4 +104,28 @@ const getUserRegistrationByRegNumber = async (regId) => {
 	}catch(error){
 		return { error: { message: error.sqlMessage, status: 500 } }
 	}
+}
+
+const eventFilter = (filters) => {
+  let { status, active } = filters;
+  let filter = '';
+  switch (status) {
+    case 'ongoing':
+      filter += 'WHERE UTC_TIMESTAMP() >= reg_start_date AND UTC_TIMESTAMP() < end_date'
+      break;
+    case 'upcoming':
+      filter += 'WHERE UTC_TIMESTAMP() <= reg_start_date AND UTC_TIMESTAMP() < start_date'
+      break;
+    case 'completed':
+      filter += 'WHERE UTC_TIMESTAMP() > end_date'
+      break;
+    default:
+      break;
+  }
+
+  if(active !== undefined && active != null && active !== ''){
+    filter += filter === '' ? `WHERE active = ${active}` : ` AND active = ${active}`
+  }
+
+  return filter;
 }

@@ -26,5 +26,7 @@ module.exports = (() => {
   
   route.patch('/:registration_number/payment', isAuth.authenticated, isAuth.authorized(['admin']), event.rejectParticipantProof )
 
+  route.get('/', isAuth.authenticated, isAuth.authorized(['admin']), event.getEvents )
+
   return route;
 })();
