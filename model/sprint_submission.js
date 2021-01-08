@@ -1,6 +1,6 @@
 const { v4: uuidv4 } = require('uuid');
 const Validation = require('../helper/validation')
-const responseMsg = require('../helper/response')
+const { calculateAveragePacing } = require('../helper')
 
 const SprintSubmission = function (sub){
   this.id = uuidv4()
@@ -8,6 +8,7 @@ const SprintSubmission = function (sub){
   this.date = sub.date || new Date()
   this.distance = sub.distance
   this.duration = sub.duration
+  this.pacing = null;
   this.image_url = sub.image_url
   this.status = sub.status || 'pending'
   this.created_at = new Date()
@@ -23,6 +24,15 @@ const validate = (self) => {
   new Validation(self.duration, self.error, 'duration').required().positiveNumber()
   new Validation(self.image_url, self.error, 'image_url' ).URL().required().notEmpty()
   new Validation(self.status, self.error, 'status' ).sprintSubStatus().required()
+  if(self.error.length === 0){
+    computePacing(self)
+  }
+}
+
+const computePacing = (self) => {
+  self.distance = parseFloat(self.distance)
+  self.duration = parseFloat(self.duration)
+  self.pacing = calculateAveragePacing(self.duration, self.distance)
 }
 
 module.exports = SprintSubmission

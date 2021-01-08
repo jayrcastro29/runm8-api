@@ -6,6 +6,7 @@ exports.up = function(knex) {
       table.string('user_id', 255).notNullable();
       table.foreign('user_id').references('id').inTable('user').onDelete('CASCADE').onUpdate('RESTRICT')
       table.decimal('distance', 9, 2).notNullable();
+      table.time('pacing');
       table.integer('duration').notNullable();
       table.string('image_url', 4000)
       table.string('status')

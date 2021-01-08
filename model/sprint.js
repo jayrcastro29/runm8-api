@@ -1,6 +1,7 @@
 const { v4: uuidv4 } = require('uuid');
 const Validation = require('../helper/validation')
 const responseMsg = require('../helper/response')
+const { calculateAveragePacing } = require('../helper')
 
 const Sprint = function (sprint){
   this.id = uuidv4()
@@ -45,20 +46,6 @@ const computePacing = (self) => {
   self.distance = parseFloat(self.distance)
   self.duration = parseFloat(self.duration)
   self.pacing = calculateAveragePacing(self.duration, self.distance)
-}
-
-const calculateAveragePacing = (duration, distance) => {
-  let seconds = duration / 1000,
-    pace = seconds / distance,
-    paceHours = (pace/60) / 60
-    paceMinutes = (paceHours - Math.floor(paceHours)) * 60
-    
-    paceSeconds = Math.floor((paceMinutes - Math.floor(paceMinutes)) * 60)
-    if(paceSeconds < 10) {
-		  paceSeconds = '0' + paceSeconds;
-    }
-
-  return `${Math.floor(paceHours)}:${Math.floor(paceMinutes)}:${paceSeconds}`
 }
 
 module.exports = Sprint

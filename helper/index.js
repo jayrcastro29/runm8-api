@@ -179,5 +179,18 @@ module.exports = {
   isSprintSubStatus: function (status) {
     if(status === null || status === '') return false
     return ['pending', 'approved', 'rejected'].includes(status)
+  },
+  calculateAveragePacing: function (duration, distance) {
+    let seconds = duration / 1000,
+      pace = seconds / distance,
+      paceHours = (pace/60) / 60
+      paceMinutes = (paceHours - Math.floor(paceHours)) * 60
+  
+      paceSeconds = Math.floor((paceMinutes - Math.floor(paceMinutes)) * 60)
+      if(paceSeconds < 10) {
+        paceSeconds = '0' + paceSeconds;
+      }
+  
+    return `${Math.floor(paceHours)}:${Math.floor(paceMinutes)}:${paceSeconds}`
   }
 }

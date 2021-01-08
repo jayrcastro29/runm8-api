@@ -142,7 +142,7 @@ exports.submitRun = async (req, res) => {
 
   const subRes = await helperService.singleInsert('sprint_submission', submission);
   if(subRes.error){
-    await deleteS3ImgByUrl(imageRes.image_url)
+    await deleteS3ImgByUrl(submission.image_url)
     return res.status(subRes.error.status).send(subRes)
   }
 
