@@ -64,8 +64,8 @@ module.exports = {
     return validator.isNumeric(value, { no_symbols: true }) || validator.isDecimal(value)
   },
   isSprintType: function (data) {
-    if(!data) return true // if empty data, database default is public
-    return ['public', 'private'].includes(data)
+    if(data === null || data === '')return false
+    return ['outdoor', 'indoor', 'manual_upload'].includes(data)
   },
   isArray: function (data, min = 0, max = 10) {
     if(data === null || data === '') return false

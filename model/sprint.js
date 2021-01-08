@@ -8,12 +8,11 @@ const Sprint = function (sprint){
   this.user_id = sprint.user_id
   this.started_at = sprint.started_at
   this.ended_at = sprint.ended_at
-  this.start_location = sprint.start_location
-  this.end_location = sprint.end_location
   this.distance = sprint.distance
   this.duration = sprint.duration
+  this.type = sprint.type
   this.pacing = null
-  this.is_public = sprint.is_public === undefined ? 1 : sprint.is_public
+  this.is_public = sprint.is_public === undefined ? 1 : sprint.is_public // this is for activity log, should be deleted after
   this.created_at = new Date()
   this.updated_at = new Date()
   this.error = []
@@ -24,10 +23,9 @@ const validate = (self) => {
   new Validation(self.user_id, self.error, 'user_id').required().notEmpty()
   new Validation(self.started_at, self.error, 'started_at').date().required()
   new Validation(self.ended_at, self.error, 'ended_at').date().required()
-  new Validation(self.start_location, self.error, 'start_location').latLng()
-  new Validation(self.end_location, self.error, 'end_location').latLng()
   new Validation(self.distance, self.error, 'distance').required().positiveNumber()
   new Validation(self.duration, self.error, 'duration').required().positiveNumber()
+  new Validation(self.type, self.error, 'type').required().sprintType()
   new Validation(self.is_public, self.error, 'is_public').boolean()
 
   if(self.error.length === 0){
