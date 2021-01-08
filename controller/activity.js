@@ -4,6 +4,7 @@ const activityService = require('../services/activityService')
 const eventRegService = require('../services/eventRegService')
 const voucherService = require('../services/voucherService')
 const imageService = require('../services/imageService')
+const helperService = require('../services/helperService')
 const EventRegistration = require('../model/event_registration');
 const Participant = require('../model/participant');
 const Race = require('../model/race');
@@ -13,6 +14,8 @@ const helper = require('../helper');
 const PaymentProof = require('../model/payment_proof');
 const ImageFile = require('../model/image_file');
 const responseMsg = require('../helper/response')
+const Validation = require('../helper/validation')
+const SprintSub = require('../model/sprint_submission')
 
 exports.createSprint = async (req, res) => {
   const sprint = new Sprint({...req.body, ...{ user_id: req.currentUser.id } })
@@ -116,7 +119,7 @@ exports.uploadPaymentProof = async (req, res) => {
   if(currentProof.error && currentProof.error.status === 500) return res.status(500).send(currentProof)
   if(currentProof.data && !currentProof.data.is_rejected) return res.status(422).send(responseMsg().PENDING_PAYMENT_PROOF)
 
-  const proof = await setParams(req.body, authUserId, eventRegId);
+  const proof = await setProofParams(req.body, authUserId, eventRegId);
   if(proof.error) return res.status(proof.status).send(proof) 
 
   const upload = await eventRegService.uploadPaymentProof(proof, currentProof);
@@ -131,6 +134,19 @@ exports.getPaysum = async (req, res) => {
   const regData = await eventRegService.getPaysum(authUserId, event_id)
   if(regData.error) return res.status(regData.error.status).send(regData)
   res.send(regData)
+}
+
+exports.submitRun = async (req, res) => {
+  const submission = await setRunSubParams(req.body, req.currentUser.id);
+  if(submission.error) return res.status(submission.status).send(submission)
+
+  const subRes = await helperService.singleInsert('sprint_submission', submission);
+  if(subRes.error){
+    await deleteS3ImgByUrl(imageRes.image_url)
+    return res.status(subRes.error.status).send(subRes)
+  }
+
+  res.status(200).send(responseMsg().SPRINT_SUBMISSION_CREATED_SUCCESSFULLY)
 }
 
 const createRaceSprintsRelation = async ({ user_id, id }) => {
@@ -149,7 +165,7 @@ const createRaceSprintsRelation = async ({ user_id, id }) => {
   return { data: raceSprints }
 }
 
-const setParams = async (params, authUserId, registrationId) => {
+const setProofParams = async (params, authUserId, registrationId) => {
   const imageFile = new ImageFile({ path: 'payment', ...params })
   if(imageFile.error.length > 0) return { error: imageFile.error, status: 422 }
   delete imageFile.error
@@ -163,8 +179,38 @@ const setParams = async (params, authUserId, registrationId) => {
     image_url: imageRes.image_url
   })
 
-  if(proof.error.length > 0) return { error: proof.error, status: 422 }
+  if(proof.error.length > 0){
+    await deleteS3ImgByUrl(imageRes.image_url)
+    return { error: proof.error, status: 422 }
+  }
   delete proof.error;
 
   return proof
+}
+
+const setRunSubParams = async (params, authUserId) => {
+  let errors = []
+  new Validation(params.image_data, errors, 'image_data').required().dataURI()
+  if(errors.length > 0) return { error: errors, status: 422 }
+
+  const imageFile = new ImageFile({ path: 'run_submit', data: params.image_data })
+  if(imageFile.error.length > 0) return { error: imageFile.error, status: 422 }
+  delete imageFile.error
+
+  const imageRes = await imageService.upload(imageFile);
+  if(imageRes.error) return { error: imageRes.error.message, status: imageRes.error.status }
+
+  const submission = new SprintSub({...params, image_url: imageRes.image_url, user_id: authUserId })
+  if(submission.error.length > 0){
+    await deleteS3ImgByUrl(imageRes.image_url)
+    return { error: submission.error, status: 422 }
+  }
+
+  delete submission.error;
+  return submission
+}
+
+const deleteS3ImgByUrl = async (url) => {
+  const delSrc = new URL(url).pathname.slice(1)
+  await imageService.delete(delSrc)
 }

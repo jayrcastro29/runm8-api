@@ -175,5 +175,9 @@ module.exports = {
   isRelationType: function (type) {
     if(type === null || type === '') return false
     return ['follow', 'block'].includes(type)
+  },
+  isSprintSubStatus: function (status) {
+    if(status === null || status === '') return false
+    return ['pending', 'approved', 'rejected'].includes(status)
   }
 }

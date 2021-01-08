@@ -23,7 +23,8 @@ module.exports = () => Object.freeze({
     badge: 'events/PH/badges',
     announcement: 'announcements',
     item: 'items',
-    payment: 'events/PH/payments'
+    payment: 'events/PH/payments',
+    run_submit: 'activities/PH/run_submission',
   },
   DEFAULT_AVATAR_KEYS: ['users/PH/avatar/default_female_user_avatar.jpg', 'users/PH/avatar/default_male_user_avatar.jpg'],
   ROLES: ['user', 'admin'],

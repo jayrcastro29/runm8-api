@@ -110,6 +110,10 @@ const Validation = function (data, error, field) {
   this.relationType = () => {
     if(data != undefined && !helper.isRelationType(data) ) error.push(responseMsg(field).INVALID_RELATION_TYPE)
     return this;
+  },
+  this.sprintSubStatus = () => {
+    if(data != undefined && !helper.isSprintSubStatus(data) ) error.push(responseMsg(field).INVALID_SPRINT_SUBMISSION_STATUS)
+    return this;
   }
 }
 

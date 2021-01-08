@@ -105,5 +105,7 @@ module.exports = (field = '', field2 = '') => Object.freeze({
   PENDING_PAYMENT_PROOF: { status: 422, message: `You aleady have an existing request.` },
   PAYMENT_PROOF_CREATED_SUCCESSFULLY: { status: 200, message: 'Payment confirmation request successfully created.' },
   NO_PAYMENT_PROOF: { message: 'Participant has not uploaded a payment proof yet.', status: 200 },
-  PAYMENT_PROOF_REJECTED: { message: 'Payment proof is successfully invalidated.', status: 200 }
+  PAYMENT_PROOF_REJECTED: { message: 'Payment proof is successfully invalidated.', status: 200 },
+  INVALID_SPRINT_SUBMISSION_STATUS: { field, message: 'Invalid submission status value.' },
+  SPRINT_SUBMISSION_CREATED_SUCCESSFULLY: { status: 200, message: 'Run record submission successfully created.' },
 })
