@@ -108,4 +108,5 @@ module.exports = (field = '', field2 = '') => Object.freeze({
   PAYMENT_PROOF_REJECTED: { message: 'Payment proof is successfully invalidated.', status: 200 },
   INVALID_SPRINT_SUBMISSION_STATUS: { field, message: 'Invalid submission status value.' },
   SPRINT_SUBMISSION_CREATED_SUCCESSFULLY: { status: 200, message: 'Run record submission successfully created.' },
+  RUN_SUBMISSION_REJECTED: { status: 200, message: 'Run record submission rejected.' }
 })

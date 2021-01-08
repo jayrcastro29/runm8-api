@@ -19,7 +19,7 @@ const SprintSub = require('../model/sprint_submission')
 
 exports.createSprint = async (req, res) => {
   const sprint = new Sprint({...req.body, ...{ user_id: req.currentUser.id } })
-  const raceSprints = await createRaceSprintsRelation(sprint)
+  const raceSprints = await this.createRaceSprintsRelation(sprint)
   if(raceSprints.error) return res.status(raceSprints.error.status).send(raceSprints)
   if(sprint.error.length > 0) return res.status(422).send({ error: sprint.error, status: 422 })
 
@@ -149,7 +149,7 @@ exports.submitRun = async (req, res) => {
   res.status(200).send(responseMsg().SPRINT_SUBMISSION_CREATED_SUCCESSFULLY)
 }
 
-const createRaceSprintsRelation = async ({ user_id, id }) => {
+exports.createRaceSprintsRelation = async ({ user_id, id }) => {
   const races = await eventRegService.getStartedRaces(user_id)
   if(races.error) return races
 
