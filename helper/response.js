@@ -63,9 +63,9 @@ module.exports = (field = '', field2 = '') => Object.freeze({
   EMAIL_ALREADY_TAKEN: { status: 409, message: 'Email is already taken.' },
   EMAIL_AVAILABLE: { status: 200, message: 'Email is available.' },
   INVALID_MOBILE_NUMBER: { field, message: 'Invalid mobile number.'},
-  EXISTING_REGISTRATION_PENDING: { status: 202, message: 'You have a pending registration with this event, please check your email for completion.' },
+  EXISTING_REGISTRATION_PENDING: { status: 202, message: 'You have a pending registration with this event, please check the instructions to complete your event registration.' },
   EVENT_REGISTRATION_PENDING: {
-    message: 'Event registration pending. Please check your email for the instruction to complete your event registration.',
+    message: 'Event registration pending. Please check the instructions to complete your event registration.',
     status: 202
   },
   INVALID_BADGE_TYPE: { field, message: 'Invalid badge type or badge type is not defined.' },
@@ -103,10 +103,10 @@ module.exports = (field = '', field2 = '') => Object.freeze({
   USER_UPDATED_SUCCESSFULLY: { status: 200, message: 'User information successfully updated.' },
   EVENT_ACTIVATION_ERROR: { status: 422, message: 'Event cannot be activated with the current state.' },
   PENDING_PAYMENT_PROOF: { status: 422, message: `You aleady have an existing request.` },
-  PAYMENT_PROOF_CREATED_SUCCESSFULLY: { status: 200, message: 'Payment confirmation request successfully created.' },
+  PAYMENT_PROOF_CREATED_SUCCESSFULLY: { status: 200, message: 'Payment confirmation request has been successfully created.' },
   NO_PAYMENT_PROOF: { message: 'Participant has not uploaded a payment proof yet.', status: 200 },
-  PAYMENT_PROOF_REJECTED: { message: 'Payment proof is successfully invalidated.', status: 200 },
+  PAYMENT_PROOF_REJECTED: { message: 'Payment proof has been invalidated.', status: 200 },
   INVALID_SPRINT_SUBMISSION_STATUS: { field, message: 'Invalid submission status value.' },
-  SPRINT_SUBMISSION_CREATED_SUCCESSFULLY: { status: 200, message: 'Run record submission successfully created.' },
-  RUN_SUBMISSION_REJECTED: { status: 200, message: 'Run record submission rejected.' }
+  SPRINT_SUBMISSION_CREATED_SUCCESSFULLY: {  status: 202, message: 'Run progress has been submitted and is already awaiting for approval.' },
+  RUN_SUBMISSION_REJECTED: { status: 200, message: 'Run progress request has been rejected.' }
 })
