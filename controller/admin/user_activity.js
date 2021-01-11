@@ -37,5 +37,5 @@ exports.rejectRunSubmission = async (req, res) => {
 
   const updateRes = await adminActivityService.updateRunSubmission(req.params.id, { status: 'rejected' })
   if(updateRes.error) return res.status(updateRes.status).send(updateRes)
-  return responseMsg().RUN_SUBMISSION_REJECTED
+  return res.status(200).send(responseMsg().RUN_SUBMISSION_REJECTED)
 }
