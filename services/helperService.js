@@ -9,7 +9,8 @@ exports.insert = async (table, data) => {
 		let keys = helper.getColumns(data[0])
 		let values = helper.getValues(data)
 
-		return await pool.query(`INSERT INTO ${table} (${keys}) VALUES ?`, [values])
+		await pool.query(`INSERT INTO ${table} (${keys}) VALUES ?`, [values])
+		return { status: 200 }
 	} catch (error) {
 		return { error: { message: error.sqlMessage, status: 500 } }
 	}
@@ -18,7 +19,8 @@ exports.insert = async (table, data) => {
 exports.singleInsert = async (table, data) => {
 	try {
 		const query = `INSERT INTO ${table} SET ?`
-		return await pool.query(query, [data])
+		await pool.query(query, [data])
+		return { status: 200 }
 	} catch (error) {
 		return { error: { message: error.sqlMessage, status: 500 } }
 	}

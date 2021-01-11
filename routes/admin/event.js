@@ -10,6 +10,8 @@ module.exports = (() => {
 
   route.post('/', isAuth.authenticated, isAuth.authorized(['admin']), event.createEvent )
 
+  route.post('/:event_id/images', isAuth.authenticated, isAuth.authorized(['admin']), event.addEventImages )
+
   route.post('/:event_id/category', isAuth.authenticated, isAuth.authorized(['admin']), category.addEventCategory )
 
   route.post('/:event_id/package', isAuth.authenticated, isAuth.authorized(['admin']), entitlement.addEventPackage )

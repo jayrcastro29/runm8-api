@@ -40,6 +40,28 @@ exports.getEvents = async (req, res) => {
   res.status(eventRes.status).send(eventRes)
 }
 
+exports.addEventImages = async (req, res) => {
+  let { event_id } = req.params;
+  let { images } = req.body;
+
+  const event = await eventService.getEventById(event_id)
+  if(event.error) return res.status(event.error.status).send(event)
+
+  const duplicates = helper.validateDuplicates(['position', 'id'], images)
+  if(duplicates.error) return res.status(422).send(duplicates)
+
+  const imgIds = helper.extractValue(images, 'id')
+  const img = await imageService.validateImage(Object.assign([], imgIds), 'event', true)
+  if(img.error) return res.status(img.status).send(img)
+
+  const imgRelation = setImageRelation(Object.assign([], images), event_id)
+  if(imgRelation.error.length > 0) return res.status(422).send(imgRelation)
+
+  const response = await helperService.insert('image_relation', imgRelation.data)
+  if(response.error) return res.status(response.error.status).send(response)
+  res.status(response.status).send(response)
+}
+
 exports.activateEvent = async (req, res) => {
   let { event_id } = req.params;
   const event = await eventService.getEventById(event_id)
