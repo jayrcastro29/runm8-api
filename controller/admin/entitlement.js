@@ -37,7 +37,7 @@ exports.deleteEventPackage = async (req, res) => {
   const package = await entitlementService.getPackage(package_id)
   if(package.error) return res.status(package.status).send(package)
 
-  const deleteRes = await entitlementService.deletePackage(package_id)
+  const deleteRes = await entitlementService.deletePackage(package_id, event_id)
   res.status(deleteRes.status).send(deleteRes)
 }
 
