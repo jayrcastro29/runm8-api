@@ -14,6 +14,8 @@ module.exports = (() => {
 
   route.post('/:event_id/package', isAuth.authenticated, isAuth.authorized(['admin']), entitlement.addEventPackage )
 
+  route.delete('/:event_id/package/:package_id', isAuth.authenticated, isAuth.authorized(['admin']), entitlement.deleteEventPackage )
+
   route.put('/:event_id/activate', isAuth.authenticated, isAuth.authorized(['admin']), event.activateEvent )
   
   route.put('/:event_id/deactivate', isAuth.authenticated, isAuth.authorized(['admin']), event.deactivateEvent )

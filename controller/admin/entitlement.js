@@ -29,6 +29,18 @@ exports.addEventPackage = async (req, res) => {
   res.status(response.status).send(response)
 }
 
+exports.deleteEventPackage = async (req, res) => {
+  let { event_id, package_id } = req.params;
+  const event = await eventService.getEventById(event_id)
+  if(event.error) return res.status(event.error.status).send(event)
+
+  const package = await entitlementService.getPackage(package_id)
+  if(package.error) return res.status(package.status).send(package)
+
+  const deleteRes = await entitlementService.deletePackage(package_id)
+  res.status(deleteRes.status).send(deleteRes)
+}
+
 const setPackageRewards = (origRewards = [], package, newRewards = [], newImages = [],  newAttrs = [], error = []) => {
   if(origRewards.length === 0) return { rewards: newRewards, images: newImages, attributes: newAttrs, error };
   let currentReward = origRewards[0];
