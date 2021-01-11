@@ -25,5 +25,7 @@ module.exports = (() => {
 
   route.post('/sprints/submission', isAuth.authenticated, isAuth.authorized(['user']), activity.submitRun )
 
+  route.get('/sprints/submission', isAuth.authenticated, isAuth.authorized(['user']), activity.getRunSubmissions )
+
   return route;
 })();

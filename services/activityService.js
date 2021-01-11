@@ -108,6 +108,24 @@ exports.getEventSprints = async (userId, eventId, limit, offset) => {
   }
 }
 
+exports.getAllSubmission = async (userId, filters, limit, offset) => {
+  let query = '';
+  filter = filters.status != null ? ` AND status = '${filters.status}'` : ''
+  query = `SET @userId = ?;
+          SELECT * FROM sprint_submission
+          WHERE user_id = @userId ${filter} ORDER BY created_at ASC, date ASC
+          LIMIT ? OFFSET ?;
+
+          SELECT COUNT(*) as total FROM sprint_submission WHERE user_id = @userId ${filter};`
+
+  try{
+    const data = await pool.query(query, [userId, limit, offset])
+    return { data: data[1], status: 200, page_count: data[1].length, total_count: data[2][0].total }
+  }catch(error){
+    return { error: error.sqlMessage, status: 500 }
+  }
+}
+
 const updateUserRaces =  async (sprint) => {
   try{
     let { user_id, distance, duration } = sprint;

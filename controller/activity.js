@@ -165,6 +165,16 @@ exports.createRaceSprintsRelation = async ({ user_id, id }) => {
   return { data: raceSprints }
 }
 
+exports.getRunSubmissions = async (req, res) => {
+  let { status } = req.query
+  const filters = {
+    status: ['rejected', 'approved', 'pending'].includes(status) ? status : null
+  }
+  const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
+  const data = await activityService.getAllSubmission(req.currentUser.id, filters, limit, offset)
+  res.status(data.status).send(data)
+}
+
 const setProofParams = async (params, authUserId, registrationId) => {
   const imageFile = new ImageFile({ path: 'payment', ...params })
   if(imageFile.error.length > 0) return { error: imageFile.error, status: 422 }
