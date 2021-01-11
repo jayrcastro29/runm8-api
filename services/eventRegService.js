@@ -37,8 +37,8 @@ exports.getEventCategoryPackage = async (eventId, categoryId, packageId) => {
 	}
 }
 
-exports.getRaces = async (userId) => {
-	const races = await this.getUserActiveRaces(userId);
+exports.getRaces = async (userId, filter) => {
+	const races = await this.getUserActiveRaces(userId, filter);
 	if(races.error || races.data.length === 0) return races;
 
 	const racesWithImage = await getRaceEventImages(races.data, []);
@@ -305,15 +305,16 @@ const validateRewardAttribute = (rewardAttr, userAttr, rewardId, error = []) => 
 }
 
 exports.getUserActiveRaces = async (userId, filters = {}) => {
-	let { completed } = filters;
+	let { completed, started } = filters;
 	let filter = completed != undefined ? `AND r.is_completed = ${completed}` : ''
+	filter+= started ? ` AND UTC_TIMESTAMP() >= e.start_date` : ''
 	try {
 		const query = `SELECT r.id, er.registration_number, er.id as event_registration_id, er.event_id, er.event_category_id, er.event_package_id,
 									r.total_distance, r.total_duration, r.pacing, r.is_completed, r.completed_at, e.title, e.start_date, e.end_date, ec.distance as goal
 									FROM event_registration er LEFT JOIN event e ON er.event_id = e.id
 									LEFT JOIN race r ON er.id = r.event_registration_id
 									LEFT JOIN event_category ec ON ec.id = er.event_category_id
-									WHERE er.user_id = ? AND er.is_registered = 1 AND UTC_TIMESTAMP < e.end_date ${filter}
+									WHERE er.user_id = ? AND er.is_registered = 1 AND UTC_TIMESTAMP() < e.end_date ${filter}
 									ORDER BY e.start_date DESC;`
 		const data = await pool.query(query, [userId])
 		return { data, status: 200, total_count: data.length }

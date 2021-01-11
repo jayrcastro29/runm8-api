@@ -49,7 +49,8 @@ exports.getMyStats = async (req, res) => {
 }
 
 exports.getMyRaces = async (req, res) => {
-  const response = await eventRegService.getRaces(req.currentUser.id)
+	let { completed, started } = req.query
+  const response = await eventRegService.getRaces(req.currentUser.id, { completed, started })
   if(response.error) return res.status(response.error.status).send(response)
   res.status(response.status).send(response)
 }
