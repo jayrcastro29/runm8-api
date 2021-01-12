@@ -40,7 +40,11 @@ exports.createSprint = async (req, res) => {
 
 exports.getAllSprints = async (req, res) => {
   const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
-  const sprints = await activityService.getAllSprints(req.currentUser.id, limit, offset)
+  let { status } = req.query
+  const filters = {
+    status: ['published', 'draft'].includes(status) ? status : null
+  }
+  const sprints = await activityService.getAllSprints(req.currentUser.id, limit, offset, filters)
   if(sprints.error) return res.status(sprints.error.status).send(sprints)
   res.status(sprints.status).send(sprints)
 }

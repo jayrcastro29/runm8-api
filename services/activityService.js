@@ -27,9 +27,11 @@ exports.publishSprint = async (sprint, raceSprints) => {
   return {...responseMsg().SPRINT_PUBLISHED_SUCCESSFUL, earned_points: point.points }
 }
 
-exports.getAllSprints = async (userId, limit, offset) => {
+exports.getAllSprints = async (userId, limit, offset, filters) => {
+  let { status } = filters;
+  let filter = status != null ? `AND status = '${status}'` : ''
   try {
-    const query = `SELECT * FROM sprint WHERE user_id = ? ORDER BY created_at DESC LIMIT ? OFFSET ?;`
+    const query = `SELECT * FROM sprint WHERE user_id = ? ${filter} ORDER BY created_at DESC LIMIT ? OFFSET ?;`
     const data = await pool.query(query, [userId, limit, offset]);
     return { status: 200, data, count: data.length }
   } catch (error) {
