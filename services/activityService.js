@@ -8,7 +8,7 @@ const pointService = require('./pointService')
 const voucherService = require('./voucherService')
 const CONSTANTS = require('../helper/constants');
 
-exports.createSprint = async (sprint, raceSprints) => {
+exports.publishSprint = async (sprint, raceSprints) => {
   const isPublic = sprint.is_public;
   delete sprint.is_public;
 
@@ -24,7 +24,7 @@ exports.createSprint = async (sprint, raceSprints) => {
   const point = await pointService.checkRunningPoint(sprint)
   if(point.error) return point;
 
-  return {...responseMsg().SPRINT_CREATED_SUCCESSFUL, earned_points: point.points }
+  return {...responseMsg().SPRINT_PUBLISHED_SUCCESSFUL, earned_points: point.points }
 }
 
 exports.getAllSprints = async (userId, limit, offset) => {
