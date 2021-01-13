@@ -18,33 +18,22 @@ const Validation = require('../helper/validation')
 const SprintSub = require('../model/sprint_submission')
 
 exports.createSprint = async (req, res) => {
-  const sprint = new Sprint({...req.body, ...{ user_id: req.currentUser.id } });
-  if(sprint.error.length > 0) return res.status(422).send({ error: sprint.error, status: 422 })
-  delete sprint.error;
-
-  if(sprint.status === 'draft'){
-    delete sprint.is_public
-    const sprintRes = await helperService.singleInsert('sprint', sprint)
-    if(sprintRes.error) return res.status(sprintRes.error.status).send(sprintRes)
-    return res.status(200).send(responseMsg().SPRINT_DRAFT_SAVED)
-  }
-
+  const sprint = new Sprint({...req.body, ...{ user_id: req.currentUser.id } })
   const raceSprints = await this.createRaceSprintsRelation(sprint)
   if(raceSprints.error) return res.status(raceSprints.error.status).send(raceSprints)
+  if(sprint.error.length > 0) return res.status(422).send({ error: sprint.error, status: 422 })
+
+  delete sprint.error;
   delete raceSprints.error;
 
-  const sprintRes = await activityService.publishSprint(sprint, raceSprints.data)
+  const sprintRes = await activityService.createSprint(sprint, raceSprints.data)
   if(sprintRes.error) return res.status(sprintRes.error.status).send(sprintRes)
   res.status(sprintRes.status).send(sprintRes)
 }
 
 exports.getAllSprints = async (req, res) => {
   const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
-  let { status } = req.query
-  const filters = {
-    status: ['published', 'draft'].includes(status) ? status : null
-  }
-  const sprints = await activityService.getAllSprints(req.currentUser.id, limit, offset, filters)
+  const sprints = await activityService.getAllSprints(req.currentUser.id, limit, offset)
   if(sprints.error) return res.status(sprints.error.status).send(sprints)
   res.status(sprints.status).send(sprints)
 }

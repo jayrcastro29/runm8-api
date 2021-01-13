@@ -26,7 +26,7 @@ exports.approvedRunSub = async (runSubId, sprint) => {
   if(raceSprints.error) return { error: raceSprints.error, status: raceSprints.error.status }
 
   delete sprint.error;
-  const sprintRes = await activityService.publishSprint(sprint, raceSprints.data)
+  const sprintRes = await activityService.createSprint(sprint, raceSprints.data)
   if(sprintRes.error) return { error: sprintRes.error, status: sprintRes.error.status }
 
   const updateRes = await this.updateRunSubmission(runSubId, { status: 'approved' })

@@ -8,7 +8,7 @@ const pointService = require('./pointService')
 const voucherService = require('./voucherService')
 const CONSTANTS = require('../helper/constants');
 
-exports.publishSprint = async (sprint, raceSprints) => {
+exports.createSprint = async (sprint, raceSprints) => {
   const isPublic = sprint.is_public;
   delete sprint.is_public;
 
@@ -24,14 +24,12 @@ exports.publishSprint = async (sprint, raceSprints) => {
   const point = await pointService.checkRunningPoint(sprint)
   if(point.error) return point;
 
-  return {...responseMsg().SPRINT_PUBLISHED_SUCCESSFUL, earned_points: point.points }
+  return {...responseMsg().SPRINT_CREATED_SUCCESSFUL, earned_points: point.points }
 }
 
-exports.getAllSprints = async (userId, limit, offset, filters) => {
-  let { status } = filters;
-  let filter = status != null ? `AND status = '${status}'` : ''
+exports.getAllSprints = async (userId, limit, offset) => {
   try {
-    const query = `SELECT * FROM sprint WHERE user_id = ? ${filter} ORDER BY created_at DESC LIMIT ? OFFSET ?;`
+    const query = `SELECT * FROM sprint WHERE user_id = ? ORDER BY created_at DESC LIMIT ? OFFSET ?;`
     const data = await pool.query(query, [userId, limit, offset]);
     return { status: 200, data, count: data.length }
   } catch (error) {

@@ -192,9 +192,5 @@ module.exports = {
       }
   
     return `${Math.floor(paceHours)}:${Math.floor(paceMinutes)}:${paceSeconds}`
-  },
-  isSprintStatus: function (status) {
-    if(status === null || status === '') return false
-    return ['draft', 'published'].includes(status)
-  },
+  }
 }
