@@ -6,8 +6,13 @@ const helperService = require('../../services/helperService')
 
 exports.getAllSubmission = async (filters, limit, offset) => {
   let query = '';
-  filter = filters.status != null ? `WHERE status = '${filters.status}'` : ''
-  query = `SELECT * FROM sprint_submission
+  filter = filters.status != null ? `WHERE ss.status = '${filters.status}'` : ''
+  query = `SELECT u.bib_number, p.first_name, p.last_name, p.avatar_url,
+            ss.id, ss.user_id, ss.distance, ss.pacing, ss.duration,
+            ss.image_url, ss.status, ss.created_at, ss.updated_at
+          FROM sprint_submission ss
+          LEFT JOIN user u ON u.id = ss.user_id
+          LEFT JOIN person p ON p.user_id = ss.user_id
           ${filter} ORDER BY created_at ASC
           LIMIT ? OFFSET ?; 
 
