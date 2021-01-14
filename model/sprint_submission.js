@@ -10,6 +10,7 @@ const SprintSubmission = function (sub){
   this.duration = sub.duration
   this.pacing = null;
   this.image_url = sub.image_url
+  this.run_date = sub.run_date
   this.status = sub.status || 'pending'
   this.created_at = new Date()
   this.updated_at = new Date()
@@ -23,6 +24,7 @@ const validate = (self) => {
   new Validation(self.duration, self.error, 'duration').required().positiveNumber()
   new Validation(self.image_url, self.error, 'image_url' ).URL().required().notEmpty()
   new Validation(self.status, self.error, 'status' ).sprintSubStatus().required()
+  new Validation(self.run_date, self.error, 'run_date').date().required()
   if(self.error.length === 0){
     computePacing(self)
   }

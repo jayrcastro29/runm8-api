@@ -30,7 +30,6 @@ exports.approvedRunSub = async (runSubId, sprint) => {
   const raceSprints = await activityController.createRaceSprintsRelation(sprint)
   if(raceSprints.error) return { error: raceSprints.error, status: raceSprints.error.status }
 
-  delete sprint.error;
   const sprintRes = await activityService.createSprint(sprint, raceSprints.data)
   if(sprintRes.error) return { error: sprintRes.error, status: sprintRes.error.status }
 

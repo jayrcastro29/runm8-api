@@ -19,8 +19,8 @@ exports.approvedRunSubmission = async (req, res) => {
 
   const sprint = new Sprint({
     ...runSubmission.data,
-    started_at: runSubmission.data.created_at,
-    ended_at: runSubmission.data.created_at,
+    started_at: runSubmission.data.run_date,
+    ended_at: runSubmission.data.run_date,
     type: 'manual_upload'
   })
   if(sprint.error.length > 0) return res.status(422).send({ error: sprint.error, status: 422 })
