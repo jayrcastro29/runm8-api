@@ -369,7 +369,7 @@ exports.getEventPaymentProof = async (eventRegId) => {
 exports.getInProgressRaces = async (userId, sprintDate) => {
   try {
 		const query = `SET @sprintDate = ?;
-									SELECT r.id FROM event_registration er
+									SELECT r.id, e.title FROM event_registration er
 									LEFT JOIN event e ON e.id = er.event_id
 									LEFT JOIN race r ON r.event_registration_id = er.id
 									WHERE UTC_TIMESTAMP() >= e.start_date AND UTC_TIMESTAMP() <= e.sub_end_date

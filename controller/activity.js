@@ -175,6 +175,15 @@ exports.getRunSubmissions = async (req, res) => {
   res.status(data.status).send(data)
 }
 
+exports.getInProgressRaces = async (req, res) => {
+  let error = [];
+  new Validation(req.params.run_date, error, 'run_date').date().required();
+  if(error.length > 0) res.status(422).send({ error: error, status: 422 })
+  const data = await eventRegService.getInProgressRaces(req.currentUser.id, req.params.run_date)
+  if(data.error) return res.status(data.error.status).send(data)
+  res.status(data.status).send(data)
+}
+
 const setProofParams = async (params, authUserId, registrationId) => {
   const imageFile = new ImageFile({ path: 'payment', ...params })
   if(imageFile.error.length > 0) return { error: imageFile.error, status: 422 }

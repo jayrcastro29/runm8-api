@@ -27,5 +27,7 @@ module.exports = (() => {
 
   route.get('/sprints/submission', isAuth.authenticated, isAuth.authorized(['user']), activity.getRunSubmissions )
 
+  route.get('/races/:run_date', isAuth.authenticated, isAuth.authorized(['user']), activity.getInProgressRaces )
+
   return route;
 })();
