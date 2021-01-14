@@ -8,7 +8,7 @@ exports.getAllSubmission = async (filters, limit, offset) => {
   let query = '';
   filter = filters.status != null ? `WHERE status = '${filters.status}'` : ''
   query = `SELECT * FROM sprint_submission
-          ${filter} ORDER BY created_at ASC, date ASC
+          ${filter} ORDER BY created_at ASC
           LIMIT ? OFFSET ?; 
 
           SELECT COUNT(*) as total FROM sprint_submission ${filter};`

@@ -7,6 +7,7 @@ const helperService = require('./helperService')
 const pointService = require('./pointService')
 const voucherService = require('./voucherService')
 const CONSTANTS = require('../helper/constants');
+const helper = require('../helper');
 
 exports.createSprint = async (sprint, raceSprints) => {
   const isPublic = sprint.is_public;
@@ -113,7 +114,7 @@ exports.getAllSubmission = async (userId, filters, limit, offset) => {
   filter = filters.status != null ? ` AND status = '${filters.status}'` : ''
   query = `SET @userId = ?;
           SELECT * FROM sprint_submission
-          WHERE user_id = @userId ${filter} ORDER BY created_at ASC, date ASC
+          WHERE user_id = @userId ${filter} ORDER BY created_at ASC
           LIMIT ? OFFSET ?;
 
           SELECT COUNT(*) as total FROM sprint_submission WHERE user_id = @userId ${filter};`
@@ -126,19 +127,23 @@ exports.getAllSubmission = async (userId, filters, limit, offset) => {
   }
 }
 
-const updateUserRaces =  async (sprint) => {
+const updateUserRaces =  async (races, sprint) => {
   try{
+    let raceIds = helper.extractValue(races, 'race_id')
+    let multiOr = helper.setMultipleOrQuery('r.id', raceIds)
     let { user_id, distance, duration } = sprint;
     const query = `SET @now := UTC_TIMESTAMP(), @user_id := ?;
                   UPDATE race r LEFT JOIN event_registration er ON r.event_registration_id = er.id
-                  LEFT JOIN event e ON e.id = er.event_id
                   LEFT JOIN event_category ec ON ec.id = er.event_category_id
-                  SET r.updated_at = @now, r.total_distance = (@tempDistance:= r.total_distance + ?), r.total_duration = (@tempDuration:= r.total_duration + ?),
+                  SET r.updated_at = @now, r.total_distance = (@tempDistance:= r.total_distance + ?),
+                      r.total_duration = (@tempDuration:= r.total_duration + ?),
                       r.pacing = IF(@tempDistance = 0 OR @tempDuration = 0, NULL, SEC_TO_TIME((@tempDuration / @tempDistance)/1000 ) ),
-                      r.is_completed = IF(@tempDistance >= ec.distance, 1, 0), completed_at = IF(@tempDistance >= ec.distance, @now, null)
-                  WHERE er.user_id = @user_id AND r.is_completed = 0 AND er.is_registered = 1 AND @now >= e.start_date AND @now < e.end_date;
+                      r.is_completed = IF(@tempDistance >= ec.distance, 1, 0),
+                      completed_at = IF(@tempDistance >= ec.distance, @now, null)
+                  WHERE ${multiOr};
 
-                  SELECT @user_id as user_id, e.id as reference_id, i.src as image_url, CONCAT('(', ROUND(ec.distance), 'K) ', e.title) as name
+                  SELECT @user_id as user_id, e.id as reference_id, i.src as image_url,
+                    CONCAT('(', ROUND(ec.distance), 'K) ', e.title) as name
                   FROM race r LEFT JOIN event_registration er ON r.event_registration_id = er.id
                   LEFT JOIN event e ON e.id = er.event_id
                   LEFT JOIN event_category ec ON ec.id = er.event_category_id
@@ -269,7 +274,7 @@ const updateRaceProgress = async (raceSprints, sprint) => {
   const rsRes = await helperService.insert('race_sprint', raceSprints)
   if(rsRes.error) return rsRes;
 
-  const updateRace = await updateUserRaces(sprint)
+  const updateRace = await updateUserRaces(raceSprints, sprint)
   if(updateRace.error) return updateRace;
 
   if(updateRace.completedRaces.length > 0){

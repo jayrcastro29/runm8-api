@@ -366,15 +366,17 @@ exports.getEventPaymentProof = async (eventRegId) => {
 	}
 }
 
-exports.getStartedRaces = async (userId) => {
+exports.getStartedRaces = async (userId, sprintDate) => {
   try {
-    const query = `SELECT r.id FROM event_registration er
+		const query = `SET @sprintDate = ?;
+									SELECT r.id FROM event_registration er
 									LEFT JOIN event e ON e.id = er.event_id
 									LEFT JOIN race r ON r.event_registration_id = er.id
-                  WHERE UTC_TIMESTAMP() >= e.start_date AND UTC_TIMESTAMP() <= e.end_date
-                  AND er.user_id = ?;`
-    const data = await pool.query(query, [userId])
-    return { status: 200, data }
+									WHERE UTC_TIMESTAMP() >= e.start_date AND UTC_TIMESTAMP() <= e.sub_end_date
+									AND @sprintDate >= e.start_date AND @sprintDate <= e.end_date
+                  AND er.user_id = ? AND r.is_completed = 0 AND er.is_registered = 1;`
+    const data = await pool.query(query, [sprintDate, userId])
+    return { status: 200, data: data[1] }
   } catch (error) {
 		return { error: { message: error.sqlMessage, status: 500 } }
   }
