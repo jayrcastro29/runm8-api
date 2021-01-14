@@ -150,7 +150,7 @@ exports.submitRun = async (req, res) => {
 }
 
 exports.createRaceSprintsRelation = async ({ user_id, id, started_at }) => {
-  const races = await eventRegService.getStartedRaces(user_id, started_at)
+  const races = await eventRegService.getInProgressRaces(user_id, started_at)
   if(races.error) return races
 
   let raceSprints = []

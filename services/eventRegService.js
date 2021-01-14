@@ -366,7 +366,7 @@ exports.getEventPaymentProof = async (eventRegId) => {
 	}
 }
 
-exports.getStartedRaces = async (userId, sprintDate) => {
+exports.getInProgressRaces = async (userId, sprintDate) => {
   try {
 		const query = `SET @sprintDate = ?;
 									SELECT r.id FROM event_registration er
