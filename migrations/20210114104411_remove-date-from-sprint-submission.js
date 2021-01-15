@@ -7,6 +7,6 @@ exports.up = function(knex) {
  
 exports.down = function(knex) {
   return knex.schema.table('sprint_submission', function (table) {
-    table.string('date').notNullable().defaultTo('published');
+    table.datetime('date')
   })
 };
