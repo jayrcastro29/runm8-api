@@ -42,7 +42,7 @@ exports.adminSignIn = async (req, res) => {
 	if(!req.body.email || !req.body.password) return res.status(422).send({ error: responseMsg().INVALID_PARAMETER })
 	const authenticate = await authService.signIn(req.body, 'admin')
 	if(authenticate.error) return res.status(authenticate.error.status).send(authenticate)
-	res.cookie('Token', authenticate.token, { httpOnly: true } )
+	res.cookie('Token', authenticate.token, { httpOnly: true, secure: true } )
 	res.status(200).send({})
 }
 
