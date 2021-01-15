@@ -26,6 +26,7 @@ const validate = (self) => {
   new Validation(self.status, self.error, 'status' ).sprintSubStatus().required()
   new Validation(self.run_date, self.error, 'run_date').date().required()
   if(self.error.length === 0){
+    self.run_date = new Date(self.run_date)
     computePacing(self)
   }
 }
