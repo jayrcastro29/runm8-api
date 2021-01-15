@@ -26,12 +26,15 @@ exports.getAllSubmission = async (filters, limit, offset) => {
   }
 }
 
-exports.approvedRunSub = async (runSubId, sprint) => {
+exports.approvedRunSub = async (runSubId, sprint, manualSprint) => {
   const raceSprints = await activityController.createRaceSprintsRelation(sprint)
   if(raceSprints.error) return { error: raceSprints.error, status: raceSprints.error.status }
 
   const sprintRes = await activityService.createSprint(sprint, raceSprints.data)
   if(sprintRes.error) return { error: sprintRes.error, status: sprintRes.error.status }
+
+  const msREs = await helperService.singleInsert('manual_sprint', manualSprint)
+  if(msREs.error) return { error: msREs.error, status: msREs.error.status }
 
   const updateRes = await this.updateRunSubmission(runSubId, { status: 'approved' })
   if(updateRes.error) return updateRes
