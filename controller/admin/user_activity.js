@@ -57,3 +57,14 @@ const setManualSprintParams = (submission) => {
   delete manualSprint.error;
   return { sprint, manualSprint }
 }
+
+exports.deleteApprovedRun = async (req, res) => {
+  const runSubmission = await adminActivityService.getRunSubmission(req.params.id, 'approved');
+  if(runSubmission.error) return res.status(runSubmission.status).send(runSubmission)
+
+  const updateRes = await adminActivityService.deleteApprovedRun(runSubmission.data)
+  if(updateRes.error) return res.status(updateRes.status).send(updateRes)
+  // return res.status(200).send(responseMsg().RUN_SUBMISSION_REJECTED)
+
+  res.send(runSubmission)
+}

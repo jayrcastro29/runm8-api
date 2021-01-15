@@ -59,3 +59,8 @@ exports.updateRunSubmission = async (id, status) => {
   if(updateRes.error) return { error: updateRes.error, status: updateRes.error.status }
   return updateRes
 }
+
+exports.deleteApprovedRun = async (manualRun) => {
+  console.log(manualRun)
+  return { status: 200 }
+}
