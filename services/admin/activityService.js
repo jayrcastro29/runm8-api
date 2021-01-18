@@ -18,7 +18,7 @@ exports.getAllSubmission = async (filters, limit, offset) => {
           FROM sprint_submission s
           LEFT JOIN person p ON p.user_id = s.user_id
           LEFT JOIN user u ON u.id = s.user_id
-          ${filter} ORDER BY created_at ASC
+          ${filter} ORDER BY created_at DESC
           LIMIT ? OFFSET ?; 
 
           SELECT u.bib_number, p.first_name, p.last_name,
