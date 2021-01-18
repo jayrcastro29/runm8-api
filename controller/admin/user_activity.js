@@ -5,9 +5,10 @@ const responseMsg = require('../../helper/response')
 const ManualSprint = require('../../model/manual_sprint')
 
 exports.getAllSubmission = async (req, res) => {
-  let { status } = req.query
+  let { status, user } = req.query
   const filters = {
-    status: ['rejected', 'approved', 'pending'].includes(status) ? status : null
+    status: ['rejected', 'approved', 'pending'].includes(status) ? status : null,
+    user: user || null
   }
   const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
   const data = await adminActivityService.getAllSubmission(filters, limit, offset)

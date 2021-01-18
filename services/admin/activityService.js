@@ -6,21 +6,30 @@ const helperService = require('../../services/helperService')
 
 exports.getAllSubmission = async (filters, limit, offset) => {
   let query = '';
-  filter = filters.status != null ? `WHERE status = '${filters.status}'` : ''
+  let filter = filters.user != null ? `WHERE (p.first_name LIKE '%${filters.user}%'
+        OR p.last_name LIKE '%${filters.user}%' OR u.bib_number = '${filters.user}')` : ''
+  if(filters.status){
+    filter += filter ? ` AND s.status = '${filters.status}'` : `WHERE s.status = '${filters.status}'`
+  }
+
   query = `SELECT u.bib_number, p.first_name, p.last_name, p.avatar_url,
             s.id, s.user_id, s.distance, s.pacing, s.duration,
             s.image_url, s.status, s.run_date, s.created_at, s.updated_at
           FROM sprint_submission s
-          LEFT JOIN user u ON u.id = s.user_id
           LEFT JOIN person p ON p.user_id = s.user_id
+          LEFT JOIN user u ON u.id = s.user_id
           ${filter} ORDER BY created_at ASC
           LIMIT ? OFFSET ?; 
 
-          SELECT COUNT(*) as total FROM sprint_submission ${filter};`
+          SELECT u.bib_number, p.first_name, p.last_name,
+            s.status FROM sprint_submission s
+          LEFT JOIN person p ON p.user_id = s.user_id
+          LEFT JOIN user u ON u.id = s.user_id
+          ${filter};`
 
   try{
     const data = await pool.query(query, [limit, offset])
-    return { data: data[0], status: 200, page_count: data[0].length, total_count: data[1][0].total }
+    return { data: data[0], status: 200, page_count: data[0].length, total_count: data[1].length }
   }catch(error){
     return { error: error.sqlMessage, status: 500 }
   }
