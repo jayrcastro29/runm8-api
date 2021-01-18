@@ -11,7 +11,7 @@ exports.getAllUsers = async (req, res) => {
   let { role, active } = req.query
   const filters = {
     role: role && CONSTANTS().ROLES.includes(role.toLowerCase()) ? role : null,
-    active: active || null
+    active: typeof active === Boolean ? active : null
   }
   const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
   const users = await userService.getAllUsers(limit, offset, filters)

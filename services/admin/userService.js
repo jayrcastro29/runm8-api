@@ -11,7 +11,8 @@ exports.getAllUsers = async (limit, offset, filters) => {
 		filter += active !== null ? `WHERE active = '${active}'` : ''
 	}
 	try {
-		const query = `SELECT u.id, u.bib_number, u.email, p.avatar_url, p.first_name, p.last_name, u.active, u.role FROM user u
+		const query = `SELECT u.id, u.bib_number, u.email, p.avatar_url, p.first_name, p.last_name,
+										u.active, u.role, u.created_at FROM user u
 									LEFT JOIN person p ON p.user_id = u.id
 									${filter}
 									ORDER BY p.first_name ASC, p.last_name ASC, u.created_at DESC LIMIT ? OFFSET ?;
