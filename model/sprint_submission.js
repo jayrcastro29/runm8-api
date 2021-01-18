@@ -12,6 +12,7 @@ const SprintSubmission = function (sub){
   this.image_url = sub.image_url
   this.run_date = sub.run_date
   this.status = sub.status || 'pending'
+  this.remark = ''
   this.created_at = new Date()
   this.updated_at = new Date()
   this.error = []
