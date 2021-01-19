@@ -28,13 +28,13 @@ const participantFilter = (status) => {
   let filter = ''
   switch(status){
     case 'pending':
-      filter = `AND er.is_registered = 0 AND is_rejected = 0`
+      filter = `AND er.is_registered = 0 AND (pp.is_rejected = 0 OR pp.is_rejected is NULL)`
       break;
     case 'registered':
-      filter =  `AND er.is_registered = 1 AND is_rejected = 0`
+      filter =  `AND er.is_registered = 1 AND (pp.is_rejected = 0 OR pp.is_rejected is NULL)`
       break;
     case 'rejected':
-      filter =  `AND is_rejected = 1 AND er.is_registered = 0`
+      filter =  `AND pp.is_rejected = 1 AND er.is_registered = 0`
       break;
     default:
       break;
