@@ -12,7 +12,7 @@ exports.getParticipants = async (req, res) => {
 
   let { status } = req.query
   const filters = {
-    status: ['registered', 'pending'].includes(status) ? status : null
+    status: ['registered', 'pending', 'rejected'].includes(status) ? status : null
   }
   const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
   const data = await participantService.getAllParticipants(event_id, filters, limit, offset)
