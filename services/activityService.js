@@ -30,9 +30,11 @@ exports.createSprint = async (sprint, raceSprints) => {
 
 exports.getAllSprints = async (userId, limit, offset) => {
   try {
-    const query = `SELECT * FROM sprint WHERE user_id = ? ORDER BY created_at DESC LIMIT ? OFFSET ?;`
+    const query = `SET @userId = ?;
+                  SELECT * FROM sprint WHERE user_id = @userId ORDER BY created_at DESC LIMIT ? OFFSET ?;
+                  SELECT COUNT(id) as total_count FROM sprint WHERE user_id = @userId;`
     const data = await pool.query(query, [userId, limit, offset]);
-    return { status: 200, data, count: data.length }
+    return { status: 200, data: data[1], page_count: data[1].length, total_count: data[2][0].total_count }
   } catch (error) {
 		return { error: { message: error.sqlMessage, status: 500 } }
   }
