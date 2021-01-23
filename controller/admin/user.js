@@ -8,10 +8,11 @@ const User = require('../../model/user')
 const CONSTANTS = require('../../helper/constants')
 
 exports.getAllUsers = async (req, res) => {
-  let { role, active } = req.query
+  let { role, active, user } = req.query
   const filters = {
     role: role && CONSTANTS().ROLES.includes(role.toLowerCase()) ? role : null,
-    active: typeof active === Boolean ? active : null
+    active: ['1', '0'].includes(active) ? active : null,
+    user: user || null
   }
   const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
   const users = await userService.getAllUsers(limit, offset, filters)

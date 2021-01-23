@@ -3,13 +3,21 @@ const responseMsg = require('../../helper/response');
 const helperService = require('../helperService')
 
 exports.getAllUsers = async (limit, offset, filters) => {
-	let { role, active } = filters;
-	let filter = role ? `WHERE role = '${role}'` : '';
+	let { role, active, user } = filters;
+	let filter = user != null ? `WHERE (p.first_name LIKE '%${user}%'
+				OR p.last_name LIKE '%${user}%' OR u.bib_number = '${user}')` : ''
 	if(filter){
+		filter += role !== null ? ` AND role = '${role}'` : ''
 		filter += active !== null ? ` AND active = '${active}'` : ''
 	}else{
-		filter += active !== null ? `WHERE active = '${active}'` : ''
+		filter = role !== null ? `WHERE role = '${role}'` : ''
+		if(filter){
+			filter += active !== null ? ` AND active = '${active}'` : ''
+		}else{
+			filter += active !== null ? `WHERE active = '${active}'` : ''
+		}
 	}
+
 	try {
 		const query = `SELECT u.id, u.bib_number, u.email, p.avatar_url, p.first_name, p.last_name,
 										u.active, u.role, u.created_at FROM user u
@@ -17,9 +25,11 @@ exports.getAllUsers = async (limit, offset, filters) => {
 									${filter}
 									ORDER BY p.first_name ASC, p.last_name ASC, u.created_at DESC LIMIT ? OFFSET ?;
 
-									SELECT COALESCE(COUNT(*), 0) as user_total FROM user ${filter};`
+									SELECT u.id, u.bib_number, p.first_name, p.last_name, u.active, u.role FROM user u
+									LEFT JOIN person p ON p.user_id = u.id
+									${filter};`
 		const data = await pool.query(query, [limit, offset])
-		return { status: 200, data: data[0], user_total: data[1][0].user_total  }
+		return { status: 200, data: data[0], user_total: data[1].length }
 	} catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
 	}
