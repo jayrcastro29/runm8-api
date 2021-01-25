@@ -3,6 +3,7 @@ const adminActivityService = require('../../services/admin/activityService')
 const Sprint = require('../../model/sprint')
 const responseMsg = require('../../helper/response')
 const ManualSprint = require('../../model/manual_sprint')
+const Validation = require('../../helper/validation')
 
 exports.getAllSubmission = async (req, res) => {
   let { status, user } = req.query
@@ -32,7 +33,12 @@ exports.rejectRunSubmission = async (req, res) => {
   const runSubmission = await adminActivityService.getRunSubmission(req.params.id);
   if(runSubmission.error) return res.status(runSubmission.status).send(runSubmission)
 
-  const updateRes = await adminActivityService.updateRunSubmission(req.params.id, { status: 'rejected' })
+  let error = [];
+  let { remark } = req.body;
+  new Validation(remark, error, 'remark').required().notEmpty()
+  if(error.length > 0) return res.status(422).send({ error, status: 422 })
+
+  const updateRes = await adminActivityService.updateRunSubmission(req.params.id, { remark, status: 'rejected' })
   if(updateRes.error) return res.status(updateRes.status).send(updateRes)
   return res.status(200).send(responseMsg().RUN_SUBMISSION_REJECTED)
 }

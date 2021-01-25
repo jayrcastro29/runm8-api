@@ -14,7 +14,7 @@ exports.getAllSubmission = async (filters, limit, offset) => {
 
   query = `SELECT u.bib_number, p.first_name, p.last_name, p.avatar_url,
             s.id, s.user_id, s.distance, s.pacing, s.duration,
-            s.image_url, s.status, s.run_date, s.created_at, s.updated_at
+            s.image_url, s.status, s.remark, s.run_date, s.created_at, s.updated_at
           FROM sprint_submission s
           LEFT JOIN person p ON p.user_id = s.user_id
           LEFT JOIN user u ON u.id = s.user_id
