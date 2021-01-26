@@ -56,11 +56,8 @@ exports.getMyRaces = async (req, res) => {
 }
 
 exports.getMyBadges = async (req, res) => {
-  const filters = {
-    type: req.query.type ? req.query.type.toLowerCase() : null
-  }
   const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
-  const response = await profileService.getBadges(req.currentUser.id, limit, offset, filters)
+  const response = await profileService.getEventBadges(req.currentUser.id, limit, offset)
   if(response.error) return res.status(response.error.status).send(response)
   res.status(response.status).send(response)
 }
@@ -98,11 +95,8 @@ exports.getUserRaces = async (req, res) => {
 }
 
 exports.getUserBadges = async (req, res) => {
-  const filters = {
-    type: req.query.type ? req.query.type.toLowerCase() : null
-  }
   const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
-  const response = await profileService.getBadges(req.params.user_id, limit, offset, filters)
+  const response = await profileService.getEventBadges(req.params.user_id, limit, offset)
   if(response.error) return res.status(response.error.status).send(response)
   res.status(response.status).send(response)
 }

@@ -79,14 +79,17 @@ exports.getStats = async (userId) => {
   return await helperService.getByField('sprint_stats', 'user_id', userId, 'User statistics', fields);
 }
 
-exports.getBadges = async (userId, limit, offset, filters) => {
+exports.getEventBadges = async (userId, limit, offset) => {
   try {
-    let filter = 'WHERE user_id = ?'
-    if(filters.type){
-      filter += ` AND badge_type = '${filters.type}'`
-    }
-    const query = `SELECT id, user_id, reference_id, name, image_url as src, badge_type, created_at, updated_at
-                  FROM user_badge ${filter} ORDER BY created_at DESC LIMIT ? OFFSET ?`
+    let filter = `WHERE ub.user_id = ? AND ub.badge_type = 'event'`
+    const query = `SELECT ub.id, ub.user_id, ub.reference_id, ub.image_url as src,
+                    e.title, r.total_distance, r.pacing, r.total_duration,
+                    ec.distance as goal, r.completed_at, ub.created_at FROM user_badge ub
+                  LEFT JOIN event_registration er ON er.user_id = ub.user_id AND er.event_id = ub.reference_id
+                  LEFT JOIN race r ON er.id = r.event_registration_id
+                  LEFT JOIN event_category ec ON ec.id = er.event_category_id
+                  LEFT JOIN event e ON e.id = er.event_id
+                  ${filter} ORDER BY created_at DESC LIMIT ? OFFSET ?`
     const data = await pool.query(query, [userId, limit, offset])
     return { status: 200, data, total_count: data.length }
   } catch (error) {
