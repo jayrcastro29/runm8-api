@@ -27,15 +27,18 @@ const validate = (self) => {
   new Validation(self.end_date, self.error, 'end_date').required().date()
   new Validation(self.reg_start_date, self.error, 'reg_start_date').required().date()
   new Validation(self.reg_end_date, self.error, 'reg_end_date').required().date()
+
   validateDates(self)
   if(self.error.length === 0){
     let date = new Date(self.end_date)
     self.sub_end_date = helper.addDays(date, 3)
+    new Validation(self.sub_end_date, self.error, 'sub_end_date').required().date()
   }
-  new Validation(self.sub_end_date, self.error, 'sub_end_date').required().date()
 }
 
 const validateDates = (self) => {
+  if(self.error.length > 0) return
+
   self.start_date = new Date(self.start_date)
   self.end_date = new Date(self.end_date)
   self.reg_start_date = new Date(self.reg_start_date)
