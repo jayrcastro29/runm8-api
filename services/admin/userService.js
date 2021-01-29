@@ -25,7 +25,7 @@ exports.getAllUsers = async (limit, offset, filters) => {
 									LEFT JOIN person p ON p.user_id = u.id
 									LEFT JOIN address a ON a.user_id = u.id
 									${filter}
-									ORDER BY p.first_name ASC, p.last_name ASC, u.created_at DESC LIMIT ? OFFSET ?;
+									ORDER BY u.created_at DESC, p.first_name ASC, p.last_name ASC LIMIT ? OFFSET ?;
 
 									SELECT u.id, u.bib_number, p.first_name, p.last_name, u.active, u.role FROM user u
 									LEFT JOIN person p ON p.user_id = u.id
