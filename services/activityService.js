@@ -145,13 +145,13 @@ const updateUserRaces =  async (races, sprint) => {
                   WHERE ${multiOr};
 
                   SELECT @user_id as user_id, e.id as reference_id, i.src as image_url,
-                    CONCAT('(', ROUND(ec.distance), 'K) ', e.title) as name
+                    CONCAT('(', ROUND(ec.distance), 'K) ', e.title) as name, r.id as race_id
                   FROM race r LEFT JOIN event_registration er ON r.event_registration_id = er.id
                   LEFT JOIN event e ON e.id = er.event_id
                   LEFT JOIN event_category ec ON ec.id = er.event_category_id
                   LEFT JOIN image_relation ir ON ir.primary_ref_id = ec.id
                   LEFT JOIN image i ON i.id = ir.image_id AND i.type = 'badge'
-                  WHERE r.completed_at = @now AND er.user_id = @user_id;`
+                  WHERE (${multiOr}) AND r.completed_at = @now;`
     const data = await pool.query(query, [user_id, distance, duration])
     return { completedRaces: data[data.length-1], status: 200 }
   }catch(error){
