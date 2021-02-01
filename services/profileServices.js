@@ -84,11 +84,9 @@ exports.getEventBadges = async (userId, limit, offset) => {
     let filter = `WHERE ub.user_id = ? AND ub.badge_type = 'event'`
     const query = `SELECT ub.id, ub.user_id, ub.reference_id, ub.image_url as src,
                     e.title, r.total_distance, r.pacing, r.total_duration,
-                    ec.distance as goal, r.completed_at, ub.created_at FROM user_badge ub
-                  LEFT JOIN event_registration er ON er.user_id = ub.user_id AND er.event_id = ub.reference_id
-                  LEFT JOIN race r ON er.id = r.event_registration_id
-                  LEFT JOIN event_category ec ON ec.id = er.event_category_id
-                  LEFT JOIN event e ON e.id = er.event_id
+                    r.goal, r.completed_at, ub.created_at FROM user_badge ub
+                  LEFT JOIN race r ON r.id = ub.race_id
+                  LEFT JOIN event e ON e.id = ub.reference_id
                   ${filter} ORDER BY created_at DESC LIMIT ? OFFSET ?`
     const data = await pool.query(query, [userId, limit, offset])
     return { status: 200, data, total_count: data.length }
