@@ -23,7 +23,8 @@ exports.checkIfUserRegistrationExist = async (eventId, userId) => {
 
 exports.getEventCategoryPackage = async (eventId, categoryId, packageId) => {
 	try {
-		const query = `SELECT e.*, CONCAT('(', ROUND(ec.distance), 'K) ', e.title) as title, ep.package_fee FROM event e
+		const query = `SELECT e.*, CONCAT('(', ROUND(ec.distance), 'K) ', e.title) as title,
+						ec.distance, ep.package_fee FROM event e
 					LEFT JOIN event_category ec ON ec.event_id = e.id
 					LEFT JOIN event_package ep ON ep.event_id = e.id
 					WHERE e.id = ? AND ec.id = ? AND ep.id = ? AND UTC_TIMESTAMP() >= e.reg_start_date AND UTC_TIMESTAMP() <= e.reg_end_date`

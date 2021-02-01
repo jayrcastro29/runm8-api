@@ -40,7 +40,7 @@ exports.getAllSprints = async (req, res) => {
 
 exports.joinEvent = async (req, res) => {
   let { event_id, category_id, package_id } = req.params;
-  let { id, email } = req.currentUser
+  let { id } = req.currentUser
 
   const eventCategoryPack = await eventRegService.getEventCategoryPackage(event_id, category_id, package_id);
   if(eventCategoryPack.error) return res.status(eventCategoryPack.error.status).send(eventCategoryPack);
@@ -48,32 +48,25 @@ exports.joinEvent = async (req, res) => {
   const regData = await eventRegService.checkIfUserRegistrationExist(event_id, id)
   if(regData.error || [202, 409].includes(regData.status)) return res.status(regData.status || regData.error.status).send(regData);
 
-  let { package_fee } = eventCategoryPack.data
+  let { package_fee, distance } = eventCategoryPack.data
   let { voucher_id } = req.query;
-  let discount = 0;
-  if(voucher_id && package_fee > 0) {
-  	const voucher = await voucherService.getUserVoucherById(voucher_id)
-    if(voucher.error) return res.status(voucher.error.status).send(voucher);
-    discount = voucher.data.discount
-  }
 
-  const eventReg = new EventRegistration({ ...req.params,
-    ...{
-      user_id: id,
-      is_registered: (package_fee - discount) === 0
-    }
+  const params = await setJoinParams({
+    eventRegParams: req.params,
+    package_fee,
+    voucher_id,
+    user: req.currentUser,
+    userInfo: req.body,
+    distance
   })
-  const payment = new PaymentDetail({ registration_fee: package_fee, discount, voucher_id, event_registration_id: eventReg.id })
+  if(params.error) return res.status(params.status).send(params)
 
-  const participant = new Participant({...req.body, ...{ event_registration_id: eventReg.id, email } })
-  const race = new Race({ event_registration_id: eventReg.id })
+  let { eventReg, payment, participant, race } = params;
 
   const rewards = await eventRegService.createParticipantRewards(package_id, participant.id, req.body.rewards)
   if(rewards.error) return res.status(422).send({ error: rewards.error, status: 422 })
-  const errors = [...eventReg.error, ...participant.error, ...race.error, ...payment.error]
-  if(errors.length > 0) return res.status(422).send({ error: errors, status: 422 })
 
-  const joinRes = await activityService.joinEvent(eventReg, participant, race, rewards, payment, eventCategoryPack.data, email)
+  const joinRes = await activityService.joinEvent(eventReg, participant, race, rewards, payment, eventCategoryPack.data)
   if(joinRes.error) return res.status(joinRes.error.status).send(joinRes);
 
   res.status(joinRes.status).send(joinRes)
@@ -232,4 +225,27 @@ const setRunSubParams = async (params, authUserId) => {
 const deleteS3ImgByUrl = async (url) => {
   const delSrc = new URL(url).pathname.slice(1)
   await imageService.delete(delSrc)
+}
+
+const setJoinParams = async ({ voucher_id, package_fee, eventRegParams, user, userInfo, distance }) => {
+  let { id, email } = user
+  let discount = 0;
+  if(voucher_id && package_fee > 0) {
+  	const voucher = await voucherService.getUserVoucherById(voucher_id)
+    if(voucher.error) return { error: voucher.error.message, status: voucher.error.status };
+    discount = voucher.data.discount
+  }
+
+  const eventReg = new EventRegistration({ ...eventRegParams,
+    ...{
+      user_id: id,
+      is_registered: (package_fee - discount) <= 0
+    }
+  })
+  const payment = new PaymentDetail({ registration_fee: package_fee, discount, voucher_id, event_registration_id: eventReg.id })
+  const participant = new Participant({...userInfo, ...{ event_registration_id: eventReg.id, email } })
+  const race = new Race({ event_registration_id: eventReg.id, goal: distance })
+  const errors = [...eventReg.error, ...participant.error, ...race.error, ...payment.error]
+  if(errors.length > 0) return { error: errors, status: 422 }
+  return { eventReg, payment, participant, race }
 }
