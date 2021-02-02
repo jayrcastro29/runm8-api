@@ -2,7 +2,7 @@ const pool = require('../config/db');
 const responseMsg = require('../helper/response');
 const BadgeList = require('../model/badge_list');
 const ActivityLog = require('../model/activity_log');
-const eventRegService = require('./eventRegService')
+const sprintService = require('./sprintService')
 const helperService = require('./helperService')
 const pointService = require('./pointService')
 const voucherService = require('./voucherService')
@@ -66,6 +66,8 @@ exports.joinEvent = async (eventReg, participant, race, rewards, payment, event,
   if(eventReg.is_registered){
     const logRes = await this.createJoinEventLog(eventReg.user_id, event);
     if(logRes.error) return logRes;
+    const updateRace = await sprintService.onJoinUpdateRace(eventReg.user_id, event.id, eventReg.id );
+    if(updateRace.error) return updateRace;
     return responseMsg().EVENT_REGISTRATION_SUCCESSFUL
   }
 
@@ -279,13 +281,13 @@ const updateRaceProgress = async (raceSprints, sprint) => {
   if(updateRace.error) return updateRace;
 
   if(updateRace.completedRaces.length > 0){
-    const onFinishRes = await onFinishRace(updateRace.completedRaces)
+    const onFinishRes = await this.onFinishRace(updateRace.completedRaces)
     if(onFinishRes.error) return onFinishRes;
   }
   return {}
 }
 
-const onFinishRace = async (completedRaces) => {
+exports.onFinishRace = async (completedRaces) => {
   const badgeRes = await createBadge(Object.assign([], completedRaces ));
   if(badgeRes.error) return badgeRes;
   return await saveFinishEventLog(Object.assign([], completedRaces ));

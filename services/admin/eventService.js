@@ -2,6 +2,7 @@ const pool = require('../../config/db');
 const responseMsg = require('../../helper/response')
 const helperService = require('../helperService')
 const activityService = require('../activityService');
+const sprintService = require('../sprintService');
 
 exports.createEvent = async (event, relations) => {
   const eventRes = await helperService.singleInsert('event', event);
@@ -35,7 +36,7 @@ exports.activateUserRegistration = async (regNumber) => {
 	const regData = await getUserRegistrationByRegNumber(regNumber.toUpperCase())
   if(regData.error) return regData;
   
-  let { user_id, event_id, title, is_registered } = regData.data;
+  let { user_id, event_id, title, is_registered, id } = regData.data;
 	if(is_registered === 1) return responseMsg().REGISTRATION_ALREADY_ACTIVATED
 
   const updateRes = await helperService.updateByField('event_registration', { is_registered: 1 }, 'registration_number', regNumber)
@@ -43,6 +44,9 @@ exports.activateUserRegistration = async (regNumber) => {
 
   const logRes = await activityService.createJoinEventLog(user_id, { id: event_id, title }, );
   if(logRes.error) return logRes;
+
+  const updateRace = await sprintService.onJoinUpdateRace(user_id, event_id, id);
+  if(updateRace.error) return updateRace;
 
   return responseMsg().REGISTRATION_ACTIVATED_SUCCESSFULLY
 }
