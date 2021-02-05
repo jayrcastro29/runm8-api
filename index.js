@@ -6,6 +6,7 @@ const activity = require('./routes/activity');
 const event = require('./routes/event');
 const user = require('./routes/user');
 const content = require('./routes/content');
+const device = require('./routes/device');
 const admin_user = require('./routes/admin/user');
 const admin_events = require('./routes/admin/event');
 const client_info = require('./routes/admin/client');
@@ -38,4 +39,5 @@ app.use('/admin/users', admin_user);
 app.use('/admin/events', admin_events);
 app.use('/admin/user_activities', admin_user_activity);
 app.use('/app', client_info)
+app.use('/devices', device)
 app.listen(PORT, () => console.log(`Running on port ${PORT}`));

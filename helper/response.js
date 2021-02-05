@@ -108,5 +108,7 @@ module.exports = (field = '', field2 = '') => Object.freeze({
   PAYMENT_PROOF_REJECTED: { message: 'Payment proof has been invalidated.', status: 200 },
   INVALID_SPRINT_SUBMISSION_STATUS: { field, message: 'Invalid submission status value.' },
   SPRINT_SUBMISSION_CREATED_SUCCESSFULLY: {  status: 202, message: 'Run progress has been submitted and is already awaiting for approval.' },
-  RUN_SUBMISSION_REJECTED: { status: 200, message: 'Run progress request has been rejected.' }
+  RUN_SUBMISSION_REJECTED: { status: 200, message: 'Run progress request has been rejected.' },
+  DEVICE_SAVED_SUCCESSFULLY: { message: 'The device token is saved successfully.', status: 200 },
+  EXISTING_DEVICE_TOKEN: { message: 'The device token already exist.', status: 409 }
 })
