@@ -5,7 +5,7 @@ const pool = require('../config/db')
 const responseMsg = require('../helper/response')
 
 exports.createClientInfo = async (req, res) => {
-  const clientInfo = new ClientInfo(req.body)
+  const clientInfo = new ClientInfo(req.body).validateInsert()
   if(clientInfo.error.length > 0) return res.status(422).send({ error: clientInfo.error, status: 422 })
 
   const appInfo = await getClientInfo();
@@ -19,7 +19,7 @@ exports.createClientInfo = async (req, res) => {
 }
 
 exports.updateClientInfo = async (req, res) => {
-  const clientInfo = new ClientInfo(req.body)
+  const clientInfo = new ClientInfo(req.body).validateUpdate()
   if(clientInfo.error.length > 0) return res.status(422).send({ error: clientInfo.error, status: 422 })
 
   delete clientInfo.error;
