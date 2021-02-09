@@ -12,6 +12,7 @@ const admin_events = require('./routes/admin/event');
 const client_info = require('./routes/admin/client');
 const admin_user_activity = require('./routes/admin/user_activity');
 const participants = require('./routes/admin/participant');
+const firebase = require('./config/firebase')
 const bodyParser = require('body-parser')
 const cors = require('cors')
 const cookieParser = require('cookie-parser')
@@ -43,3 +44,14 @@ app.use('/admin/participants', participants)
 app.use('/app', client_info)
 app.use('/devices', device)
 app.listen(PORT, () => console.log(`Running on port ${PORT}`));
+
+app.post('/test/notification', async (req, res) => {
+  const token = 'f0DkTYloQia_0nfJXLzBd3:APA91bGPG5Ga-7OvlmhXy9DUxsEUEDLyaKtQPgjgcj_-Sx125xVGvaa2LTHfLtFU60e7CKb1I5DmGSF0fnIp5SpNEc68pXIvMuzBh1VbCxxENfJ6tMW02CJDyV7NRcntNVpEzI8t81SL'
+  const notification = {
+    title: 'TEST NEW',
+    body: 'IGNORE THIS TEST NOTIFICATION'
+  }
+  
+  const response = await firebase.singleDevice({ token, notification })
+  res.send(response)
+})
