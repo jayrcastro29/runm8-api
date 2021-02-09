@@ -37,6 +37,16 @@ exports.updateByField = async (table, params = {}, field, fValue) => {
 	}
 }
 
+exports.updateByQuery = async (table, params, query, values = []) => {
+	try {
+		const res = await pool.query(`UPDATE ${table} SET ? ${query}`, [params, ...values])
+		return res;
+	} catch (error) {
+		return { error: { message: error.sqlMessage, status: 500 } }
+	}
+}
+
+
 exports.delete = async (table, id) => {
 	try {
 		const query = `DELETE FROM ${table} WHERE id = ?`

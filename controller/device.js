@@ -4,18 +4,24 @@ const helperService = require('../services/helperService')
 const responseMsg = require('../helper/response')
 
 exports.saveDeviceInfo = async (req, res) => {
-  let { id } = req.currentUser;
-  let { token } = req.body;
-  const device = new UserDevice({ token, user_id: id })
+  let user_id = req.currentUser.id;
+  let { token, id } = req.body;
+  const device = new UserDevice({ id, token, user_id })
   if(device.error.length > 0) return res.status(422).send({ error: device.error, status: 422 })
 
   delete device.error;
-  const currentDevice = await helperService.getByField('user_device', 'token', token)
+  const query = `WHERE id = ? AND user_id = ?`
+  const currentDevice = await helperService.getByQuery('user_device', query, [id, user_id])
   if(currentDevice.error && currentDevice.error.status === 500){
     return res.status(currentDevice.error.status).send(currentDevice)
   }
 
-  if(currentDevice.data) return res.status(200).send(responseMsg().EXISTING_DEVICE_TOKEN)
+  if(currentDevice.data){
+    const updateQ = `WHERE id = ? AND user_id = ?`
+    const updateRes = await helperService.updateByQuery('user_device', { token }, updateQ, [id, user_id])
+    if(updateRes.error) return res.status(updateRes.error.status).send(updateRes)
+    return res.status(200).send({})
+  }
 
   const saveRes = await helperService.singleInsert('user_device', device)
   if(saveRes.error) return res.status(saveRes.error.status).send(saveRes)
