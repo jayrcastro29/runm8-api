@@ -11,6 +11,7 @@ const admin_user = require('./routes/admin/user');
 const admin_events = require('./routes/admin/event');
 const client_info = require('./routes/admin/client');
 const admin_user_activity = require('./routes/admin/user_activity');
+const notification = require('./config/firebase')
 const bodyParser = require('body-parser')
 const cors = require('cors')
 const cookieParser = require('cookie-parser')
@@ -41,3 +42,14 @@ app.use('/admin/user_activities', admin_user_activity);
 app.use('/app', client_info)
 app.use('/devices', device)
 app.listen(PORT, () => console.log(`Running on port ${PORT}`));
+
+app.post('/test/notification', async (req, res) => {
+  const token = 'dZLrdyKLSXiqBqRCAEuRe-:APA91bEhSiYxuVxtR00_AkIu6Wf5tH6Xk08JnbentYKp22OZHx5gkFLBak1fYvskSzT2yZlpXLIkTyNRXY8VRWb1O7OkMzGcIOemiBhUbTVanqd7hpPOWSNtXu_CtlfnONFZpkYXn-eH'
+  const data = {
+    title: 'TEST',
+    body: 'test test'
+  }
+
+  const response = await notification.singleDevice({ token, data })
+  res.send(response)
+})
