@@ -7,5 +7,7 @@ module.exports = (() => {
 
   route.post('/', isAuth.authenticated, isAuth.authorized(['user']), device.saveDeviceInfo )
 
+  route.delete('/:token', isAuth.authenticated, isAuth.authorized(['user']), device.deleteDevice )
+
   return route;
 })();
