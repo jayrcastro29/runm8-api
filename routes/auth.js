@@ -15,6 +15,8 @@ module.exports = (() => {
 
   route.post('/facebook/sign_in', auth.signInViaFB )
 
+  route.post('/apple_id/sign_in', auth.signInViaAppleId )
+
   route.put('/email_verification/:id/code/:code', auth.verifyUserEmail )
 
   route.get('/email_verification_code/:email', auth.sendEmailCode )

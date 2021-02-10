@@ -11,7 +11,8 @@ const User = function (user){
   this.password_confirmation = user.password_confirmation
   this.active = user.active || 0
   this.role = user.role
-  this.is_fb_login = user.is_fb_login || 0
+  this.is_fb_login = user.provider === 'facebook' ? 1 : 0
+  this.is_apple_id_login = user.provider === 'apple' ? 1 : 0
   this.created_at = new Date()
   this.updated_at = new Date()
   this.error = []
@@ -43,7 +44,7 @@ const validateInsert = (self) => {
   new Validation(self.email, self.error, 'email').required().email()
   new Validation(self.role, self.error, 'role').role()
   new Validation(self.active, self.error, 'active').boolean()
-  if(self.is_fb_login) return
+  if(self.is_fb_login || self.is_apple_id_login) return
   validatePassword(self)
 }
 

@@ -16,6 +16,7 @@ const SprintStats = require('../model/sprint_stats');
 const env = process.env.NODE_ENV == 'production' ? process.env : dotenv.config().parsed;
 const { JWT_SECRET_KEY } = env;
 const { FB_VERIFY_TOKEN, FB_GET_APP_TOKEN } = CONSTANTS();
+const appleSignin = require('apple-signin-auth')
 
 exports.signUp = async ({ user, person, address }) => {
   const runningPoint = new RunningPoint({ user_id: user.id })
@@ -63,18 +64,36 @@ exports.signIn = async (req, role) => {
 exports.signInViaFB = async (params) => {
   const fbRes = await getFbUserInfo(params.access_token);
   if(fbRes.error || fbRes.data.error) return { error: fbRes.error || fbRes.data.error, status: fbRes.status }
-
-  const isLoggedIn = await verifyFBLogin(fbRes.data);
-  if(isLoggedIn) return isLoggedIn
-
-  const userRes = await helperService.getByField('user', 'email', fbRes.data.email, 'User')
-  if(userRes.error && userRes.error.status === 500) return userRes;
-  if(userRes.data) return responseMsg().EMAIL_ALREADY_TAKEN
-
   let { status, id, ...userInfo } = fbRes.data
+
+  const socialLogin = await userSocialLogin({ providerId: id, email: userInfo.email })
+  if(socialLogin || socialLogin.error) return socialLogin;
+
   params = { ...params, ...userInfo }
 
-  const user = await createFBuser(params, fbRes.data)
+  const user = await createFBuser(params, fbRes.data.id, 'facebook')
+  if(user.error) return user;
+
+  let token = generateToken(user.data)
+  return { status: 200, token };
+}
+
+exports.signInViaAppleId = async (params) => {
+  let { identityToken, user: appleUserId } = params;
+  const verification = await verifyAppleIdToken(identityToken);
+  if(verification.error) return verification
+
+  let { sub, email } = verification
+  if(appleUserId !== sub){
+    return { status: 400, message: 'User id do not match' }
+  }
+
+  const socialLogin = await userSocialLogin({ providerId: appleUserId, email })
+  if(socialLogin || socialLogin.error) return socialLogin;
+
+  params = { ...params, email }
+
+  const user = await createFBuser(params, appleUserId, 'apple')
   if(user.error) return user;
 
   let token = generateToken(user.data)
@@ -171,8 +190,8 @@ const getFbUserInfo = async (accessToken) => {
   return { data: userInfo }
 }
 
-const verifyFBLogin = async (fbUser) => {
-  const socialLogin = await helperService.getByField('social_login', 'provider_key', fbUser.id, 'Social login');
+const verifySocialLogin = async (userSocial) => {
+  const socialLogin = await helperService.getByField('social_login', 'provider_key', userSocial.id, 'Social login');
   if(socialLogin.error && socialLogin.error.status === 500) return socialLogin
   if(socialLogin.data){
     const userRes = await helperService.getByField('user', 'id', socialLogin.data.user_id, 'User')
@@ -186,14 +205,14 @@ const verifyFBLogin = async (fbUser) => {
   return false
 }
 
-const createFBuser = async (params, fbRes) => {
-  const user = new User({...params, is_fb_login: 1, active: 1 }).validateInsert()
+const createFBuser = async (params, socialId, provider) => {
+  const user = new User({...params, provider, active: 1 }).validateInsert()
 	const person = new Person({...params, user_id: user.id }).validateInsert()
 	const address = new Address({...params, user_id: user.id }).validateInsert()
   const login = new SocialLogin({
 		user_id: user.id,
-		provider_key: fbRes.id,
-		provider_type: 'facebook'
+		provider_key: socialId,
+		provider_type: provider
 	});
   const errors =  [...user.error, ...person.error, ...address.error, ...login.error]
   if(errors.length > 0) return { error: errors, status: 422 }
@@ -208,6 +227,20 @@ const createFBuser = async (params, fbRes) => {
   return { status: 200, data: user}
 }
 
+const verifyAppleIdToken = async (identityToken) => {
+  try {
+    const clientId = 'com.runm8';
+    const data = await
+      appleSignin.verifyIdToken(identityToken, {
+        audience: clientId,
+        ignoreExpiration: true, // ignore token expiry (never expires)
+    });
+    return data
+  } catch (err) {
+    return { error: err.message, status: 500 }
+  }
+}
+
 const saveUser = async (user) => {
   try {
     const query = `INSERT INTO user SET ?;
@@ -218,4 +251,15 @@ const saveUser = async (user) => {
     await helperService.delete('user', user.id)
     return { error: { message: error.sqlMessage, status: 500 } }
   }
+}
+
+const userSocialLogin = async ({ providerId, email }) => {
+  const isLoggedIn = await verifySocialLogin({ id: providerId });
+  if(isLoggedIn) return isLoggedIn
+
+  const userRes = await helperService.getByField('user', 'email', email, 'User')
+  if(userRes.error && userRes.error.status === 500) return userRes;
+  if(userRes.data) return responseMsg().EMAIL_ALREADY_TAKEN
+
+  return false
 }

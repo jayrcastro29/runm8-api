@@ -31,6 +31,13 @@ exports.signInViaFB = async (req, res) => {
 	res.status(userRes.status).send(userRes)
 }
 
+exports.signInViaAppleId = async (req, res) => {
+	let userRes = await authService.signInViaAppleId(req.body)
+ 	if(userRes.error) return res.status(userRes.status || userRes.error.status).send(userRes)
+
+	res.status(200).send(userRes)
+}
+
 exports.signIn = async (req, res) => {
 	if(!req.body.email || !req.body.password) return res.status(422).send({ error: responseMsg().INVALID_PARAMETER })
 	const authenticate = await authService.signIn(req.body)

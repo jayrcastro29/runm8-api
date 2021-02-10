@@ -15,6 +15,7 @@
     "nodemon": "^2.0.4"
   },
   "dependencies": {
+    "apple-signin-auth": "^1.4.1",
     "aws-sdk": "^2.774.0",
     "axios": "^0.19.2",
     "bcrypt": "^5.0.0",
