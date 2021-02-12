@@ -19,8 +19,8 @@ exports.getEvents = async (limit, offset, filters) => {
   let filter = eventFilter(filters)
 
   query = `SELECT * FROM event
-          ${filter} ORDER BY reg_start_date ASC, start_date ASC,
-          created_at ASC LIMIT ? OFFSET ?;
+          ${filter} ORDER BY reg_start_date DESC, start_date DESC,
+          created_at DESC LIMIT ? OFFSET ?;
 
           SELECT COUNT(*) as total FROM event ${filter};`
 
