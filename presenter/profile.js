@@ -3,6 +3,7 @@ const ProfilePresenter = function (data)  {
     user_id: data.user_id,
     active: data.active,
     is_fb_login: data.is_fb_login,
+    is_apple_id_login: data.is_apple_id_login,
     email: data.email,
     role: data.role,
     bib_number: data.bib_number,
