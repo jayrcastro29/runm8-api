@@ -78,21 +78,17 @@ exports.signInViaFB = async (params) => {
 }
 
 exports.signInViaAppleId = async (params) => {
-  let { identityToken, user: appleUserId } = params;
+  let { identityToken } = params;
   const verification = await verifyAppleIdToken(identityToken);
   if(verification.error) return verification
 
   let { sub, email } = verification
-  if(appleUserId !== sub){
-    return { status: 400, message: 'User id do not match' }
-  }
-
-  const socialLogin = await userSocialLogin({ providerId: appleUserId, email })
+  const socialLogin = await userSocialLogin({ providerId: sub, email })
   if(socialLogin || socialLogin.error) return socialLogin;
 
   params = { ...params, email }
 
-  const user = await createFBuser(params, appleUserId, 'apple')
+  const user = await createFBuser(params, sub, 'apple')
   if(user.error) return user;
 
   let token = generateToken(user.data)
@@ -248,6 +244,7 @@ const saveUser = async (user) => {
 }
 
 const userSocialLogin = async ({ providerId, email }) => {
+  console.log(providerId,'providerId')
   const isLoggedIn = await verifySocialLogin({ id: providerId });
   if(isLoggedIn) return isLoggedIn
 
