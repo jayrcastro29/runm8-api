@@ -14,10 +14,9 @@ const Address = require('../model/address');
 const SocialLogin = require('../model/social_login');
 const SprintStats = require('../model/sprint_stats');
 const env = process.env.NODE_ENV == 'production' ? process.env : dotenv.config().parsed;
-const { JWT_SECRET_KEY } = env;
+const { JWT_SECRET_KEY, CLIENT_ID_IOS } = env;
 const { FB_VERIFY_TOKEN, FB_GET_APP_TOKEN } = CONSTANTS();
 const appleSignin = require('apple-signin-auth')
-
 exports.signUp = async ({ user, person, address }) => {
   const runningPoint = new RunningPoint({ user_id: user.id })
   const userPoint = new UserPoint({ user_id: user.id })
@@ -229,14 +228,9 @@ const createFBuser = async (params, socialId, provider) => {
 
 const verifyAppleIdToken = async (identityToken) => {
   try {
-    const clientId = 'com.runm8';
-    const data = await
-      appleSignin.verifyIdToken(identityToken, {
-        audience: clientId,
-        ignoreExpiration: true, // ignore token expiry (never expires)
-    });
-    return data
-  } catch (err) {
+    return await appleSignin.verifyIdToken(identityToken, CLIENT_ID_IOS);
+  } catch (err) { 
+
     return { error: err.message, status: 500 }
   }
 }
