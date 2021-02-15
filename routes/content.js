@@ -34,5 +34,7 @@ module.exports = (() => {
 
   route.get('/bankings', isAuth.authenticated, isAuth.authorized(['user', 'admin']), bank.getAllByType )
 
+  route.post('/bankings', isAuth.authenticated, isAuth.authorized(['admin']), bank.createBankDetails )
+
   return route;
 })();
