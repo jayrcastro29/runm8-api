@@ -20,7 +20,7 @@ exports.getAllUsers = async (limit, offset, filters) => {
 
 	try {
 		const query = `SELECT u.id, u.bib_number, u.email, p.avatar_url, p.first_name, p.last_name,
-										u.active, u.role, u.is_fb_login, p.mobile_number, a.address_line,
+										u.active, u.role, u.is_fb_login, u.is_apple_id_login, p.mobile_number, a.address_line,
 										a.city, a.province, u.created_at FROM user u
 									LEFT JOIN person p ON p.user_id = u.id
 									LEFT JOIN address a ON a.user_id = u.id
