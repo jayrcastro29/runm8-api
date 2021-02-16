@@ -4,6 +4,7 @@ const Sprint = require('../../model/sprint')
 const responseMsg = require('../../helper/response')
 const ManualSprint = require('../../model/manual_sprint')
 const Validation = require('../../helper/validation')
+const helperService = require('../../services/helperService')
 
 exports.getAllSubmission = async (req, res) => {
   let { status, user } = req.query
@@ -41,6 +42,16 @@ exports.rejectRunSubmission = async (req, res) => {
   const updateRes = await adminActivityService.updateRunSubmission(req.params.id, { remark, status: 'rejected' })
   if(updateRes.error) return res.status(updateRes.status).send(updateRes)
   return res.status(200).send(responseMsg().RUN_SUBMISSION_REJECTED)
+}
+
+exports.deleteUserSprints = async (req, res) => {
+  let { sprint_id } = req.params
+
+  const sprint = await helperService.getByField('sprint', 'id', sprint_id)
+  if(sprint.error) return res.status(sprint.error.status).send(sprint);
+
+  const data = await adminActivityService.deleteSprint(sprint_id);
+  res.send(data)
 }
 
 const setManualSprintParams = (submission) => {

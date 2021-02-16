@@ -10,5 +10,7 @@ module.exports = (() => {
 
   route.put('/submissions/:id', isAuth.authenticated, isAuth.authorized(['admin']), userActivities.rejectRunSubmission )
 
+  route.delete('/sprints/:sprint_id', isAuth.authenticated, isAuth.authorized(['admin']), userActivities.deleteUserSprints )
+
   return route;
 })();

@@ -113,4 +113,5 @@ module.exports = (field = '', field2 = '') => Object.freeze({
   EXISTING_DEVICE_TOKEN: { message: 'The device token already exist.', status: 409 },
   DEVICE_DELETED_SUCCESSFULLY: { message: 'The device token has beed deleted successfully.', status: 200 },
   BANK_DETAILS_CREATED: { message: 'Banking details is created successfully.', status: 200 },
+  SPRINT_RECORD_DELETED: { message: 'Sprint record has been deleted successfully.', status: 200 }
 })
