@@ -24,15 +24,15 @@ const Validation = function (data, error, field) {
     return this;
   }
   this.date = () => {
-    if(data !== undefined && !validator.isDate(data) && !validator.isISO8601(data) ) error.push(responseMsg(field).INVALID_DATE)
+    if(data !== undefined && data !== '' && data !== null && !validator.isDate(data) && !validator.isISO8601(data) ) error.push(responseMsg(field).INVALID_DATE)
     return this;
   }
   this.legalAge = () => {
-    if(data !== undefined && validator.isDate(data) && !helper.isValidBirthdate(data)) error.push(responseMsg('birthdate').BELOW_LEGAL_AGE)
+    if(data !== undefined && data !== '' && data !== null && validator.isDate(data) && !helper.isValidBirthdate(data)) error.push(responseMsg('birthdate').BELOW_LEGAL_AGE)
     return this;
   }
   this.gender = () => {
-    if(data !== undefined && !helper.isGender(data)) error.push(responseMsg(field).INVALID_GENDER)
+    if(data !== undefined && data !== '' && data !== null && !helper.isGender(data)) error.push(responseMsg(field).INVALID_GENDER)
     return this;
   }
   this.zipcode = () => {

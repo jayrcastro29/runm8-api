@@ -10,7 +10,7 @@ const Person = function (person){
   this.last_name = person.last_name
   this.birthdate = person.birthdate
   this.avatar_url = person.avatar_url
-  this.gender = person.gender ? person.gender.toLowerCase() : undefined
+  this.gender = person.gender
   this.mobile_number = person.mobile_number
   this.created_at = new Date()
   this.updated_at = new Date()
@@ -39,6 +39,8 @@ const validateInsert = (self) => {
   new Validation(self.gender, self.error, 'gender').gender()
   new Validation(self.mobile_number, self.error, 'mobile_number').mobileNumber().required()
   if(self.error.length > 0) return
+  self.birthdate = self.birthdate || null
+  self.gender = self.gender ? self.gender.toLowerCase() : null
   initializeAvatar(self)
 }
 
