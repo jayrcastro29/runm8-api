@@ -14,7 +14,8 @@ module.exports = () => Object.freeze({
   DEFAULT_GENDERS: ['male', 'female'],
   DEFAULT_AVATARS: {
     female: `${env.AWS_S3}/users/PH/avatar/default_female_user_avatar.jpg`,
-    male: `${env.AWS_S3}/users/PH/avatar/default_male_user_avatar.jpg`
+    male: `${env.AWS_S3}/users/PH/avatar/default_male_user_avatar.jpg`,
+    undisclosed: `${env.AWS_S3}/users/PH/avatar/default_neutral_avatar.jpg`
   },
   FILE_PATHS: {
     event: 'events/PH/images',
