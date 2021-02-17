@@ -10,7 +10,7 @@ const Person = function (person){
   this.last_name = person.last_name
   this.birthdate = person.birthdate
   this.avatar_url = person.avatar_url
-  this.gender = person.gender ? person.gender.toLowerCase() : undefined
+  this.gender = person.gender
   this.mobile_number = person.mobile_number
   this.created_at = new Date()
   this.updated_at = new Date()
@@ -34,11 +34,13 @@ const Person = function (person){
 const validateInsert = (self) => {
   new Validation(self.first_name, self.error, 'first_name' ).required().notEmpty()
   new Validation(self.last_name, self.error, 'last_name' ).required().notEmpty()
-  new Validation(self.birthdate, self.error, 'birthdate' ).date().required().legalAge()
+  new Validation(self.birthdate, self.error, 'birthdate' ).date().legalAge()
   new Validation(self.avatar_url, self.error, 'avatar_url' ).URL()
-  new Validation(self.gender, self.error, 'gender').gender().required()
+  new Validation(self.gender, self.error, 'gender').gender()
   new Validation(self.mobile_number, self.error, 'mobile_number').mobileNumber().required()
   if(self.error.length > 0) return
+  self.birthdate = self.birthdate || null
+  self.gender = self.gender ? self.gender.toLowerCase() : null
   initializeAvatar(self)
 }
 
@@ -56,7 +58,8 @@ const validateAvatar = (self) => {
 
 const initializeAvatar = (self) => {
   if(self.avatar_url === undefined || helper.isEmpty(self.avatar_url) ){
-    self.avatar_url = CONSTANTS().DEFAULT_AVATARS[self.gender]
+    let gender = self.gender ? self.gender : 'undisclosed'
+    self.avatar_url = CONSTANTS().DEFAULT_AVATARS[gender]
   }
 }
 
