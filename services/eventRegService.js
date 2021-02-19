@@ -142,16 +142,16 @@ exports.sendInstructionEmail = async (eventReg, payment, email) => {
   return await emailService.sendEmail(mail)
 }
 
-exports.getEventRegistrationDetails = async (authUserId, eventRegId) => {
+exports.getEventRegistrationDetails = async (eventRegId) => {
 	const eventReg = await helperService.getByField('event_registration', 'id', eventRegId);
 	if(eventReg.error) return eventReg;
 
-	let { event_id } = eventReg.data;
+	let { event_id, user_id } = eventReg.data;
 	const event = await adminEventService.getEventById(event_id);
 	if(event.error) return event;
 
 	let { limit, offset } = helper.limitPage()
-  const participants = await this.getEventParticipants(authUserId, event_id, limit, offset);
+  const participants = await this.getEventParticipants(user_id, event_id, limit, offset);
   if(participants.error) return participants;
 
   const participantCount = await this.getParticipantTotal(event_id)
@@ -163,7 +163,10 @@ exports.getEventRegistrationDetails = async (authUserId, eventRegId) => {
 	const category = await getEventRegistrationCategory(eventRegId);
   if(images.error) return images;
 
-	const entitlements = await getRegistrationEntitlements(eventRegId)
+	const tempReward = await getRegistrationEntitlements(eventRegId)
+  if(tempReward.error) return tempReward;
+
+	const entitlements = await getRewardImages(tempReward.data)
   if(entitlements.error) return entitlements;
 
 	const package = await getEventRegistrationPackage(eventRegId);
@@ -177,7 +180,7 @@ exports.getEventRegistrationDetails = async (authUserId, eventRegId) => {
 			category: category.data.distance,
 			participants: participants.data,
 			total_participants: participantCount.total_count,
-			entitlements: entitlements.data,
+			entitlements,
 			package: package.data
 		}
 	}
@@ -250,6 +253,19 @@ const getRegistrationEntitlements = async (eventRegId) => {
 	} catch (error) {
 		return { error: { message: error.sqlMessage, status: 500 } }
 	}
+}
+
+const getRewardImages = async (rewards, rewardWithImg = []) => {
+	if(rewards.length === 0) return rewardWithImg;
+
+	const images = await eventService.getRewardImagesByRewardId(rewards[0].reward_id);
+  if(images.error) return images
+
+	rewards[0].images = images.data
+	rewardWithImg.push(rewards[0])
+
+	rewards.shift();
+	return await getRewardImages(rewards, rewardWithImg)
 }
 
 const getEventRegistrationPackage = async (eventRegId) => {

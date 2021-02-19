@@ -174,7 +174,7 @@ const setRewardAttrImg = async (rewards, tempRewardAttr = []) => {
   const rewardAttribute = await this.getRewardAttrByRewardId(rewards[0].id)
   if(rewardAttribute.error) return rewardAttribute
 
-  const rewardImg = await getRewardImagesByRewardId(rewards[0].id)
+  const rewardImg = await this.getRewardImagesByRewardId(rewards[0].id)
   if(rewardImg.error) return rewardImg
 
   tempRewardAttr.push({...rewards[0], attributes: rewardAttribute.data, images: rewardImg.data })
@@ -201,7 +201,7 @@ exports.getRewardAttrByRewardId = async (rewardId) => {
   return await helperService.getAllFromTable(fields, 'reward_attribute', query, [rewardId])
 }
 
-const getRewardImagesByRewardId = async (rewardId) => {
+exports.getRewardImagesByRewardId = async (rewardId) => {
   try {
     const query = `SELECT i.id, primary_ref_id as reward_id, secondary_ref_id as event_id, src, position FROM image_relation ir
                   LEFT JOIN image i ON i.id = ir.image_id

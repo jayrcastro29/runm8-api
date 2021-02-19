@@ -95,7 +95,7 @@ exports.getEventSprints = async (req, res) => {
 }
 
 exports.getEventRegistrationDetails = async (req, res) => {
-  const response = await eventRegService.getEventRegistrationDetails(req.currentUser.id, req.params.registration_id)
+  const response = await eventRegService.getEventRegistrationDetails(req.params.registration_id)
   if(response.error) return res.status(response.error.status).send(response)
   res.status(response.status).send(response)
 }
