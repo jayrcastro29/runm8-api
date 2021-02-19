@@ -177,7 +177,7 @@ exports.getInProgressRaces = async (req, res) => {
   res.status(data.status).send(data)
 }
 
-// viewing other user's sprints
+// getting other user's sprints
 exports.getOtherUserSprints = async (req, res) => {
   const user = await helperService.getByField('user', 'id', req.params.user_id)
   if(user.error) return res.status(user.error.status).send(user.error)
@@ -186,6 +186,19 @@ exports.getOtherUserSprints = async (req, res) => {
   const sprints = await activityService.getAllSprints(req.params.user_id, limit, offset)
   if(sprints.error) return res.status(sprints.error.status).send(sprints)
   res.status(sprints.status).send(sprints)
+}
+
+// getting other user's event sprints
+exports.getOtherUserEventSprints = async (req, res) => {
+  let { event_id, user_id } = req.params;
+  const eventReg = await eventRegService.checkIfUserRegistrationExist(event_id, user_id)
+  if(eventReg.error) return res.status(eventReg.error.status).send(eventReg)
+  if(eventReg.status === 404) return res.status(eventReg.status).send({ error: eventReg })
+
+  const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
+  const response = await activityService.getEventSprints(user_id, event_id, limit, offset)
+  if(response.error) return res.status(response.error.status).send(response)
+  res.status(response.status).send(response)
 }
 
 const setProofParams = async (params, authUserId, registrationId) => {
