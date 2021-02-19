@@ -177,6 +177,17 @@ exports.getInProgressRaces = async (req, res) => {
   res.status(data.status).send(data)
 }
 
+// viewing other user's sprints
+exports.getOtherUserSprints = async (req, res) => {
+  const user = await helperService.getByField('user', 'id', req.params.user_id)
+  if(user.error) return res.status(user.error.status).send(user.error)
+
+  const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
+  const sprints = await activityService.getAllSprints(req.params.user_id, limit, offset)
+  if(sprints.error) return res.status(sprints.error.status).send(sprints)
+  res.status(sprints.status).send(sprints)
+}
+
 const setProofParams = async (params, authUserId, registrationId) => {
   const imageFile = new ImageFile({ path: 'payment', ...params })
   if(imageFile.error.length > 0) return { error: imageFile.error, status: 422 }
