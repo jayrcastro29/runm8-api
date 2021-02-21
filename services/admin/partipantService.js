@@ -5,10 +5,11 @@ exports.getAllParticipants = async (eventId, filters, limit, offset) => {
   try {
     const query = `SET @eventId:= ?;
                   SELECT er.id as event_registration_id, er.registration_number, er.is_registered,
-                    u.id as user_id, u.bib_number, p.first_name, p.last_name, p.avatar_url,
-                    COALESCE(pp.is_rejected, 0) as is_rejected, pp.image_url,
-                    er.created_at FROM event_registration er
+                    ep.package_fee, ep.name as package_name, u.id as user_id, u.bib_number,
+                    p.first_name, p.last_name, p.avatar_url, COALESCE(pp.is_rejected, 0) as is_rejected,
+                    pp.image_url, er.created_at FROM event_registration er
                   LEFT JOIN user u ON u.id = er.user_id
+                  LEFT JOIN event_package ep ON ep.id = er.event_package_id
                   LEFT JOIN person p ON p.user_id = u.id
                   LEFT JOIN payment_proof pp ON pp.event_registration_id = er.id
                   WHERE er.event_id = @eventId ${filter}
