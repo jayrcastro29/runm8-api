@@ -25,6 +25,27 @@ exports.getAllParticipants = async (eventId, filters, limit, offset) => {
   }
 }
 
+exports.getParticipantRewards = async (participantId) => {
+  try {
+    const query = `SELECT p.event_registration_id, pr.participant_id, pr.reward_id,
+                    pr.attributes, er.name, img.src FROM participant_reward pr
+                  LEFT JOIN event_reward er ON er.id = pr.reward_id
+                  LEFT JOIN participant p ON p.id = pr.participant_id
+                  LEFT JOIN (
+										SELECT * FROM image_relation ir
+                    LEFT JOIN image i ON i.id = ir.image_id
+                    WHERE i.type = 'reward'
+                    ORDER BY ir.position asc LIMIT 1
+									) img ON img.primary_ref_id = er.id
+                  WHERE p.id = ?`;
+
+    const data = await pool.query(query, [participantId])
+    return { data, status: 200 }
+  } catch (error) {
+    return { error: error.sqlMessage, status: 500 }
+  }
+}
+
 const participantFilter = (status) => {
   let filter = ''
   switch(status){

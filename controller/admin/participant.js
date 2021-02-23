@@ -2,7 +2,7 @@ const eventService = require('../../services/admin/eventService')
 const helperService = require('../../services/helperService')
 const helper = require('../../helper')
 const responseMsg = require('../../helper/response')
-const participantService = require('../../services/admin/partipantService')
+const participantService = require('../../services/admin/participantService')
 
 exports.getParticipants = async (req, res) => {
   let { event_id } = req.params;
@@ -30,4 +30,13 @@ exports.getParticipantPayment = async (req, res) => {
     if(proof.error.status === 404) return res.status(200).send(responseMsg().NO_PAYMENT_PROOF)
   }
   res.status(proof.status).send(proof)
+}
+
+exports.getParticipantRewards = async (req, res) => {
+  let { registration_id } = req.params;
+  const participant = await helperService.getByField('participant', 'event_registration_id', registration_id)
+  if(participant.error) return res.status(participant.error.status).send(participant)
+
+  const rewards = await participantService.getParticipantRewards(participant.data.id);
+  res.status(rewards.status).send(rewards)
 }
