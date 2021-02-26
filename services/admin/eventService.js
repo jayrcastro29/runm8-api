@@ -3,6 +3,9 @@ const responseMsg = require('../../helper/response')
 const helperService = require('../helperService')
 const activityService = require('../activityService');
 const sprintService = require('../sprintService');
+const firebase = require('../../config/firebase')
+const CONSTANTS = require('../../helper/constants')
+const { EVENT_REG_ACTIVATION, EVENT_REG_REJECTED } = CONSTANTS();
 
 exports.createEvent = async (event, relations) => {
   const eventRes = await helperService.singleInsert('event', event);
@@ -48,6 +51,8 @@ exports.activateUserRegistration = async (regNumber) => {
   const updateRace = await sprintService.onJoinUpdateRace(user_id, event_id, id);
   if(updateRace.error) return updateRace;
 
+  await sendEventRegNotif(regData.data);
+
   return responseMsg().REGISTRATION_ACTIVATED_SUCCESSFULLY
 }
 
@@ -73,24 +78,37 @@ exports.rejectParticipantProof = async (regNumber) => {
   const updateRes = await helperService.updateByField('payment_proof', { is_rejected: 1 }, 'event_registration_id', id)
   if(updateRes.error) return updateRes;
 
+  await sendEventRegNotif(regData.data, false);
+
   return responseMsg().PAYMENT_PROOF_REJECTED
 }
 
-const deleteEventOnError = async (id, error) => {
-  const eventRes = await helperService.delete('event', id )
-  if(eventRes.error) return eventRes;
-  const imageRes = await helperService.deleteByQuery('image', `WHERE secondary_ref_id = ? AND (type = 'event' OR type = 'reward')`, [id] )
-  if(imageRes.error) return imageRes;
-  return error
+const sendEventRegNotif = async (regData, isApproved = 1) => {
+  let { event_id, registration_number, id, user_id, title } = regData;
+
+  const userDevice = await getUserAndDevice(user_id)
+  if(userDevice.error) return {}
+  let { token, first_name } = userDevice.data
+
+  let data = {
+    event_id,
+    registration_number,
+    event_registration_id: id
+  }
+
+  const notification = isApproved ? EVENT_REG_ACTIVATION(first_name, title) : EVENT_REG_REJECTED(title)
+  return await firebase.singleDevice({ token, notification, data })
 }
 
-const createEvent = async (event, packages) => {
+const getUserAndDevice = async (userId) => {
   try {
-    event.has_free_package = packages.find((package) => package.package_fee == 0) !== undefined ? 1 : 0
-    delete event.error;
-    return await pool.query('INSERT INTO event SET ?', event)
+    const query = `SELECT p.first_name, ud.* FROM user_device ud
+                  LEFT JOIN person p ON p.user_id = ud.user_id
+                  WHERE ud.user_id = ?`;
+    const data = await pool.query(query, [userId])
+    return { data: data[0], status: 200 }
   } catch (error) {
-    return { error: { message: error.sqlMessage, status: 500 } }
+		return { error: error.sqlMessage, status: 500 }
   }
 }
 
