@@ -91,6 +91,7 @@ const sendEventRegNotif = async (regData, isApproved = 1) => {
   let { token, first_name } = userDevice.data
 
   let data = {
+    notification_type: isApproved ? 'event_reg_activated' : 'event_reg_rejected',
     event_id,
     registration_number,
     event_registration_id: id
