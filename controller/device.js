@@ -20,7 +20,7 @@ exports.saveDeviceInfo = async (req, res) => {
     const updateQ = `WHERE id = ? AND user_id = ?`
     const updateRes = await helperService.updateByQuery('user_device', { token }, updateQ, [id, user_id])
     if(updateRes.error) return res.status(updateRes.error.status).send(updateRes)
-    return res.status(200).send({})
+    return res.status(200).send({ status: 200 })
   }
 
   const saveRes = await helperService.singleInsert('user_device', device)
