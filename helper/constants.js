@@ -33,16 +33,4 @@ module.exports = () => Object.freeze({
     return `https://graph.facebook.com/debug_token?access_token=${appToken}&input_token=${userToken}`
   },
   FB_GET_APP_TOKEN: `https://graph.facebook.com/oauth/access_token?client_id=${env.FB_APP_ID}&client_secret=${env.FB_APP_SECRET}&grant_type=client_credentials`,
-  EVENT_REG_ACTIVATION: function(userName, eventTitle){
-   return {
-      title: 'Payment Confirmation',
-      body: `Hey ${userName}! Your payment has been confirmed. Thanks for joining ${eventTitle}.`
-    }
-  },
-  EVENT_REG_REJECTED: function(eventTitle){
-    return {
-      title: 'Ops! Payment Declined',
-      body: `There's a problem with your proof of payment for ${eventTitle}. Please login to the app and review.`
-    }
-  }
 })

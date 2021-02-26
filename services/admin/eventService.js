@@ -4,8 +4,8 @@ const helperService = require('../helperService')
 const activityService = require('../activityService');
 const sprintService = require('../sprintService');
 const firebase = require('../../config/firebase')
-const CONSTANTS = require('../../helper/constants')
-const { EVENT_REG_ACTIVATION, EVENT_REG_REJECTED } = CONSTANTS();
+const NOTIFICATIONS = require('../../helper/notifications');
+const { EVENT_REG_ACTIVATION, EVENT_REG_REJECTED } = NOTIFICATIONS();
 
 exports.createEvent = async (event, relations) => {
   const eventRes = await helperService.singleInsert('event', event);
