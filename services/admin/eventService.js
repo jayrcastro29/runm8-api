@@ -5,6 +5,7 @@ const activityService = require('../activityService');
 const sprintService = require('../sprintService');
 const firebase = require('../../config/firebase')
 const NOTIFICATIONS = require('../../helper/notifications');
+const helper = require('../../helper');
 const { EVENT_REG_ACTIVATION, EVENT_REG_REJECTED } = NOTIFICATIONS();
 
 exports.createEvent = async (event, relations) => {
@@ -88,7 +89,8 @@ const sendEventRegNotif = async (regData, isApproved = 1) => {
 
   const userDevice = await getUserAndDevice(user_id)
   if(userDevice.error) return {}
-  let { token, first_name } = userDevice.data
+  let { first_name } = userDevice.data[0]
+  let tokens = helper.extractValue(userDevice.data, 'token');
 
   let data = {
     notification_type: isApproved ? 'event_reg_activated' : 'event_reg_rejected',
@@ -98,7 +100,7 @@ const sendEventRegNotif = async (regData, isApproved = 1) => {
   }
 
   const notification = isApproved ? EVENT_REG_ACTIVATION(first_name, title) : EVENT_REG_REJECTED(title)
-  return await firebase.singleDevice({ token, notification, data })
+  return await firebase.multiDevice({ tokens, notification, data })
 }
 
 const getUserAndDevice = async (userId) => {
@@ -107,7 +109,7 @@ const getUserAndDevice = async (userId) => {
                   LEFT JOIN person p ON p.user_id = ud.user_id
                   WHERE ud.user_id = ?`;
     const data = await pool.query(query, [userId])
-    return { data: data[0], status: 200 }
+    return { data, status: 200 }
   } catch (error) {
 		return { error: error.sqlMessage, status: 500 }
   }

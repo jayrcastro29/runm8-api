@@ -15,8 +15,8 @@ const singleDevice = ({ data = {}, notification = {}, token }) => {
     });
 }
 
-const multiDevice = ({ data, tokens }) => {
-  let message = { data, tokens }
+const multiDevice = ({ data, notification = {}, tokens }) => {
+  let message = { data, tokens, notification }
   return firebase.messaging().sendMulticast(message)
     .then( response => {
       return "Notification sent successfully"
