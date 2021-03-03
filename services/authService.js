@@ -17,6 +17,7 @@ const env = process.env.NODE_ENV == 'production' ? process.env : dotenv.config()
 const { JWT_SECRET_KEY, CLIENT_ID_IOS } = env;
 const { FB_VERIFY_TOKEN, FB_GET_APP_TOKEN } = CONSTANTS();
 const appleSignin = require('apple-signin-auth')
+
 exports.signUp = async ({ user, person, address }) => {
   const runningPoint = new RunningPoint({ user_id: user.id })
   const userPoint = new UserPoint({ user_id: user.id })
@@ -244,7 +245,6 @@ const saveUser = async (user) => {
 }
 
 const userSocialLogin = async ({ providerId, email }) => {
-  console.log(providerId,'providerId')
   const isLoggedIn = await verifySocialLogin({ id: providerId });
   if(isLoggedIn) return isLoggedIn
 

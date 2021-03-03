@@ -2,6 +2,7 @@
 const UserDevice = require('../model/user_device')
 const helperService = require('../services/helperService')
 const responseMsg = require('../helper/response')
+const firebase = require('../config/firebase')
 
 exports.saveDeviceInfo = async (req, res) => {
   let user_id = req.currentUser.id;
@@ -25,6 +26,9 @@ exports.saveDeviceInfo = async (req, res) => {
 
   const saveRes = await helperService.singleInsert('user_device', device)
   if(saveRes.error) return res.status(saveRes.error.status).send(saveRes)
+
+  await firebase.subscribeTokens({ tokens: [token], topic: 'all_users' })
+
   res.status(200).send(responseMsg().DEVICE_SAVED_SUCCESSFULLY)
 }
 
@@ -41,5 +45,8 @@ exports.deleteDevice = async (req, res) => {
   const query = `WHERE token = ? AND user_id = ?`
   const deleteRes = await helperService.deleteByQuery('user_device', query, [token, id])
   if(deleteRes.error) return res.status(deleteRes.error.status).send(deleteRes)
+
+  await firebase.unsubscribeTokens({ tokens: [token], topic: 'all_users' })
+
   res.status(200).send(responseMsg().DEVICE_DELETED_SUCCESSFULLY)
 }
