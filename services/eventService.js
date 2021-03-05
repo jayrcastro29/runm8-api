@@ -278,3 +278,48 @@ const eventFilter = (filters) => {
 
   return filter;
 }
+
+exports.getStartingReg = async () => {
+  try {
+    const query = `SELECT id, title FROM event
+                  WHERE DATE(reg_start_date) = DATE(UTC_TIMESTAMP())`
+    const data = await pool.query(query)
+    return { data, status: 200 }
+  } catch (error) {
+    return { error: error.sqlMessage, status: 500 }
+  }
+}
+
+exports.getEndingReg = async () => {
+  try {
+    const query = `SELECT id, title FROM event
+                  WHERE DATE(reg_end_date) = DATE(UTC_TIMESTAMP())`
+    const data = await pool.query(query)
+    console.log(data)
+    return { data, status: 200 }
+  } catch (error) {
+    return { error: error.sqlMessage, status: 500 }
+  }
+}
+
+exports.getStarting = async () => {
+  try {
+    const query = `SELECT id, title FROM event
+                  WHERE DATE(start_date) = DATE(UTC_TIMESTAMP())`
+    const data = await pool.query(query)
+    return { data, status: 200 }
+  } catch (error) {
+    return { error: error.sqlMessage, status: 500 }
+  }
+}
+
+exports.getEnding = async () => {
+  try {
+    const query = `SELECT id, title FROM event
+                  WHERE DATE(end_date) = DATE(UTC_TIMESTAMP())`
+    const data = await pool.query(query)
+    return { data, status: 200 }
+  } catch (error) {
+    return { error: error.sqlMessage, status: 500 }
+  }
+}

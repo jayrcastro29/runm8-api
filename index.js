@@ -12,6 +12,7 @@ const admin_events = require('./routes/admin/event');
 const client_info = require('./routes/admin/client');
 const admin_user_activity = require('./routes/admin/user_activity');
 const participants = require('./routes/admin/participant');
+const notifications = require('./routes/notification');
 const firebase = require('./config/firebase')
 const bodyParser = require('body-parser')
 const cors = require('cors')
@@ -43,15 +44,22 @@ app.use('/admin/user_activities', admin_user_activity);
 app.use('/admin/participants', participants)
 app.use('/app', client_info)
 app.use('/devices', device)
+app.use('/notifications', notifications)
+
 app.listen(PORT, () => console.log(`Running on port ${PORT}`));
 
 app.post('/test/notification', async (req, res) => {
-  const token = 'f0DkTYloQia_0nfJXLzBd3:APA91bGPG5Ga-7OvlmhXy9DUxsEUEDLyaKtQPgjgcj_-Sx125xVGvaa2LTHfLtFU60e7CKb1I5DmGSF0fnIp5SpNEc68pXIvMuzBh1VbCxxENfJ6tMW02CJDyV7NRcntNVpEzI8t81SL'
+  const token = 'dv6HKfMNT2e_5CquxlzrFD:APA91bFsJLWsit5JITu6NSghNDOX8yGvqab8bTLbw6Hd5xR_JiG8n6Npyld239kdpOW-tiXM29DtDuBJzP9HvzgqFA02z5xGQ3eCi0jIJJTuCdHdLhMvL3byU9GXDn2SKthz0fq7xR35'
   const notification = {
-    title: 'TEST NEW',
-    body: 'IGNORE THIS TEST NOTIFICATION'
+    title: 'ITZZ A PRANK',
+    body: 'SALAMAT SHOPEE'
   }
-  
-  const response = await firebase.singleDevice({ token, notification })
+
+  const data = {
+    sample: 'asdasdasd'
+  }
+
+  // const response = await firebase.singleDevice({ token, notification })
+  const response = await firebase.sendTopic({ topic: 'all_users', notification, data })
   res.send(response)
 })

@@ -12,28 +12,28 @@ module.exports = () => Object.freeze({
       body: `There's a problem with your proof of payment for ${eventTitle}. Please login to the app and review.`
     }
   },
-  EVENT_REG_START: function(userName, eventTitle){
+  EVENT_REG_START: function(eventTitle){
     return {
       title: 'Register Now!',
-      body: `Hey ${userName}, Registration for ${eventTitle} is now available. Register Now!`
+      body: `Hey Runm8! Registration for ${eventTitle} is now available. Register Now!`
     }
   },
-  EVENT_BEF_REG_END: function(userName, eventTitle){
+  EVENT_BEF_REG_END: function(eventTitle){
     return {
       title: 'Last Chance to Register!',
-      body: `Hey ${userName}, Today is the last day to register for ${eventTitle}. Register Now!`
+      body: `Hey Runm8! Today is the last day to register for ${eventTitle}. Register Now!`
     }
   },
-  EVENT_START: function(userName, eventTitle){
+  EVENT_START: function(eventTitle){
     return {
       title: `Let's Run!`,
-      body: `Hey ${userName}, today is the start of ${eventTitle}, let's go and run!`
+      body: `Hey Runm8! Today is the start of ${eventTitle}, let's go and run!`
     }
   },
-  EVENT_BEF_END: function(userName, eventTitle){
+  EVENT_BEF_END: function(eventTitle){
     return {
       title: 'Last Lap!',
-      body: `Hey ${userName}, you have only today to complete ${eventTitle}, keep on running!`
+      body: `Hey Runm8! You have only today to complete ${eventTitle}, keep on running!`
     }
   },
 })

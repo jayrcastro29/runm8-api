@@ -27,8 +27,7 @@ exports.saveDeviceInfo = async (req, res) => {
   const saveRes = await helperService.singleInsert('user_device', device)
   if(saveRes.error) return res.status(saveRes.error.status).send(saveRes)
 
-  await firebase.subscribeTokens({ tokens: [token], topic: 'all_users' })
-
+  const respo = await firebase.subscribeTokens({ tokens: [token], topic: 'all_users' })
   res.status(200).send(responseMsg().DEVICE_SAVED_SUCCESSFULLY)
 }
 
@@ -36,17 +35,16 @@ exports.deleteDevice = async (req, res) => {
   let { id } = req.currentUser;
   let { token } = req.params;
 
-  const currentDevice = await helperService.getByField('user_device', 'token', token)
+  const query = `WHERE token = ? AND user_id = ?`
+  const currentDevice = await helperService.getByQuery('user_device', query, [token, id])
   if(currentDevice.error){
     if(currentDevice.error.status === 500) return res.status(currentDevice.error.status).send(currentDevice)
-    return res.status(404).send(responseMsg(`Device with token '${token}'`).NOT_EXIST)
+    return res.status(404).send(responseMsg(`User token`).NOT_EXIST)
   }
 
-  const query = `WHERE token = ? AND user_id = ?`
   const deleteRes = await helperService.deleteByQuery('user_device', query, [token, id])
   if(deleteRes.error) return res.status(deleteRes.error.status).send(deleteRes)
-
-  await firebase.unsubscribeTokens({ tokens: [token], topic: 'all_users' })
+  const respo = await firebase.unsubscribeTokens({ tokens: [token], topic: 'all_users' })
 
   res.status(200).send(responseMsg().DEVICE_DELETED_SUCCESSFULLY)
 }

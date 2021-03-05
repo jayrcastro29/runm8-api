@@ -3,10 +3,7 @@ const responseMsg = require('../../helper/response')
 const helperService = require('../helperService')
 const activityService = require('../activityService');
 const sprintService = require('../sprintService');
-const firebase = require('../../config/firebase')
-const NOTIFICATIONS = require('../../helper/notifications');
-const helper = require('../../helper');
-const { EVENT_REG_ACTIVATION, EVENT_REG_REJECTED } = NOTIFICATIONS();
+const notificationService = require('../notificationService');
 
 exports.createEvent = async (event, relations) => {
   const eventRes = await helperService.singleInsert('event', event);
@@ -52,7 +49,7 @@ exports.activateUserRegistration = async (regNumber) => {
   const updateRace = await sprintService.onJoinUpdateRace(user_id, event_id, id);
   if(updateRace.error) return updateRace;
 
-  await sendEventRegNotif(regData.data);
+  await notificationService.sendEventRegNotif(regData.data);
 
   return responseMsg().REGISTRATION_ACTIVATED_SUCCESSFULLY
 }
@@ -79,40 +76,9 @@ exports.rejectParticipantProof = async (regNumber) => {
   const updateRes = await helperService.updateByField('payment_proof', { is_rejected: 1 }, 'event_registration_id', id)
   if(updateRes.error) return updateRes;
 
-  await sendEventRegNotif(regData.data, false);
+  await notificationService.sendEventRegNotif(regData.data, false);
 
   return responseMsg().PAYMENT_PROOF_REJECTED
-}
-
-const sendEventRegNotif = async (regData, isApproved = 1) => {
-  let { event_id, registration_number, id, user_id, title } = regData;
-
-  const userDevice = await getUserAndDevice(user_id)
-  if(userDevice.error) return {}
-  let { first_name } = userDevice.data[0]
-  let tokens = helper.extractValue(userDevice.data, 'token');
-
-  let data = {
-    notification_type: isApproved ? 'event_reg_activated' : 'event_reg_rejected',
-    event_id,
-    registration_number,
-    event_registration_id: id
-  }
-
-  const notification = isApproved ? EVENT_REG_ACTIVATION(first_name, title) : EVENT_REG_REJECTED(title)
-  return await firebase.multiDevice({ tokens, notification, data })
-}
-
-const getUserAndDevice = async (userId) => {
-  try {
-    const query = `SELECT p.first_name, ud.* FROM user_device ud
-                  LEFT JOIN person p ON p.user_id = ud.user_id
-                  WHERE ud.user_id = ?`;
-    const data = await pool.query(query, [userId])
-    return { data, status: 200 }
-  } catch (error) {
-		return { error: error.sqlMessage, status: 500 }
-  }
 }
 
 const getUserRegistrationByRegNumber = async (regId) => {

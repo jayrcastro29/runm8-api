@@ -8,6 +8,7 @@ const pointService = require('./pointService')
 const voucherService = require('./voucherService')
 const CONSTANTS = require('../helper/constants');
 const helper = require('../helper');
+const notificationService = require('./notificationService')
 
 exports.createSprint = async (sprint, raceSprints) => {
   const isPublic = sprint.is_public;
@@ -72,6 +73,9 @@ exports.joinEvent = async (eventReg, participant, race, rewards, payment, event,
     if(logRes.error) return logRes;
     const updateRace = await sprintService.onJoinUpdateRace(eventReg.user_id, event.id, eventReg.id );
     if(updateRace.error) return updateRace;
+    
+    // subscribe user devices to this event's topic
+    await notificationService.subOnEventReg(eventReg.user_id, event.id)
     return responseMsg().EVENT_REGISTRATION_SUCCESSFUL
   }
 
@@ -79,9 +83,6 @@ exports.joinEvent = async (eventReg, participant, race, rewards, payment, event,
     const voucherRes = await voucherService.decreaseUserVoucher(payment.voucher_id, 1)
     if(voucherRes.error) return voucherRes
   }
-
-  // const emailRes = await eventRegService.sendInstructionEmail(eventReg, payment, email);
-  // if(emailRes.error) return emailRes;
 
   return responseMsg().EVENT_REGISTRATION_PENDING
 }
