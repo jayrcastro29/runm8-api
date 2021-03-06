@@ -13,6 +13,10 @@ exports.createSprint = async (sprint, raceSprints) => {
   const isPublic = sprint.is_public;
   delete sprint.is_public;
 
+  const duplicate = await getSprintDuplicate(sprint);
+  if(duplicate.error) return duplicate
+  if(duplicate.data.length >= 1) return { status: 200 }
+
   const sprintRes = await createSprint(sprint)
   if(sprintRes.error) return sprintRes;
 
@@ -130,6 +134,22 @@ exports.getAllSubmission = async (userId, filters, limit, offset) => {
     return { error: error.sqlMessage, status: 500 }
   }
 }
+
+const getSprintDuplicate = async (sprint) => {
+  try {
+    let { distance, duration, started_at, ended_at } = sprint;
+
+    const query = `SELECT id FROM sprint
+                WHERE distance = ? AND duration = ?
+                  AND started_at = CAST(? as datetime) AND ended_at = CAST(? as datetime)
+                LIMIT 1`;
+    const data = await pool.query(query, [distance, duration, started_at, ended_at])
+    return { data, status: 200 }
+  } catch (error) {
+		return { error: { message: error.sqlMessage, status: 500 } }
+  }
+}
+
 
 const updateUserRaces =  async (races, sprint) => {
   try{
