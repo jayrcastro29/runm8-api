@@ -111,6 +111,7 @@ module.exports = (field = '', field2 = '') => Object.freeze({
   SPRINT_SUBMISSION_CREATED_SUCCESSFULLY: {  status: 202, message: 'Run progress has been submitted and is already awaiting for approval.' },
   RUN_SUBMISSION_REJECTED: { status: 200, message: 'Run progress request has been rejected.' },
   DEVICE_SAVED_SUCCESSFULLY: { message: 'The device token is saved successfully.', status: 200 },
+  DEVICE_UPDATED_SUCCESSFULLY: { message: 'The device token is updated successfully.', status: 200 },
   EXISTING_DEVICE_TOKEN: { message: 'The device token already exist.', status: 409 },
   DEVICE_DELETED_SUCCESSFULLY: { message: 'The device token has beed deleted successfully.', status: 200 },
   BANK_DETAILS_CREATED: { message: 'Banking details is created successfully.', status: 200 },
