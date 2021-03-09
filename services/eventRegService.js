@@ -4,11 +4,57 @@ const helper = require('../helper')
 const eventService = require('./eventService')
 const imageService = require('./imageService')
 const helperService = require('./helperService')
+const activityService = require('./activityService')
 const adminEventService = require('./admin/eventService')
 const EmailService = require('./emailService')
 const emailService = new EmailService()
 const ParticipantRewardList = require('../model/participant_reward_list');
 const CONSTANTS = require('../helper/constants')
+const sprintService = require('./sprintService')
+const notificationService = require('./notificationService')
+const voucherService = require('./voucherService')
+
+exports.joinEvent = async (eventReg, participant, race, rewards, payment, event, email) => {
+  delete eventReg.error;
+  delete participant.error;
+  delete race.error;
+  delete payment.error;
+
+	const joinRes = await helperService.singleInsert('event_registration', eventReg)
+  if(joinRes.error) return joinRes;
+
+	const paymentRes = await helperService.singleInsert('payment_detail', payment)
+  if(paymentRes.error) return paymentRes;
+
+	const participantRes = await helperService.singleInsert('participant', participant)
+  if(participantRes.error) return participantRes;
+
+	const raceREs = await helperService.singleInsert('race', race)
+  if(raceREs.error) return raceREs;
+
+  if(rewards.list){
+    const rewardRes = helperService.insert('participant_reward', rewards.list)
+    if(rewardRes.error) return rewardRes;
+  }
+
+  if(eventReg.is_registered){
+    const logRes = await activityService.createJoinEventLog(eventReg.user_id, event);
+    if(logRes.error) return logRes;
+    const updateRace = await sprintService.onJoinUpdateRace(eventReg.user_id, event.id, eventReg.id );
+    if(updateRace.error) return updateRace;
+
+    // subscribe user devices to this event's topic
+    await notificationService.subOnEventReg(eventReg.user_id, event.id)
+    return responseMsg().EVENT_REGISTRATION_SUCCESSFUL
+  }
+
+  if(payment.voucher_id){
+    const voucherRes = await voucherService.decreaseUserVoucher(payment.voucher_id, 1)
+    if(voucherRes.error) return voucherRes
+  }
+
+  return responseMsg().EVENT_REGISTRATION_PENDING
+}
 
 exports.checkIfUserRegistrationExist = async (eventId, userId) => {
 	try{

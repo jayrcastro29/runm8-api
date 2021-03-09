@@ -8,20 +8,10 @@ module.exports = (() => {
   route.post('/sprints', isAuth.authenticated, isAuth.authorized(['user']), activity.createSprint )
 
   route.get('/sprints', isAuth.authenticated, isAuth.authorized(['user']), activity.getAllSprints )
-  
-  route.post('/event_registration/:event_id/category/:category_id/package/:package_id',
-            isAuth.authenticated, isAuth.authorized(['user']),
-            activity.joinEvent )
 
   route.get('/logs', isAuth.authenticated, isAuth.authorized(['user']), activity.getActivityLogs )
   
   route.get('/race/:event_id', isAuth.authenticated, isAuth.authorized(['user']), activity.getEventSprints )
-
-  route.get('/event_registration/:registration_id', isAuth.authenticated, isAuth.authorized(['user']), activity.getEventRegistrationDetails )
-
-  route.post('/event_registration/:event_id/payment', isAuth.authenticated, isAuth.authorized(['user']), activity.uploadPaymentProof )
-
-  route.get('/event_registration/:event_id/payment', isAuth.authenticated, isAuth.authorized(['user']), activity.getPaysum )
 
   route.post('/sprints/submission', isAuth.authenticated, isAuth.authorized(['user']), activity.submitRun )
 

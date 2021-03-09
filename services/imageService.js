@@ -42,6 +42,11 @@ exports.delete = async (key) => {
   }
 }
 
+exports.deleteS3ImgByUrl = async (url) => {
+  const delSrc = new URL(url).pathname.slice(1)
+  return await this.delete(delSrc)
+}
+
 const resizeImage = async (data, custom) => {
   const preset = {
     fit: sharp.fit.cover,
