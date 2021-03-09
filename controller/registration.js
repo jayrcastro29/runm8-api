@@ -79,6 +79,12 @@ exports.getPaysum = async (req, res) => {
   res.send(regData)
 }
 
+exports.getParticipantInfo = async (req, res) => {
+  const response = await eventRegService.getParticipantInfo(req.params.registration_id)
+  if(response.error) return res.status(response.error.status).send(response)
+  res.status(response.status).send(response)
+}
+
 const setProofParams = async (params, authUserId, registrationId) => {
   const imageFile = new ImageFile({ path: 'payment', ...params })
   if(imageFile.error.length > 0) return { error: imageFile.error, status: 422 }

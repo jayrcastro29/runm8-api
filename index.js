@@ -13,6 +13,7 @@ const client_info = require('./routes/admin/client');
 const admin_user_activity = require('./routes/admin/user_activity');
 const participants = require('./routes/admin/participant');
 const notifications = require('./routes/notification');
+const registration = require('./routes/registration');
 const firebase = require('./config/firebase')
 const bodyParser = require('body-parser')
 const cors = require('cors')
@@ -45,7 +46,7 @@ app.use('/admin/participants', participants)
 app.use('/app', client_info)
 app.use('/devices', device)
 app.use('/notifications', notifications)
-
+app.use('/registrations', registration)
 app.listen(PORT, () => console.log(`Running on port ${PORT}`));
 
 app.post('/test/notification', async (req, res) => {
