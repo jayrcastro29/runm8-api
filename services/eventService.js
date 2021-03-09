@@ -128,7 +128,8 @@ const getAllEvents = async (userId, limit, offset, filters) => {
   let query = '';
   let filter = eventFilter(filters)
 
-  query = `SELECT e.*, COALESCE(er.is_registered, -1) as is_registered FROM event e
+  query = `SELECT e.*, COALESCE(er.is_registered, -1) as is_registered,
+            er.id as event_registration_id, er.registration_number FROM event e
           LEFT JOIN event_registration er ON er.user_id = ? AND e.id = er.event_id
           ${filter} ORDER BY e.reg_start_date ASC, e.start_date ASC, er.created_at ASC, e.created_at ASC LIMIT ? OFFSET ?`
 
