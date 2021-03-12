@@ -312,7 +312,8 @@ exports.getPaysum = async (authUserId, eventId) => {
 const getParticipantInfo = async (regId) => {
 	try {
 		const query = `SELECT p.* FROM participant p
-									LEFT JOIN event_registration er ON er.id = p.event_registration_id`
+									LEFT JOIN event_registration er ON er.id = p.event_registration_id
+									WHERE er.id = ?`
 		const data = await pool.query(query, [regId])
 		if(data.length == 0) return { error: responseMsg('Participant').NOT_EXIST }
 		return { data: data[0], status: 200 }
