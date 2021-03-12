@@ -11,11 +11,11 @@ module.exports = (() => {
 
   route.get('/:registration_id', isAuth.authenticated, isAuth.authorized(['user']), registration.getEventRegistrationDetails )
 
+  route.put('/:registration_id', isAuth.authenticated, isAuth.authorized(['user']), registration.updateRegDetails )
+
   route.post('/:event_id/payment', isAuth.authenticated, isAuth.authorized(['user']), registration.uploadPaymentProof )
 
   route.get('/:event_id/payment', isAuth.authenticated, isAuth.authorized(['user']), registration.getPaysum )
-
-  route.get('/:registration_id/participant', isAuth.authenticated, isAuth.authorized(['user']), registration.getParticipantInfo )
 
   return route;
 })();

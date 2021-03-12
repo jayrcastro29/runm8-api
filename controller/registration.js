@@ -2,13 +2,14 @@
 const eventRegService = require('../services/eventRegService')
 const voucherService = require('../services/voucherService')
 const imageService = require('../services/imageService')
+const helperService = require('../services/helperService')
 const EventRegistration = require('../model/event_registration');
 const Participant = require('../model/participant');
 const Race = require('../model/race');
 const PaymentDetail = require('../model/payment_detail');
 const PaymentProof = require('../model/payment_proof');
 const ImageFile = require('../model/image_file');
-const responseMsg = require('../helper/response')
+const responseMsg = require('../helper/response');
 
 exports.joinEvent = async (req, res) => {
   let { event_id, category_id, package_id } = req.params;
@@ -42,6 +43,34 @@ exports.joinEvent = async (req, res) => {
   if(joinRes.error) return res.status(joinRes.error.status).send(joinRes);
 
   res.status(joinRes.status).send(joinRes)
+}
+
+exports.updateRegDetails = async (req, res) => {
+  const { registration_id } = req.params;
+  const registration = await helperService.getByField('event_registration', 'id', registration_id)
+  if(registration.error) return res.status(registration.error.status).send(registration);
+  if(registration.data.is_registered) return res.status(409).send(responseMsg().CANNOT_UPDATE_REG_DETAILS);
+
+  const participant = await helperService.getByField('participant', 'event_registration_id', registration_id)
+  if(participant.error) return res.status(participant.error.status).send(participant);
+
+  let { event_id } = registration.data;
+  let { package_id, category_id } = req.body;
+
+  const eventCategoryPack = await eventRegService.getEventCategoryPackage(event_id, category_id, package_id);
+  if(eventCategoryPack.error) return res.status(eventCategoryPack.error.status).send(eventCategoryPack);
+
+  const params = await setUpdateRegParams({
+    eventPackage: eventCategoryPack.data,
+    bodyParams: req.body,
+    eventPackageId: package_id,
+    participant: participant.data
+  })
+  if(params.error) return res.status(422).send(params);
+
+  const update = await eventRegService.updateRegDetails({ params, participantId: participant.data.id, eventRegId: registration_id })
+  if(update.error) return res.status(update.error.status).send(update)
+  res.status(update.status).send(update);
 }
 
 exports.getEventRegistrationDetails = async (req, res) => {
@@ -79,12 +108,6 @@ exports.getPaysum = async (req, res) => {
   res.send(regData)
 }
 
-exports.getParticipantInfo = async (req, res) => {
-  const response = await eventRegService.getParticipantInfo(req.params.registration_id)
-  if(response.error) return res.status(response.error.status).send(response)
-  res.status(response.status).send(response)
-}
-
 const setProofParams = async (params, authUserId, registrationId) => {
   const imageFile = new ImageFile({ path: 'payment', ...params })
   if(imageFile.error.length > 0) return { error: imageFile.error, status: 422 }
@@ -117,16 +140,57 @@ const setJoinParams = async ({ voucher_id, package_fee, eventRegParams, user, us
     discount = voucher.data.discount
   }
 
-  const eventReg = new EventRegistration({ ...eventRegParams,
+  const eventReg = new EventRegistration({
+    ...eventRegParams,
     ...{
       user_id: id,
       is_registered: (package_fee - discount) <= 0
     }
-  })
-  const payment = new PaymentDetail({ registration_fee: package_fee, discount, voucher_id, event_registration_id: eventReg.id })
-  const participant = new Participant({...userInfo, ...{ event_registration_id: eventReg.id, email } })
-  const race = new Race({ event_registration_id: eventReg.id, goal: distance })
+  }).validateInsert()
+  const payment = new PaymentDetail({
+    registration_fee: package_fee,
+    discount,
+    voucher_id,
+    event_registration_id: eventReg.id
+  }).validateInsert()
+  const participant = new Participant({
+    ...userInfo,
+    ...{
+      event_registration_id: eventReg.id,
+      email
+    }
+  }).validateInsert()
+  const race = new Race({ event_registration_id: eventReg.id, goal: distance }).validateInsert()
   const errors = [...eventReg.error, ...participant.error, ...race.error, ...payment.error]
   if(errors.length > 0) return { error: errors, status: 422 }
+
+  delete eventReg.error;
+  delete participant.error;
+  delete race.error;
+  delete payment.error;
   return { eventReg, payment, participant, race }
+}
+
+const setUpdateRegParams = async ({ eventPackage, bodyParams, eventPackageId, participant }) => {
+  let { package_fee, distance } = eventPackage
+  const paymentDetail = new PaymentDetail({ registration_fee: package_fee }).validateUpdate()
+  const eventReg = new EventRegistration({
+    ...bodyParams,
+    is_registered: paymentDetail.total_fee === 0
+  }).validateUpdate()
+  const participantInfo = new Participant(bodyParams).validateUpdate()
+  const race = new Race({ goal: distance }).validateUpdate()
+
+  const errors = [...eventReg.error, ...participantInfo.error, ...race.error, ...paymentDetail.error]
+  if(errors.length > 0) return { error: errors, status: 422 }
+
+  const rewardParams = await eventRegService.createParticipantRewards(eventPackageId, participant.id, bodyParams.rewards)
+  if(rewardParams.error) return { error: rewardParams.error, status: 422 }
+
+  delete eventReg.error;
+  delete participantInfo.error;
+  delete race.error;
+  delete paymentDetail.error;
+  delete rewardParams.error;
+  return { eventReg, paymentDetail, participantInfo, race, rewardParams }
 }

@@ -15,11 +15,6 @@ const notificationService = require('./notificationService')
 const voucherService = require('./voucherService')
 
 exports.joinEvent = async (eventReg, participant, race, rewards, payment, event, email) => {
-  delete eventReg.error;
-  delete participant.error;
-  delete race.error;
-  delete payment.error;
-
 	const joinRes = await helperService.singleInsert('event_registration', eventReg)
   if(joinRes.error) return joinRes;
 
@@ -54,6 +49,40 @@ exports.joinEvent = async (eventReg, participant, race, rewards, payment, event,
   }
 
   return responseMsg().EVENT_REGISTRATION_PENDING
+}
+
+exports.updateRegDetails = async ({ params, eventRegId, participantId }) => {
+	let { eventReg, paymentDetail, participantInfo, race, rewardParams } = params;
+	if(Object.keys(eventReg).length > 0){
+		const updateEventReg = await helperService.updateByField('event_registration', eventReg, 'id', eventRegId)
+		if(updateEventReg.error) return updateEventReg;
+	}
+
+	if(Object.keys(paymentDetail).length > 0){
+		const updatePayment = await helperService.updateByField('payment_detail', paymentDetail, 'event_registration_id', eventRegId)
+		if(updatePayment.error) return updatePayment;
+	}
+
+	if(Object.keys(participantInfo).length > 0){
+		const updateParticipant = await helperService.updateByField('participant', participantInfo, 'id', participantId)
+		if(updateParticipant.error) return updateParticipant;
+	}
+
+	if(Object.keys(race).length > 0){
+		const updateRace = await helperService.updateByField('race', race, 'event_registration_id', eventRegId)
+		if(updateRace.error) return updateRace;
+	}
+
+	if(rewardParams.list.length > 0){
+		const deleteQ = `WHERE participant_id = ?`
+		const deleteRewards = await helperService.deleteByQuery('participant_reward', deleteQ, [participantId])
+		if(deleteRewards.error) return deleteRewards;
+	
+		const insertRaces = await helperService.insert('participant_reward', rewardParams.list)
+		if(insertRaces.error) return insertRaces;
+	}
+
+	return responseMsg().UPDATE_REG_DETAILS_SUCCESSFUL
 }
 
 exports.checkIfUserRegistrationExist = async (eventId, userId) => {
@@ -207,7 +236,7 @@ exports.getEventRegistrationDetails = async (eventRegId) => {
   if(images.error) return images;
 
 	const category = await getEventRegistrationCategory(eventRegId);
-  if(images.error) return images;
+  if(category.error) return category;
 
 	const tempReward = await getRegistrationEntitlements(eventRegId)
   if(tempReward.error) return tempReward;
@@ -218,16 +247,21 @@ exports.getEventRegistrationDetails = async (eventRegId) => {
 	const package = await getEventRegistrationPackage(eventRegId);
   if(package.error) return package;
 
+	const participant = await getParticipantInfo(eventRegId);
+  if(participant.error) return participant;
+
 	return {
 		status: 200,
 		data: {
 			...event.data,
+			event_registration_id: eventReg.data.id,
 			images: images.data,
 			category: category.data.distance,
 			participants: participants.data,
 			total_participants: participantCount.total_count,
 			entitlements,
-			package: package.data
+			package: package.data,
+			participant: participant.data
 		}
 	}
 }
@@ -275,7 +309,7 @@ exports.getPaysum = async (authUserId, eventId) => {
 	}
 }
 
-exports.getParticipantInfo = async (regId) => {
+const getParticipantInfo = async (regId) => {
 	try {
 		const query = `SELECT p.* FROM participant p
 									LEFT JOIN event_registration er ON er.id = p.event_registration_id`
@@ -331,9 +365,9 @@ const getEventRegistrationPackage = async (eventRegId) => {
 		const query = `SELECT p.id, er.event_package_id, ep.name, ep.package_fee, p.discount, p.total_fee FROM event_registration er
 									LEFT JOIN payment_detail p ON p.event_registration_id = er.id
 									LEFT JOIN event_package ep ON ep.id = er.event_package_id
-									WHERE er.id = ? AND er.is_registered = 1`
+									WHERE er.id = ?`
 		const data = await pool.query(query, [eventRegId])
-		if(data.length === 0) return { error: responseMsg('Category').NOT_EXIST }
+		if(data.length === 0) return { error: responseMsg('Package').NOT_EXIST }
 		return { data: data[0], status: 200 }
 	} catch (error) {
 		return { error: { message: error.sqlMessage, status: 500 } }

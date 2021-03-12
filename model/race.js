@@ -1,5 +1,6 @@
 const { v4: uuidv4 } = require('uuid');
 const Validation = require('../helper/validation')
+const helper = require('../helper')
 
 const Race = function (race){
   this.id = uuidv4()
@@ -13,12 +14,24 @@ const Race = function (race){
   this.created_at = new Date()
   this.updated_at = new Date()
   this.error = []
-  validate(this)
+  this.validateInsert = () => {
+    validateInsert(this)
+    return helper.sanitizeObj(this)
+  }
+  this.validateUpdate = () => {
+    validateUpdate(this)
+    let { goal, error } = this;
+    return helper.sanitizeObj({ goal, error })
+  }
 }
 
-const validate = (self) => {
+const validateInsert = (self) => {
   new Validation(self.event_registration_id, self.error, 'event_registration_id').required()
   new Validation(self.goal, self.error, 'goal').required().positiveNumber()
+}
+
+const validateUpdate = (self) => {
+  new Validation(self.goal, self.error, 'goal').positiveNumber()
 }
 
 module.exports = Race

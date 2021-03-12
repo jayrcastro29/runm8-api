@@ -1,5 +1,6 @@
 const { v4: uuidv4 } = require('uuid');
 const Validation = require('../helper/validation')
+const helper = require('../helper')
 
 const EventRegistration = function (event_reg){
   this.id = uuidv4()
@@ -12,16 +13,30 @@ const EventRegistration = function (event_reg){
   this.created_at = new Date()
   this.updated_at = new Date()
   this.error = []
-  validate(this)
+  this.validateInsert = () => {
+    validateInsert(this)
+    return helper.sanitizeObj(this)
+  }
+  this.validateUpdate = () => {
+    validateUpdate(this)
+    let { id, user_id, event_id, registration_number, created_at, ...updateParams } = this;
+    return helper.sanitizeObj(updateParams)
+  }
 }
 
-const validate = (self) => {
+const validateInsert = (self) => {
   new Validation(self.event_id, self.error, 'event_id').required().notEmpty()
   new Validation(self.event_category_id, self.error, 'event_category_id').required().notEmpty()
   new Validation(self.event_package_id, self.error, 'event_package_id').required().notEmpty()
 }
 
+const validateUpdate = (self) => {
+  new Validation(self.event_category_id, self.error, 'event_category_id').required().notEmpty()
+  new Validation(self.event_package_id, self.error, 'event_package_id').required().notEmpty()
+}
+
 const generateRegNumber = (eventId) => {
+  if(!eventId) return ''
   const suffix = generateRegCode(7)
   const regNumber = `${eventId.slice(0,8)}-${suffix}`.toUpperCase();
   return regNumber
