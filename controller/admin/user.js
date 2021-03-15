@@ -1,6 +1,7 @@
 const userService = require('../../services/admin/userService')
 const helperService = require('../../services/helperService')
 const activityService = require('../../services/activityService')
+const excelService = require('../../services/excelService')
 const helper = require('../../helper')
 const Person = require('../../model/person')
 const Address = require('../../model/address')
@@ -109,4 +110,12 @@ exports.getUserSprints = async (req, res) => {
   const sprints = await activityService.getAllSprints(req.params.id, limit, offset)
   if(sprints.error) return res.status(sprints.error.status).send(sprints)
   res.status(sprints.status).send(sprints)
+}
+
+exports.getUserEmails = async (req, res) => {
+  const excel = await excelService.extractUserEmails()
+  if(excel.error) {
+    return res.status(excel.error.status).send(excel)
+  }
+  res.status(excel.status).send(excel)
 }
