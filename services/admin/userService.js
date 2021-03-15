@@ -121,7 +121,7 @@ exports.getLeaderboards = async (limit, offset, filters) => {
 
 exports.getUserEmails = async () => {
 	try {
-		const data = await pool.query(`SELECT email FROM user`)
+		const data = await pool.query(`SELECT email FROM user WHERE role = 'user'`)
 		return { data, status: 200 }
 	} catch (error) {
 		return { error: error.sqlMessage, status: 500 }
