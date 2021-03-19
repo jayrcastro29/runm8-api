@@ -300,11 +300,15 @@ exports.getPaysum = async (authUserId, eventId) => {
   const entitlements = await getRegistrationEntitlements(eventRegId);
   if(entitlements.error) return entitlements
 
+	const participant = await getParticipantInfo(eventRegId);
+  if(participant.error) return participant;
+
 	return {
 		data: {
 			...regDetails.data,
 			entitlements: entitlements.data,
-			payment_proof: currentProof.data
+			payment_proof: currentProof.data,
+			participant: participant.data
 		},
 		status: 200
 	}
