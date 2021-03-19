@@ -47,13 +47,11 @@ exports.joinEvent = async (req, res) => {
 
 exports.updateRegDetails = async (req, res) => {
   const { registration_id } = req.params;
-  const registration = await helperService.getByField('event_registration', 'id', registration_id)
-  if(registration.error) return res.status(registration.error.status).send(registration);
-  if(registration.data.is_registered) return res.status(409).send(responseMsg().CANNOT_UPDATE_REG_DETAILS);
+  
+  const updateable = await isRegDetailsUpdateable(registration_id);
+  if(updateable.error) return res.status(updateable.error.status).send(updateable);
 
-  const participant = await helperService.getByField('participant', 'event_registration_id', registration_id)
-  if(participant.error) return res.status(participant.error.status).send(participant);
-
+  let { participant, registration } = updateable;
   let { event_id } = registration.data;
   let { package_id, category_id } = req.body;
 
@@ -193,4 +191,19 @@ const setUpdateRegParams = async ({ eventPackage, bodyParams, eventPackageId, pa
   delete paymentDetail.error;
   delete rewardParams.error;
   return { eventReg, paymentDetail, participantInfo, race, rewardParams }
+}
+
+const isRegDetailsUpdateable = async (eventRegId) => {
+  const registration = await helperService.getByField('event_registration', 'id', eventRegId)
+  if(registration.error) return registration
+  if(registration.data.is_registered) return { error: responseMsg().CANNOT_UPDATE_REG_DETAILS }
+
+  const paymentProof = await helperService.getByField('payment_proof', 'event_registration_id', eventRegId)
+  if(paymentProof.error && paymentProof.error.status === 500) return paymentProof
+  if(paymentProof.data && !paymentProof.data.is_rejected) return { error: responseMsg().CANNOT_UPDATE_REG_DETAILS }
+
+  const participant = await helperService.getByField('participant', 'event_registration_id', eventRegId)
+  if(participant.error) return participant
+
+  return { registration, participant }
 }
