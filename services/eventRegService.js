@@ -255,6 +255,7 @@ exports.getEventRegistrationDetails = async (eventRegId) => {
 		data: {
 			...event.data,
 			event_registration_id: eventReg.data.id,
+			event_category_id: eventReg.data.event_category_id,
 			images: images.data,
 			category: category.data.distance,
 			participants: participants.data,
