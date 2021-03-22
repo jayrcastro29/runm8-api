@@ -113,5 +113,8 @@ module.exports = (field = '', field2 = '') => Object.freeze({
   EXISTING_DEVICE_TOKEN: { message: 'The device token already exist.', status: 409 },
   DEVICE_DELETED_SUCCESSFULLY: { message: 'The device token has beed deleted successfully.', status: 200 },
   BANK_DETAILS_CREATED: { message: 'Banking details is created successfully.', status: 200 },
-  SPRINT_RECORD_DELETED: { message: 'Sprint record has been deleted successfully.', status: 200 }
+  SPRINT_RECORD_DELETED: { message: 'Sprint record has been deleted successfully.', status: 200 },
+  CANNOT_UPDATE_REG_DETAILS: { message: 'Registration details cannot be updated.', status: 409 },
+  UPDATE_REG_DETAILS_SUCCESSFUL: { message: 'Registration details successfully updated.', status: 200 },
+  DUPLICATE_SPRINT_ERROR: { status: 409, message: `Duplicate sprint has been detected.` },
 })

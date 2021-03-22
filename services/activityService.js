@@ -15,7 +15,7 @@ exports.createSprint = async (sprint, raceSprints) => {
 
   const duplicate = await getSprintDuplicate(sprint);
   if(duplicate.error) return duplicate
-  if(duplicate.data.length >= 1) return { status: 200 }
+  if(duplicate.data.length >= 1) return responseMsg().DUPLICATE_SPRINT_ERROR
 
   const sprintRes = await createSprint(sprint)
   if(sprintRes.error) return sprintRes;

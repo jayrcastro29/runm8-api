@@ -42,6 +42,7 @@ exports.approvedRunSub = async (runSubId, sprint, manualSprint) => {
 
   const sprintRes = await activityService.createSprint(sprint, raceSprints.data)
   if(sprintRes.error) return { error: sprintRes.error, status: sprintRes.error.status }
+  if(sprintRes.status === 409) return sprintRes
 
   const msREs = await helperService.singleInsert('manual_sprint', manualSprint)
   if(msREs.error) return { error: msREs.error, status: msREs.error.status }
