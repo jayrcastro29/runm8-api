@@ -5,6 +5,8 @@ const responseMsg = require('../../helper/response')
 const ManualSprint = require('../../model/manual_sprint')
 const Validation = require('../../helper/validation')
 const helperService = require('../../services/helperService')
+const activityService = require('../../services/activityService')
+const activityController = require('../../controller/activity')
 
 exports.getAllSubmission = async (req, res) => {
   let { status, user } = req.query
@@ -52,6 +54,21 @@ exports.deleteUserSprints = async (req, res) => {
 
   const data = await adminActivityService.deleteSprint(sprint_id);
   res.send(data)
+}
+
+exports.insertUserSprint = async (req, res) => {
+  let { user_id } = req.params;
+  const sprint = new Sprint({...req.body, ...{ user_id } })
+  const raceSprints = await activityController.createRaceSprintsRelation(sprint)
+  if(raceSprints.error) return res.status(raceSprints.error.status).send(raceSprints)
+  if(sprint.error.length > 0) return res.status(422).send({ error: sprint.error, status: 422 })
+
+  delete sprint.error;
+  delete raceSprints.error;
+
+  const sprintRes = await activityService.createSprint(sprint, raceSprints.data)
+  if(sprintRes.error) return res.status(sprintRes.error.status).send(sprintRes)
+  res.status(sprintRes.status).send(sprintRes)
 }
 
 const setManualSprintParams = (submission) => {

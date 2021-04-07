@@ -12,5 +12,7 @@ module.exports = (() => {
 
   route.delete('/sprints/:sprint_id', isAuth.authenticated, isAuth.authorized(['admin']), userActivities.deleteUserSprints )
 
+  route.post('/sprint/:user_id', isAuth.authenticated, isAuth.authorized(['admin']), userActivities.insertUserSprint )
+
   return route;
 })();
