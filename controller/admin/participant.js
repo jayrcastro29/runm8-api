@@ -15,7 +15,7 @@ exports.getParticipants = async (req, res) => {
 
   let data;
   if(view === 'race'){
-    status = ['completed', 'uncompleted'].includes(status) ? (status === 'completed' ? 1 : 0) : null
+    status = ['completed', 'uncompleted'].includes(status) ? status === 'completed' ? 1 : 0 : null
     data = await participantService.getParticipantsRace(event_id, limit, offset, status)
   }else{
     const filters = {
@@ -47,4 +47,15 @@ exports.getParticipantRewards = async (req, res) => {
 
   const rewards = await participantService.getParticipantRewards(participant.data.id);
   res.status(rewards.status).send(rewards)
+}
+
+exports.getParticipantRaceLogs = async (req, res) => {
+  let { registration_id } = req.params;
+  const registration = await helperService.getByField('event_registration', 'id', registration_id)
+  if(registration.error) return res.status(registration.error.status).send(registration)
+
+  const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
+
+  const logs = await participantService.getParticipantsRaceLog(registration_id, limit, offset);
+  res.status(logs.status).send(logs)
 }

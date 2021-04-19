@@ -70,6 +70,32 @@ exports.getParticipantRewards = async (participantId) => {
   }
 }
 
+exports.getParticipantsRaceLog = async (registrationId, limit, offset) => {
+  try {
+    const query = `SET @registrationId = ?;
+                  SELECT s.* FROM event_registration er
+                  LEFT JOIN race r ON r.event_registration_id = er.id
+                  LEFT JOIN race_sprint rs ON rs.race_id = r.id
+                  LEFT JOIN sprint s ON s.id = rs.sprint_id
+                  WHERE er.id = @registrationId AND s.id IS NOT NULL
+                  ORDER BY s.created_at DESC LIMIT ? OFFSET ?;
+
+                  SELECT r.total_distance, r.pacing as average_pacing FROM event_registration er
+                  LEFT JOIN race r ON r.event_registration_id = er.id
+                  WHERE er.id = @registrationId`
+    const data = await pool.query(query, [registrationId, limit, offset])
+    return {
+      data: data[1],
+      total_distance: data[2][0].total_distance,
+      average_pacing: data[2][0].average_pacing,
+      count: data[1].length,
+      status: 200
+    }
+  } catch (error) {
+		return { error: error.sqlMessage, status: 500 }
+  }
+}
+
 const participantFilter = (status) => {
   let filter = ''
   switch(status){
