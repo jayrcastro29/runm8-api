@@ -15,8 +15,7 @@ exports.getParticipants = async (req, res) => {
 
   let data;
   if(view === 'race'){
-    status = ['completed', 'uncompleted'].includes(status) ? status : null
-    status = status === 'completed' ? 1 : 0
+    status = ['completed', 'uncompleted'].includes(status) ? (status === 'completed' ? 1 : 0) : null
     data = await participantService.getParticipantsRace(event_id, limit, offset, status)
   }else{
     const filters = {
