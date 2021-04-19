@@ -6,17 +6,26 @@ const participantService = require('../../services/admin/participantService')
 
 exports.getParticipants = async (req, res) => {
   let { event_id } = req.params;
+  let { view, status } = req.query
 
   const event = await helperService.getByField('event', 'id', event_id)
   if(event.error) return res.status(event.error.status).send(event)
 
-  let { status } = req.query
-  const filters = {
-    status: ['registered', 'pending', 'rejected'].includes(status) ? status : null
-  }
   const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
-  const data = await participantService.getAllParticipants(event_id, filters, limit, offset)
+
+  let data;
+  if(view === 'race'){
+    status = ['completed', 'uncompleted'].includes(status) ? status : null
+    status = status === 'completed' ? 1 : 0
+    data = await participantService.getParticipantsRace(event_id, limit, offset, status)
+  }else{
+    const filters = {
+      status: ['registered', 'pending', 'rejected'].includes(status) ? status : null
+    }
+    data = await participantService.getAllParticipants(event_id, filters, limit, offset)
+  }
   res.status(data.status).send(data)
+  
 }
 
 exports.getParticipantPayment = async (req, res) => {

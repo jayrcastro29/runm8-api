@@ -25,6 +25,30 @@ exports.getAllParticipants = async (eventId, filters, limit, offset) => {
   }
 }
 
+exports.getParticipantsRace = async (eventId, limit, offset, status = null) => {
+  let filter = status != null ? `AND r.is_completed = ${status}` : ''
+  try {
+    const query = `SET @eventId:= ?;
+                  SELECT er.id as event_registration_id, er.registration_number,
+                    u.id as user_id, u.bib_number, p.first_name, p.last_name, p.avatar_url,
+                    r.goal, r.total_distance, r.is_completed, r.completed_at,
+                    er.created_at FROM event_registration er
+                  LEFT JOIN user u ON u.id = er.user_id
+                  LEFT JOIN person p ON p.user_id = u.id
+                  LEFT JOIN race r ON er.id = r.event_registration_id
+                  WHERE er.event_id = @eventId AND er.is_registered = 1 ${filter}
+                  ORDER BY er.created_at DESC LIMIT ? OFFSET ?;
+
+                  SELECT COUNT(*) as total_count FROM event_registration er
+                  LEFT JOIN race r ON er.id = r.event_registration_id
+                  WHERE er.event_id = @eventId AND er.is_registered = 1 ${filter}`
+    const data = await pool.query(query, [eventId, limit, offset])
+    return { data: data[1], status: 200, total_count: data[2][0].total_count }
+  } catch (error){
+    return { error: error.sqlMessage, status: 500 }
+  }
+}
+
 exports.getParticipantRewards = async (participantId) => {
   try {
     const query = `SELECT p.event_registration_id, pr.participant_id, pr.reward_id,
