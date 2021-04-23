@@ -5,6 +5,7 @@ const event = require('../../controller/admin/event')
 const category = require('../../controller/admin/category')
 const entitlement = require('../../controller/admin/entitlement')
 const participant = require('../../controller/admin/participant')
+const eventSummary = require('../../controller/admin/event_summary')
 
 module.exports = (() => {
 
@@ -15,6 +16,8 @@ module.exports = (() => {
   route.post('/:event_id/category', isAuth.authenticated, isAuth.authorized(['admin']), category.addEventCategory )
 
   route.post('/:event_id/package', isAuth.authenticated, isAuth.authorized(['admin']), entitlement.addEventPackage )
+
+  route.get('/:event_id/summary', isAuth.authenticated, isAuth.authorized(['admin']), eventSummary.getEventSummary )
 
   route.delete('/:event_id/package/:package_id', isAuth.authenticated, isAuth.authorized(['admin']), entitlement.deleteEventPackage )
 
