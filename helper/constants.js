@@ -28,7 +28,11 @@ module.exports = () => Object.freeze({
     run_submit: 'activities/PH/run_submission',
     sprint_route: 'activities/PH/routes',
   },
-  DEFAULT_AVATAR_KEYS: ['users/PH/avatar/default_female_user_avatar.jpg', 'users/PH/avatar/default_male_user_avatar.jpg'],
+  DEFAULT_AVATAR_KEYS: [
+    'users/PH/avatar/default_female_user_avatar.jpg',
+    'users/PH/avatar/default_male_user_avatar.jpg',
+    'users/PH/avatar/default_neutral_avatar.jpg'
+  ],
   ROLES: ['user', 'admin'],
   FB_VERIFY_TOKEN: function (appToken, userToken) {
     return `https://graph.facebook.com/debug_token?access_token=${appToken}&input_token=${userToken}`
