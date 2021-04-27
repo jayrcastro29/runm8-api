@@ -134,7 +134,7 @@ exports.getEventParticipants = async (authUserId, eventId, limit, offset) => {
 									LEFT JOIN (
 										SELECT * FROM user_relation WHERE related_id = @authUser AND type = 'follow'
 									) following ON following.relating_id = u.id
-									WHERE er.event_id = ? AND er.is_registered = 1
+									WHERE er.event_id = ?
 									AND u.id NOT IN (
 										SELECT related_id FROM user_relation
 										WHERE relating_id = @authUser AND type = 'block'
@@ -162,7 +162,7 @@ exports.searchEventParticipants = async (authUserId, eventId, limit, offset, key
 										SELECT * FROM user_relation WHERE related_id = @authUser AND type = 'follow'
 									) following ON following.relating_id = u.id
 									WHERE (p.first_name LIKE '%${keyword}%' OR p.last_name LIKE '%${keyword}%' OR u.bib_number = ?)
-									AND er.event_id = ? AND er.is_registered = 1
+									AND er.event_id = ?
 									AND u.id NOT IN (
 										SELECT related_id FROM user_relation
 										WHERE relating_id = @authUser AND type = 'block'
@@ -179,7 +179,7 @@ exports.searchEventParticipants = async (authUserId, eventId, limit, offset, key
 
 exports.getParticipantTotal = async (eventId) => {
   try {
-    const data = await pool.query('SELECT COUNT(*) as total_count FROM event_registration WHERE event_id = ? AND is_registered = 1', [eventId])
+    const data = await pool.query('SELECT COUNT(*) as total_count FROM event_registration WHERE event_id = ?', [eventId])
     return { status: 200, total_count: data[0].total_count }
   } catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
