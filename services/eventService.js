@@ -283,7 +283,7 @@ const eventFilter = (filters) => {
 exports.getStartingReg = async () => {
   try {
     const query = `SELECT id, title FROM event
-                  WHERE DATE(reg_start_date) = DATE(UTC_TIMESTAMP())`
+                  WHERE (UNIX_TIMESTAMP() - UNIX_TIMESTAMP(reg_start_date)) / 3600 < 24;`
     const data = await pool.query(query)
     return { data, status: 200 }
   } catch (error) {
@@ -306,7 +306,7 @@ exports.getEndingReg = async () => {
 exports.getStarting = async () => {
   try {
     const query = `SELECT id, title FROM event
-                  WHERE DATE(start_date) = DATE(UTC_TIMESTAMP())`
+                  WHERE (UNIX_TIMESTAMP() - UNIX_TIMESTAMP(start_date)) / 3600 < 24;`
     const data = await pool.query(query)
     return { data, status: 200 }
   } catch (error) {
