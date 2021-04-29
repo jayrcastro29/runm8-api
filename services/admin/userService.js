@@ -127,3 +127,14 @@ exports.getUserEmails = async () => {
 		return { error: error.sqlMessage, status: 500 }
 	}
 }
+
+exports.getNewUsers = async () => {
+	try {
+		const query = `SELECT COUNT(*) as total_new_user FROM user
+									WHERE ((UNIX_TIMESTAMP() - UNIX_TIMESTAMP(created_at)) / 3600) BETWEEN 0 AND 24`
+		const data = await pool.query(query);
+		return { data: data[0], status: 200 }
+	} catch (error) {
+		return { error: error.sqlMessage, status: 500 }
+	}
+}
