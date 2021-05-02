@@ -129,9 +129,11 @@ const getAllEvents = async (userId, limit, offset, filters) => {
   let filter = eventFilter(filters)
 
   query = `SELECT e.*, COALESCE(er.is_registered, -1) as is_registered,
-            er.id as event_registration_id, er.registration_number FROM event e
+            er.id as event_registration_id, er.registration_number, SUM(ep.package_fee) as fee FROM event e
           LEFT JOIN event_registration er ON er.user_id = ? AND e.id = er.event_id
-          ${filter} ORDER BY e.reg_start_date ASC, e.start_date ASC, er.created_at ASC, e.created_at ASC LIMIT ? OFFSET ?`
+          INNER JOIN event_package ep ON ep.event_id = e.id
+          ${filter} GROUP BY er.id, e.id
+          ORDER BY fee DESC, e.reg_end_date ASC LIMIT ? OFFSET ?`
 
   try{
     const data = await pool.query(query, [userId, limit, offset])
