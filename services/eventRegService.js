@@ -14,7 +14,7 @@ const sprintService = require('./sprintService')
 const notificationService = require('./notificationService')
 const voucherService = require('./voucherService')
 
-exports.joinEvent = async (eventReg, participant, race, rewards, payment, event, email) => {
+exports.joinEvent = async (eventReg, participant, race, rewards, payment, event) => {
 	const joinRes = await helperService.singleInsert('event_registration', eventReg)
   if(joinRes.error) return joinRes;
 
@@ -38,8 +38,7 @@ exports.joinEvent = async (eventReg, participant, race, rewards, payment, event,
     const updateRace = await sprintService.onJoinUpdateRace(eventReg.user_id, event.id, eventReg.id );
     if(updateRace.error) return updateRace;
 
-    // subscribe user devices to this event's topic
-    await notificationService.subOnEventReg(eventReg.user_id, event.id)
+		await notificationService.sendEventFreeReg({ ...eventReg, title: event.title })
     return responseMsg().EVENT_REGISTRATION_SUCCESSFUL
   }
 
@@ -48,6 +47,7 @@ exports.joinEvent = async (eventReg, participant, race, rewards, payment, event,
     if(voucherRes.error) return voucherRes
   }
 
+	await notificationService.sendPaidRegPending({ ...eventReg, title: event.title })
   return responseMsg().EVENT_REGISTRATION_PENDING
 }
 

@@ -49,7 +49,7 @@ exports.activateUserRegistration = async (regNumber) => {
   const updateRace = await sprintService.onJoinUpdateRace(user_id, event_id, id);
   if(updateRace.error) return updateRace;
 
-  await notificationService.sendEventRegNotif(regData.data);
+  await notificationService.sendPaidRegStatus(regData.data);
 
   return responseMsg().REGISTRATION_ACTIVATED_SUCCESSFULLY
 }
@@ -76,7 +76,7 @@ exports.rejectParticipantProof = async (regNumber) => {
   const updateRes = await helperService.updateByField('payment_proof', { is_rejected: 1 }, 'event_registration_id', id)
   if(updateRes.error) return updateRes;
 
-  await notificationService.sendEventRegNotif(regData.data, false);
+  await notificationService.sendPaidRegStatus(regData.data, false);
 
   return responseMsg().PAYMENT_PROOF_REJECTED
 }

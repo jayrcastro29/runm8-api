@@ -36,4 +36,16 @@ module.exports = () => Object.freeze({
       body: `Hey Runm8! You have only today to complete ${eventTitle}, keep on running!`
     }
   },
+  EVENT_FREE_REG: function(userName, eventTitle){
+    return {
+      title: 'Registration Confirmed',
+      body: `Hey ${userName}! Your free registration to ${eventTitle} has been successful.`
+    }
+  },
+  EVENT_PAID_REG_PENDING: function(userName, eventTitle){
+    return {
+      title: 'Registration Pending',
+      body: `Hey ${userName}! You have a pending registration to ${eventTitle}.`
+    }
+  },
 })
