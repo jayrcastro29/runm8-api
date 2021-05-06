@@ -19,6 +19,10 @@ module.exports = (() => {
 
   route.get('/:event_id/summary', isAuth.authenticated, isAuth.authorized(['admin']), eventSummary.getEventSummary )
 
+  route.get('/:event_id/rewards', isAuth.authenticated, isAuth.authorized(['admin']), eventSummary.getFinishersInfo)
+
+  route.get('/:event_id/extract_finishers', isAuth.authenticated, isAuth.authorized(['admin']), event.extractFinishersInfo)
+
   route.delete('/:event_id/package/:package_id', isAuth.authenticated, isAuth.authorized(['admin']), entitlement.deleteEventPackage )
 
   route.put('/:event_id/activate', isAuth.authenticated, isAuth.authorized(['admin']), event.activateEvent )

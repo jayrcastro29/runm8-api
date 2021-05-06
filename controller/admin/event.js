@@ -5,6 +5,7 @@ const helperService = require('../../services/helperService')
 const ImageRelation = require('../../model/image_relation')
 const helper = require('../../helper')
 const responseMsg = require('../../helper/response')
+const excelService = require('../../services/excelService')
 
 exports.createEvent = async (req, res) => {
   let { images, ...eventParams } = req.body;
@@ -98,6 +99,14 @@ exports.rejectParticipantProof = async (req, res) => {
   const rejectRes = await eventService.rejectParticipantProof(req.params.registration_number);
   if(rejectRes.error) return res.status(rejectRes.error.status).send(rejectRes)
   res.status(rejectRes.status).send(rejectRes)
+}
+
+exports.extractFinishersInfo = async (req, res) => {
+  const excel = await excelService.extractEventFinishers(req.params.event_id)
+  if(excel.error) {
+    return res.status(excel.error.status).send(excel)
+  }
+  res.status(excel.status).send(excel)
 }
 
 const setImageRelation = (images = [], eventId, imageList = [], error = []) => {

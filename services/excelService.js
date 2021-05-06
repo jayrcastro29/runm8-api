@@ -1,23 +1,93 @@
 const Excel = require('exceljs')
 const adminUserService = require('./admin/userService')
 const s3Service = require('./s3Service')
+const eventSummaryService = require('./admin/eventSummaryService')
+const helperService = require('./helperService')
+const helper = require('../helper')
 
-exports.extractUserEmails = async () => {
+exports.writeExcelFIle = async ({ workSheet, data, columns, keyName, }) => {
   const workbook = new Excel.Workbook();
-  const sheet = workbook.addWorksheet('User Emails');
+  const sheet = workbook.addWorksheet(workSheet);
 
-  const userData = await adminUserService.getUserEmails();
-  if(userData.error) return userData
+  sheet.columns = columns
+  sheet.addRows(data)
+  let cell = 'A'
 
-  sheet.columns = [ { key: 'email'} ]
-  sheet.addRows(userData.data)
+  columns.map((val, index) => {
+    cell = index == 0 ? cell : helper.nextChar(cell)
+    sheet.getCell(`${cell}1`).fill = {
+      type: 'pattern',
+      pattern: 'darkVertical',
+      fgColor: { argb: '#a4e2c9' }
+    };
+  })
+
+  const borderStyles = {
+    top: { style: 'thin' },
+    left: { style: 'thin' },
+    bottom: { style: 'thin' },
+    right: { style: 'thin' }
+  };
+
+  sheet.eachRow({ includeEmpty: false }, function(row, rowNumber) {
+    if(rowNumber === 1){
+      row.font = { name: 'Comic Sans MS', family: 4, size: 11, bold: true }
+    }
+    row.border = borderStyles;
+    row.alignment = { wrapText: true, vertical: 'middle', horizontal: 'center' }
+  });
+
   const buffer = await workbook.xlsx.writeBuffer();
-
   const upload = await s3Service.uploadBuffer({
     buffer,
     type: 'application/vnd.ms-excel',
-    key: 'users/email/email.xlsx'
-  })  
+    key: `excel/${keyName}.xlsx`
+  })
 
   return upload
+}
+
+exports.extractUserEmails = async () => {
+  const userData = await adminUserService.getUserEmails();
+  if(userData.error) return userData
+
+  let columns = [{ header: 'Email', key: 'email' }]
+
+  return this.writeExcelFIle({
+    workSheet: 'User Emails',
+    data: userData.data,
+    columns,
+    keyName: 'email'
+  })
+}
+
+exports.extractEventFinishers = async (eventId) => {
+  const event = await helperService.getByField('event', 'id', eventId, '', ['title'] );
+  if(event.error) return event
+
+  const participants = await eventSummaryService.getFinishersInfo(eventId)
+  if(participants.error) return participants
+
+  let { title } = event.data;
+    
+  let columns = [
+    { header: 'First Name', key: 'first_name', width: 25 },
+    { header: 'Last Name', key: 'last_name', width: 15 },
+    { header: 'Package Name', key: 'package_name', width: 15 },
+    { header: 'Package Fee', key: 'package_fee', width: 15 },
+    { header: 'Category', key: 'category', width: 15 },
+    { header: 'Email', key: 'email', width: 15 },
+    { header: 'Mobile Number', key: 'mobile_number', width: 15 },
+    { header: 'Address Line', key: 'address_line', width: 30 },
+    { header: 'City', key: 'city', width: 10 },
+    { header: 'ZipCode', key: 'zipcode', width: 10 },
+    { header: 'Province', key: 'province', width: 20 },
+  ]
+
+  return this.writeExcelFIle({
+    workSheet: 'Event Finishers',
+    data: participants.data,
+    columns,
+    keyName: `${title}_${eventId}`
+  })
 }

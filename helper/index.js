@@ -197,5 +197,8 @@ module.exports = {
     var result = new Date(date);
     result.setDate(result.getDate() + days);
     return result;
+  },
+  nextChar: function(c) {
+    return String.fromCharCode(c.charCodeAt(0) + 1);
   }
 }
