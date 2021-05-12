@@ -21,8 +21,8 @@ exports.getAllUsers = async (req, res) => {
   res.status(users.status).send(users)
 }
 
-exports.getNewUsers = async (req, res) => {
-  const users = await userService.getNewUsers()
+exports.getNewActiveUsers = async (req, res) => {
+  const users = await userService.getNewActiveUsers()
   if(users.error) return res.status(users.error.status).send(users)
   res.status(users.status).send(users)
 }

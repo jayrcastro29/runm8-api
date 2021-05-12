@@ -128,10 +128,11 @@ exports.getUserEmails = async () => {
 	}
 }
 
-exports.getNewUsers = async () => {
+exports.getNewActiveUsers = async () => {
 	try {
 		const query = `SELECT COUNT(*) as total_new_user FROM user
-									WHERE ((UNIX_TIMESTAMP() - UNIX_TIMESTAMP(created_at)) / 3600) BETWEEN 0 AND 24`
+									WHERE ( ( (UNIX_TIMESTAMP() - UNIX_TIMESTAMP(created_at) ) / 3600) BETWEEN 0 AND 24 )
+									AND active = 1;`
 		const data = await pool.query(query);
 		return { data: data[0], status: 200 }
 	} catch (error) {

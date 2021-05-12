@@ -7,7 +7,7 @@ module.exports = (() => {
 
   route.get('/', isAuth.authenticated, isAuth.authorized(['admin']), user.getAllUsers )
 
-  route.get('/new', isAuth.authenticated, isAuth.authorized(['admin']), user.getNewUsers )
+  route.get('/new', isAuth.authenticated, isAuth.authorized(['admin']), user.getNewActiveUsers )
 
   route.get('/emails', isAuth.authenticated, isAuth.authorized(['admin']), user.getUserEmails )
 
