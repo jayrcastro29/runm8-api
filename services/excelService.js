@@ -34,7 +34,7 @@ exports.writeExcelFIle = async ({ workSheet, data, columns, keyName, }) => {
       row.font = { name: 'Comic Sans MS', family: 4, size: 11, bold: true }
     }
     row.border = borderStyles;
-    row.alignment = { wrapText: true, vertical: 'middle', horizontal: 'center' }
+    row.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true }
   });
 
   const buffer = await workbook.xlsx.writeBuffer();
@@ -51,7 +51,7 @@ exports.extractUserEmails = async () => {
   const userData = await adminUserService.getUserEmails();
   if(userData.error) return userData
 
-  let columns = [{ header: 'Email', key: 'email' }]
+  let columns = [{ header: 'Email', key: 'email', width: 25 }]
 
   return this.writeExcelFIle({
     workSheet: 'User Emails',
@@ -69,7 +69,7 @@ exports.extractEventFinishers = async (eventId) => {
   if(participants.error) return participants
 
   let { title } = event.data;
-    
+
   let columns = [
     { header: 'First Name', key: 'first_name', width: 25 },
     { header: 'Last Name', key: 'last_name', width: 15 },
@@ -82,6 +82,7 @@ exports.extractEventFinishers = async (eventId) => {
     { header: 'City', key: 'city', width: 10 },
     { header: 'ZipCode', key: 'zipcode', width: 10 },
     { header: 'Province', key: 'province', width: 20 },
+    { header: 'Entitlements', key: 'rewards', width: 20 },
   ]
 
   return this.writeExcelFIle({
