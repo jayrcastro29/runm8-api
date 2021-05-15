@@ -139,3 +139,19 @@ exports.getNewActiveUsers = async () => {
 		return { error: error.sqlMessage, status: 500 }
 	}
 }
+
+exports.getUserRegistrationPerDay = async () => {
+	try {
+		const query = `SELECT created_at as x, COUNT(id) as y FROM user
+									WHERE active = 1 AND role = 'user'
+									GROUP BY x;
+									
+									SELECT created_at as x, COUNT(id) as y FROM user
+									WHERE active = 0 AND role = 'user'
+									GROUP BY x;`
+		const data = await pool.query(query);
+		return { data: { active: data[0], inactive: data[1] }, status: 200 }
+	} catch (error) {
+		return { error: error.sqlMessage, status: 500 }
+	}
+}

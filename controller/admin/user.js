@@ -23,8 +23,14 @@ exports.getAllUsers = async (req, res) => {
 
 exports.getNewActiveUsers = async (req, res) => {
   const users = await userService.getNewActiveUsers()
-  if(users.error) return res.status(users.error.status).send(users)
+  if(users.error) return res.status(users.status).send(users)
   res.status(users.status).send(users)
+}
+
+exports.getUserRegistrationPerDay = async (req, res) => {
+  const analytics = await userService.getUserRegistrationPerDay()
+  if(analytics.error) return res.status(analytics.status).send(analytics)
+  res.status(analytics.status).send(analytics)
 }
 
 exports.getUserById = async (req, res) => {
