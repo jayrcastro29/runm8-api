@@ -142,13 +142,17 @@ exports.getNewActiveUsers = async () => {
 
 exports.getUserRegistrationPerDay = async () => {
 	try {
-		const query = `SELECT created_at as x, COUNT(id) as y FROM user
-									WHERE active = 1 AND role = 'user'
-									GROUP BY x;
+		const query = `SELECT a.* FROM (
+										SELECT DATE(created_at) as x, COUNT(id) as y FROM user
+										WHERE active = 1 AND role = 'user'
+										GROUP BY x
+									) a ORDER BY a.x;
 									
-									SELECT created_at as x, COUNT(id) as y FROM user
-									WHERE active = 0 AND role = 'user'
-									GROUP BY x;`
+									SELECT i.* FROM (
+										SELECT DATE(created_at) as x, COUNT(id) as y FROM user
+										WHERE active = 0 AND role = 'user'
+										GROUP BY x
+									) i ORDER BY i.x;`
 		const data = await pool.query(query);
 		return { data: { active: data[0], inactive: data[1] }, status: 200 }
 	} catch (error) {
