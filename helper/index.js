@@ -200,5 +200,9 @@ module.exports = {
   },
   nextChar: function(c) {
     return String.fromCharCode(c.charCodeAt(0) + 1);
-  }
+  },
+  isActivityType: function (data) {
+    if(data === null || data === '')return false
+    return ['run', 'ride'].includes(data)
+  },
 }

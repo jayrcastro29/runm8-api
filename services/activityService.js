@@ -95,13 +95,14 @@ exports.getAllSubmission = async (userId, filters, limit, offset) => {
 
 const getSprintDuplicate = async (sprint) => {
   try {
-    let { distance, duration, started_at, ended_at } = sprint;
+    let { distance, duration, started_at, ended_at, activity_type, user_id } = sprint;
 
     const query = `SELECT id FROM sprint
                 WHERE distance = ? AND duration = ?
-                  AND started_at = CAST(? as datetime) AND ended_at = CAST(? as datetime)
+                  AND DATE(started_at) = DATE(?) AND DATE(ended_at) = DATE(?)
+                  AND activity_type = ? AND user_id = ?
                 LIMIT 1`;
-    const data = await pool.query(query, [distance, duration, started_at, ended_at])
+    const data = await pool.query(query, [distance, duration, started_at, ended_at, activity_type, user_id])
     return { data, status: 200 }
   } catch (error) {
 		return { error: { message: error.sqlMessage, status: 500 } }
@@ -238,16 +239,26 @@ const createSprint = async (sprint) => {
   if(sprintRes.error) return sprintRes;
   return await updateSprintStats(sprint)
 }
-
 const updateSprintStats = async ({ distance, duration, user_id }) => {
   const currentYear = new Date().getFullYear();
-
+  let { distance, duration, user_id, activity_type } = sprint
   try {
-    const query = `UPDATE sprint_stats SET total_distance = @distance:= total_distance + ?,
-                  total_duration = @duration:= total_duration + ?,
-                  total_runs = total_runs + 1, average_pacing = IF(@duration = 0 OR @distance = 0, NULL, SEC_TO_TIME((@duration / @distance) /1000) )
-                  WHERE user_id = ? AND year = ?;`
-    await pool.query(query, [distance, duration, user_id, currentYear ])
+    const query = `SET @actType = ?, @distance = ?, @duration = ?;
+                  UPDATE sprint_stats
+                  SET run_distance = IF(@actType = 'run', @runDistance:= run_distance + @distance, run_distance),
+                    run_duration = IF(@actType = 'run', @runDuration:= run_duration + @duration, run_duration),
+                    total_runs = IF(@actType = 'run', total_runs + 1, total_runs),
+                    run_pacing = IF(@actType = 'run',
+                      IF(@runDuration = 0 OR @runDistance = 0, NULL, SEC_TO_TIME((@runDuration / @runDistance) /1000) ),
+                      run_pacing),
+                    ride_distance = IF(@actType = 'ride', @rideDistance:= ride_distance + @distance, ride_distance),
+                    ride_duration = IF(@actType = 'ride', @rideDuration:= ride_duration + @duration, ride_duration),
+                    total_rides = IF(@actType = 'ride', total_rides + 1, total_rides),
+                    ride_pacing = IF(@actType = 'ride',
+                      IF(@rideDuration = 0 OR @rideDistance = 0, NULL, SEC_TO_TIME((@rideDuration / @rideDistance) /1000) ),
+                      ride_pacing)
+                  WHERE user_id = ? AND year = ?;;`
+    await pool.query(query, [activity_type, distance, duration, user_id, currentYear ])
     return { status: 200 }
   } catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }

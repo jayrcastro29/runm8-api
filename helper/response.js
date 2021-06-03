@@ -119,4 +119,6 @@ module.exports = (field = '', field2 = '') => Object.freeze({
   CANNOT_UPDATE_REG_DETAILS: { message: 'Registration details cannot be updated.', status: 409 },
   UPDATE_REG_DETAILS_SUCCESSFUL: { message: 'Registration details successfully updated.', status: 200 },
   DUPLICATE_SPRINT_ERROR: { status: 409, message: `Duplicate sprint has been detected.` },
+  INVALID_ACTIVITY_TYPE: { field, message: 'Invalid activity type.' },
+  INVALID_SPRINT_TYPE_WITH_ACTIVITY_TYPE: { field: 'type', message: 'Invalid sprint type with current activity type.' },
 })

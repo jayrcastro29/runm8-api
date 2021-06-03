@@ -114,6 +114,10 @@ const Validation = function (data, error, field) {
   this.sprintSubStatus = () => {
     if(data != undefined && !helper.isSprintSubStatus(data) ) error.push(responseMsg(field).INVALID_SPRINT_SUBMISSION_STATUS)
     return this;
+  },
+  this.activityType = () => {
+    if(data !== undefined && !helper.isActivityType(data)) error.push(responseMsg(field).INVALID_ACTIVITY_TYPE)
+    return this;
   }
 }
 
