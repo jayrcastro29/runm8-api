@@ -13,19 +13,29 @@ const SprintSubmission = function (sub){
   this.run_date = sub.run_date
   this.status = sub.status || 'pending'
   this.remark = ''
+  this.activity_type = sub.activity_type
   this.created_at = new Date()
   this.updated_at = new Date()
   this.error = []
-  validate(this)
+  this.validate = () => {
+    validate(this);
+    return this;
+  }
+  this.validateImage = () => {
+    let { error, image_url } = this;
+    new Validation(image_url, error, 'image_url' ).URL().required().notEmpty()
+    return { error, image_url }
+  }
 }
 
 const validate = (self) => {
   new Validation(self.user_id, self.error, 'user_id').required().notEmpty()
   new Validation(self.distance, self.error, 'distance').required().positiveNumber()
   new Validation(self.duration, self.error, 'duration').required().positiveNumber()
-  new Validation(self.image_url, self.error, 'image_url' ).URL().required().notEmpty()
   new Validation(self.status, self.error, 'status' ).sprintSubStatus().required()
   new Validation(self.run_date, self.error, 'run_date').date().required()
+  new Validation(self.activity_type, self.error, 'activity_type').required().activityType()
+
   if(self.error.length === 0){
     self.run_date = new Date(self.run_date)
     computePacing(self)

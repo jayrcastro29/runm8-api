@@ -131,6 +131,9 @@ const setRunSubParams = async (params, authUserId) => {
   new Validation(params.image_data, errors, 'image_data').required().dataURI()
   if(errors.length > 0) return { error: errors, status: 422 }
 
+  const submission = new SprintSub({...params, user_id: authUserId }).validate()
+  if(submission.error.length > 0) return { error: submission.error, status: 422 }
+
   const imageFile = new ImageFile({ path: 'run_submit', data: params.image_data })
   if(imageFile.error.length > 0) return { error: imageFile.error, status: 422 }
   delete imageFile.error
@@ -138,11 +141,13 @@ const setRunSubParams = async (params, authUserId) => {
   const imageRes = await imageService.upload(imageFile);
   if(imageRes.error) return { error: imageRes.error.message, status: imageRes.error.status }
 
-  const submission = new SprintSub({...params, image_url: imageRes.image_url, user_id: authUserId })
-  if(submission.error.length > 0){
+  const image = new SprintSub({ image_url: imageRes.image_url }).validateImage();
+  if(image.error.length > 0) {
     await imageService.deleteS3ImgByUrl(imageRes.image_url)
-    return { error: submission.error, status: 422 }
+    return { error: image.error, status: 422 }
   }
+
+  submission.image_url = image.image_url
 
   delete submission.error;
   return submission
