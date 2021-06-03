@@ -6,7 +6,7 @@ const participantService = require('../../services/admin/participantService')
 
 exports.getParticipants = async (req, res) => {
   let { event_id } = req.params;
-  let { view, status } = req.query
+  let { view, status, user } = req.query
 
   const event = await helperService.getByField('event', 'id', event_id)
   if(event.error) return res.status(event.error.status).send(event)
@@ -15,11 +15,15 @@ exports.getParticipants = async (req, res) => {
 
   let data;
   if(view === 'race'){
-    status = ['completed', 'uncompleted'].includes(status) ? status === 'completed' ? 1 : 0 : null
-    data = await participantService.getParticipantsRace(event_id, limit, offset, status)
+    const filters = {
+      status: ['completed', 'uncompleted'].includes(status) ? status === 'completed' ? 1 : 0 : null,
+      user: user || null
+    }
+    data = await participantService.getParticipantsRace(event_id, limit, offset, filters)
   }else{
     const filters = {
-      status: ['registered', 'pending', 'rejected'].includes(status) ? status : null
+      status: ['registered', 'pending', 'rejected'].includes(status) ? status : null,
+      user: user || null
     }
     data = await participantService.getAllParticipants(event_id, filters, limit, offset)
   }

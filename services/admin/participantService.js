@@ -1,7 +1,10 @@
 const pool = require('../../config/db');
 
 exports.getAllParticipants = async (eventId, filters, limit, offset) => {
-  let filter = participantFilter(filters.status);
+  let { status, user } = filters;
+  let filter = participantFilter(status);
+  filter = user != null ? `${filter} AND (p.first_name LIKE '%${user}%'
+  OR p.last_name LIKE '%${user}%' OR u.bib_number = '${user}' OR p.mobile_number LIKE '%${user}%')` : filter
   try {
     const query = `SET @eventId:= ?;
                   SELECT er.id as event_registration_id, er.registration_number, er.is_registered,
@@ -16,6 +19,8 @@ exports.getAllParticipants = async (eventId, filters, limit, offset) => {
                   ORDER BY er.created_at DESC LIMIT ? OFFSET ?;
 
                   SELECT COUNT(*) as total_count FROM event_registration er
+                  LEFT JOIN user u ON u.id = er.user_id
+                  LEFT JOIN person p ON p.user_id = u.id
                   LEFT JOIN payment_proof pp ON pp.event_registration_id = er.id
                   WHERE er.event_id = @eventId ${filter}`
     const data = await pool.query(query, [eventId, limit, offset])
@@ -25,8 +30,11 @@ exports.getAllParticipants = async (eventId, filters, limit, offset) => {
   }
 }
 
-exports.getParticipantsRace = async (eventId, limit, offset, status = null) => {
+exports.getParticipantsRace = async (eventId, limit, offset, filters) => {
+  let { status, user } = filters;
   let filter = status != null ? `AND r.is_completed = ${status}` : ''
+  filter = user != null ? `${filter} AND (p.first_name LIKE '%${user}%'
+    OR p.last_name LIKE '%${user}%' OR u.bib_number = '${user}' OR p.mobile_number LIKE '%${user}%')` : filter
   try {
     const query = `SET @eventId:= ?;
                   SELECT er.id as event_registration_id, er.registration_number,
@@ -41,6 +49,8 @@ exports.getParticipantsRace = async (eventId, limit, offset, status = null) => {
 
                   SELECT COUNT(*) as total_count FROM event_registration er
                   LEFT JOIN race r ON er.id = r.event_registration_id
+                  LEFT JOIN user u ON u.id = er.user_id
+                  LEFT JOIN person p ON p.user_id = u.id
                   WHERE er.event_id = @eventId AND er.is_registered = 1 ${filter}`
     const data = await pool.query(query, [eventId, limit, offset])
     return { data: data[1], status: 200, total_count: data[2][0].total_count }
