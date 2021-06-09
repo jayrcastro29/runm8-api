@@ -7,15 +7,19 @@ const { setMultipleOrQuery, extractValue } = require('../../helper')
 
 exports.getAllSubmission = async (filters, limit, offset) => {
   let query = '';
-  let filter = filters.user != null ? `WHERE (p.first_name LIKE '%${filters.user}%'
-        OR p.last_name LIKE '%${filters.user}%' OR u.bib_number = '${filters.user}')` : ''
-  if(filters.status){
-    filter += filter ? ` AND s.status = '${filters.status}'` : `WHERE s.status = '${filters.status}'`
+  let { status, user, type } = filters;
+  let filter = user != null ? `WHERE (p.first_name LIKE '%${user}%'
+        OR p.last_name LIKE '%${user}%' OR u.bib_number = '${user}')` : ''
+  if(status){
+    filter += filter ? ` AND s.status = '${status}'` : `WHERE s.status = '${status}'`
+  }
+  if(type){
+    filter += filter ? ` AND s.activity_type = '${type}'` : `WHERE s.activity_type = '${type}'`
   }
 
   query = `SELECT u.bib_number, p.first_name, p.last_name, p.avatar_url,
             s.id, s.user_id, s.distance, s.pacing, s.duration,
-            s.image_url, s.status, s.remark, s.run_date, s.created_at, s.updated_at
+            s.image_url, s.status, s.activity_type, s.remark, s.run_date, s.created_at, s.updated_at
           FROM sprint_submission s
           LEFT JOIN person p ON p.user_id = s.user_id
           LEFT JOIN user u ON u.id = s.user_id

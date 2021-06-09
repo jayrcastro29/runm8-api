@@ -10,10 +10,11 @@ const activityController = require('../../controller/activity')
 const registrationController = require('../../controller/registration')
 
 exports.getAllSubmission = async (req, res) => {
-  let { status, user } = req.query
+  let { status, user, type } = req.query
   const filters = {
     status: ['rejected', 'approved', 'pending'].includes(status) ? status : null,
-    user: user || null
+    user: user || null,
+    type: ['ride', 'run'].includes(type) ? type : null
   }
   const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
   const data = await adminActivityService.getAllSubmission(filters, limit, offset)
