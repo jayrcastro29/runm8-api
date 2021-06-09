@@ -100,7 +100,8 @@ const setManualSprintParams = (submission) => {
     ...submission,
     started_at: submission.run_date,
     ended_at: submission.run_date,
-    type: 'manual_upload'
+    type: 'manual_upload',
+    activity_type: submission.activity_type
   })
 
   const manualSprint = new ManualSprint({
