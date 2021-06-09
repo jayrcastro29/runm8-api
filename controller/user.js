@@ -5,16 +5,14 @@ const UserRelation = require('../model/user_relation')
 const responseMsg = require('../helper/response')
 
 exports.getMyRanking = async (req, res) => {
-  let { category, gender, scope  } = req.query
-  const fields = {
-    pacing: 'average_pacing',
-    distance: 'total_distance'
-  }
+  let { category, gender, scope, activity_type  } = req.query
+  activity_type = activity_type || 'run'
 	const filters = {
-    category: category && Object.keys(fields).includes(category.toLowerCase())
-              ? fields[category.toLowerCase()] : 'total_distance',
+    category: category && ['distance', 'pacing'].includes(category.toLowerCase())
+              ? category : 'distance',
 		gender: gender && ['male', 'female'].includes(gender.toLowerCase()) ? gender.toLowerCase() : null,
-		scope: scope ? scope.toLowerCase() : 'global'
+		scope: scope ? scope.toLowerCase() : 'global',
+    activity_type
   }
   const { limit, offset } = helper.limitPage(req.query.limit, req.query.page);
 
