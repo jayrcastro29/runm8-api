@@ -61,14 +61,9 @@ exports.extractUserEmails = async () => {
   })
 }
 
-exports.extractEventFinishers = async (eventId) => {
-  const event = await helperService.getByField('event', 'id', eventId, '', ['title'] );
-  if(event.error) return event
-
-  const participants = await eventSummaryService.getFinishersInfo(eventId)
-  if(participants.error) return participants
-
-  let { title } = event.data;
+exports.extractEventFinishers = async (eventId, title) => {
+  const finishers = await eventSummaryService.getFinishersInfo(eventId)
+  if(finishers.error) return finishers
 
   let columns = [
     { header: 'First Name', key: 'first_name', width: 25 },
@@ -87,6 +82,32 @@ exports.extractEventFinishers = async (eventId) => {
 
   return this.writeExcelFIle({
     workSheet: 'Event Finishers',
+    data: finishers.data,
+    columns,
+    keyName: `${title}_${eventId}`
+  })
+}
+
+exports.extractEventParticipants = async (eventId, title) => {
+  const participants = await eventSummaryService.getParticipants(eventId)
+  if(participants.error) return participants
+
+  let columns = [
+    { header: 'First Name', key: 'first_name', width: 25 },
+    { header: 'Last Name', key: 'last_name', width: 15 },
+    { header: 'Package Name', key: 'package_name', width: 15 },
+    { header: 'Package Fee', key: 'package_fee', width: 15 },
+    { header: 'Category', key: 'category', width: 15 },
+    { header: 'Email', key: 'email', width: 15 },
+    { header: 'Mobile Number', key: 'mobile_number', width: 15 },
+    { header: 'Address Line', key: 'address_line', width: 30 },
+    { header: 'City', key: 'city', width: 10 },
+    { header: 'ZipCode', key: 'zipcode', width: 10 },
+    { header: 'Province', key: 'province', width: 20 }
+  ]
+
+  return this.writeExcelFIle({
+    workSheet: 'Event Registrants',
     data: participants.data,
     columns,
     keyName: `${title}_${eventId}`

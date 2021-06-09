@@ -102,7 +102,23 @@ exports.rejectParticipantProof = async (req, res) => {
 }
 
 exports.extractFinishersInfo = async (req, res) => {
-  const excel = await excelService.extractEventFinishers(req.params.event_id)
+  const event = await helperService.getByField('event', 'id', req.params.event_id, '', ['title'] );
+  if(event.error) return res.status(event.error.status).send(event)
+
+  let { title } = event.data;
+  const excel = await excelService.extractEventFinishers(req.params.event_id, title)
+  if(excel.error) {
+    return res.status(excel.error.status).send(excel)
+  }
+  res.status(excel.status).send(excel)
+}
+
+exports.extractParticipants = async (req, res) => {
+  const event = await helperService.getByField('event', 'id', req.params.event_id, '', ['title'] );
+  if(event.error) return res.status(event.error.status).send(event)
+
+  let { title } = event.data;
+  const excel = await excelService.extractEventParticipants(req.params.event_id, title)
   if(excel.error) {
     return res.status(excel.error.status).send(excel)
   }
