@@ -31,12 +31,15 @@ exports.createSprint = async (sprint, raceSprints) => {
   return {...responseMsg().SPRINT_CREATED_SUCCESSFUL, earned_points: point.points }
 }
 
-exports.getAllSprints = async (userId, limit, offset) => {
+exports.getAllSprints = async (userId, limit, offset, filters) => {
   const currentYear = new Date().getFullYear();
+  let { activity_type } = filters;
+  let filter = activity_type != null ? `AND activity_type = '${activity_type}'` : ''
   try {
     const query = `SET @userId = ?, @currentYear = ?;
-                  SELECT * FROM sprint WHERE user_id = @userId AND YEAR(created_at) = @currentYear ORDER BY created_at DESC LIMIT ? OFFSET ?;
-                  SELECT COUNT(id) as total_count FROM sprint WHERE user_id = @userId AND YEAR(created_at) = @currentYear;`
+                  SELECT * FROM sprint WHERE user_id = @userId AND YEAR(created_at) = @currentYear
+                  ${filter} ORDER BY created_at DESC LIMIT ? OFFSET ?;
+                  SELECT COUNT(id) as total_count FROM sprint WHERE user_id = @userId ${filter} AND YEAR(created_at) = @currentYear;`
     const data = await pool.query(query, [userId, currentYear, limit, offset]);
     return { status: 200, data: data[1], page_count: data[1].length, total_count: data[2][0].total_count }
   } catch (error) {
