@@ -14,6 +14,7 @@ const ProfilePresenter = function (data)  {
     gender: data.gender,
     mobile_number: data.mobile_number,
     address_line: data.address_line,
+    barangay: data.barangay,
     city: data.city,
     province: data.province,
     zipcode: data.zipcode,

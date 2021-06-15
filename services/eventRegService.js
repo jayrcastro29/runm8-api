@@ -24,6 +24,11 @@ exports.joinEvent = async (eventReg, participant, race, rewards, payment, event)
 	const participantRes = await helperService.singleInsert('participant', participant)
   if(participantRes.error) return participantRes;
 
+	let { id, event_registration_id, first_name, last_name,
+		mobile_number, email, created_at, ...updateParams } = participant;
+	const address = await helperService.updateByField('address', updateParams, 'user_id', eventReg.user_id )
+  if(address.error) return address;
+
 	const raceREs = await helperService.singleInsert('race', race)
   if(raceREs.error) return raceREs;
 
