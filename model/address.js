@@ -6,6 +6,7 @@ const Address = function (address){
   this.id = uuidv4()
   this.user_id = address.user_id
   this.address_line = address.address_line
+  this.barangay = address.barangay
   this.city = address.city
   this.province = address.province
   this.zipcode = address.zipcode
@@ -26,6 +27,7 @@ const Address = function (address){
 
 const validateInsert = (self) => {
   new Validation(self.address_line, self.error, 'address_line').required().notEmpty()
+  new Validation(self.barangay, self.error, 'barangay').required().notEmpty()
   new Validation(self.city, self.error, 'city').required().notEmpty()
   new Validation(self.province, self.error, 'province').required().notEmpty()
   new Validation(self.zipcode, self.error, 'zipcode').zipcode().required()
@@ -34,6 +36,7 @@ const validateInsert = (self) => {
 
 const validateUpdate = (self) => {
   new Validation(self.address_line, self.error, 'address_line').notEmpty()
+  new Validation(self.barangay, self.error, 'barangay').notEmpty()
   new Validation(self.city, self.error, 'city').notEmpty()
   new Validation(self.province, self.error, 'province').notEmpty()
   new Validation(self.zipcode, self.error, 'zipcode').zipcode()
