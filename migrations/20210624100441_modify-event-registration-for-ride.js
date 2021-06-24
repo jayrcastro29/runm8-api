@@ -1,9 +1,9 @@
 
 exports.up = function(knex) {
   return knex.schema.table('event_registration', function (table) {
-    // table.string('event_category_id').alter()
-    // table.renameColumn('event_category_id', 'run_category_id');
-    // table.string('ride_category_id')
+    table.string('event_category_id').alter()
+    table.renameColumn('event_category_id', 'run_category_id');
+    table.string('ride_category_id')
   })
 };
 

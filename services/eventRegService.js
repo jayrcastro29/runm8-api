@@ -14,7 +14,7 @@ const sprintService = require('./sprintService')
 const notificationService = require('./notificationService')
 const voucherService = require('./voucherService')
 
-exports.joinEvent = async (eventReg, participant, race, rewards, payment, event) => {
+exports.joinEvent = async (eventReg, participant, races, rewards, payment, event) => {
 	const joinRes = await helperService.singleInsert('event_registration', eventReg)
   if(joinRes.error) return joinRes;
 
@@ -29,7 +29,7 @@ exports.joinEvent = async (eventReg, participant, race, rewards, payment, event)
 	const address = await helperService.updateByField('address', updateParams, 'user_id', eventReg.user_id )
   if(address.error) return address;
 
-	const raceREs = await helperService.singleInsert('race', race)
+	const raceREs = await helperService.insert('race', races)
   if(raceREs.error) return raceREs;
 
   if(rewards.list){
@@ -101,16 +101,15 @@ exports.checkIfUserRegistrationExist = async (eventId, userId) => {
 	}
 }
 
-exports.getEventCategoryPackage = async (eventId, categoryId, packageId) => {
-	try {
-		const query = `SELECT e.*, CONCAT('(', ROUND(ec.distance), 'K) ', e.title) as title,
-						ec.distance, ep.package_fee FROM event e
-					LEFT JOIN event_category ec ON ec.event_id = e.id
-					LEFT JOIN event_package ep ON ep.event_id = e.id
-					WHERE e.id = ? AND ec.id = ? AND ep.id = ? AND UTC_TIMESTAMP() >= e.reg_start_date AND UTC_TIMESTAMP() <= e.reg_end_date`
-		const data = await pool.query(query, [eventId, categoryId, packageId])
+exports.getEventCategoryPackage = async ({ event_id, package_id }) => {
+try {
+		const query = `SELECT e.*, ep.package_fee FROM event e
+									LEFT JOIN event_package ep ON ep.event_id = e.id
+									WHERE e.id = ? AND ep.id = ?
+										AND UTC_TIMESTAMP() >= e.reg_start_date AND UTC_TIMESTAMP() <= e.reg_end_date`
+		const data = await pool.query(query, [event_id, package_id])
 		if(data.length === 0){
-			return { error: responseMsg('Event, Category or Package').ERROR_NOT_FOUND }
+			return { error: responseMsg('Event/Package').NOT_EXIST }
 		}
 		return { status: 200, data: data[0] }
 	} catch (error) {

@@ -12,34 +12,33 @@ const ImageFile = require('../model/image_file');
 const responseMsg = require('../helper/response');
 
 exports.joinEvent = async (req, res) => {
-  let { event_id, category_id, package_id } = req.params;
-  let { id } = req.currentUser
+  let { event_id, package_id } = req.params
+  let { id } = req.currentUser;
+  let { run_category_id, ride_category_id, rewards, participant_info } = req.body;
 
-  const eventCategoryPack = await eventRegService.getEventCategoryPackage(event_id, category_id, package_id);
-  if(eventCategoryPack.error) return res.status(eventCategoryPack.error.status).send(eventCategoryPack);
+  const validity = await validateRegistration({ event_id, package_id, run_category_id, ride_category_id, id });
+  if(validity.error) return res.status(validity.status || validity.error.status).send(validity)
 
-  const regData = await eventRegService.checkIfUserRegistrationExist(event_id, id)
-  if(regData.error || [202, 409].includes(regData.status)) return res.status(regData.status || regData.error.status).send(regData);
+  let { eventPackage, categories } = validity;
 
-  let { package_fee, distance } = eventCategoryPack.data
+  let { package_fee } = eventPackage;
   let { voucher_id } = req.query;
 
-  const params = await setJoinParams({
-    eventRegParams: req.params,
+  const params = await setRegParams({
+    eventRegParams: { ...req.params, ride_category_id, run_category_id },
     package_fee,
     voucher_id,
     user: req.currentUser,
-    userInfo: req.body,
-    distance
+    userInfo: participant_info,
+    categories
   })
   if(params.error) return res.status(params.status).send(params)
+  let { eventReg, payment, participant, races } = params;
 
-  let { eventReg, payment, participant, race } = params;
+  const rewardParams = await eventRegService.createParticipantRewards(package_id, participant.id, rewards)
+  if(rewardParams.error) return res.status(422).send({ error: rewardParams.error, status: 422 })
 
-  const rewards = await eventRegService.createParticipantRewards(package_id, participant.id, req.body.rewards)
-  if(rewards.error) return res.status(422).send({ error: rewards.error, status: 422 })
-
-  const joinRes = await eventRegService.joinEvent(eventReg, participant, race, rewards, payment, eventCategoryPack.data)
+  const joinRes = await eventRegService.joinEvent(eventReg, participant, races, rewardParams, payment, eventPackage.data)
   if(joinRes.error) return res.status(joinRes.error.status).send(joinRes);
 
   res.status(joinRes.status).send(joinRes)
@@ -55,7 +54,7 @@ exports.updateRegDetails = async (req, res) => {
   let { event_id } = registration.data;
   let { package_id, category_id } = req.body;
 
-  const eventCategoryPack = await eventRegService.getEventCategoryPackage(event_id, category_id, package_id);
+  const eventCategoryPack = await eventRegService.getEventCategoryPackage({ event_id, package_id });
   if(eventCategoryPack.error) return res.status(eventCategoryPack.error.status).send(eventCategoryPack);
 
   const params = await setUpdateRegParams({
@@ -129,7 +128,7 @@ const setProofParams = async (params, authUserId, registrationId) => {
   return proof
 }
 
-const setJoinParams = async ({ voucher_id, package_fee, eventRegParams, user, userInfo, distance }) => {
+const setRegParams = async ({ voucher_id, package_fee, eventRegParams, user, userInfo, categories }) => {
   let { id, email } = user
   let discount = 0;
   if(voucher_id && package_fee > 0) {
@@ -139,11 +138,7 @@ const setJoinParams = async ({ voucher_id, package_fee, eventRegParams, user, us
   }
 
   const eventReg = new EventRegistration({
-    ...eventRegParams,
-    ...{
-      user_id: id,
-      is_registered: (package_fee - discount) <= 0
-    }
+    ...eventRegParams, ...{ user_id: id, is_registered: (package_fee - discount) <= 0 }
   }).validateInsert()
   const payment = new PaymentDetail({
     registration_fee: package_fee,
@@ -152,21 +147,19 @@ const setJoinParams = async ({ voucher_id, package_fee, eventRegParams, user, us
     event_registration_id: eventReg.id
   }).validateInsert()
   const participant = new Participant({
-    ...userInfo,
-    ...{
-      event_registration_id: eventReg.id,
-      email
-    }
+      ...userInfo, ...{ event_registration_id: eventReg.id, email }
   }).validateInsert()
-  const race = new Race({ event_registration_id: eventReg.id, goal: distance }).validateInsert()
-  const errors = [...eventReg.error, ...participant.error, ...race.error, ...payment.error]
+
+  const races = setRaceParams({ categories, eventRegId: eventReg.id });
+  const errors = [...eventReg.error, ...participant.error, ...races.error, ...payment.error]
   if(errors.length > 0) return { error: errors, status: 422 }
 
   delete eventReg.error;
   delete participant.error;
-  delete race.error;
   delete payment.error;
-  return { eventReg, payment, participant, race }
+  delete races.error;
+
+  return { eventReg, payment, participant, races: races.data }
 }
 
 const setUpdateRegParams = async ({ eventPackage, bodyParams, eventPackageId, participant }) => {
@@ -206,4 +199,49 @@ const isRegDetailsUpdateable = async (eventRegId) => {
   if(participant.error) return participant
 
   return { registration, participant }
+}
+
+const validateRegistration = async ({ event_id, package_id, run_category_id, ride_category_id, id }) => {
+  const eventPackage = await eventRegService.getEventCategoryPackage({ event_id, package_id });
+  if(eventPackage.error) return eventPackage
+
+  const categories = await getCategories({ event_id, run_category_id, ride_category_id });
+  if(categories.error) return categories
+
+  const regData = await eventRegService.checkIfUserRegistrationExist(event_id, id)
+  if(regData.error || [202, 409].includes(regData.status)) return { error: regData };
+
+  return { eventPackage, categories }
+}
+
+const getCategories = async ({ run_category_id, ride_category_id, event_id }) => {
+  let data = [];
+  let query = `WHERE event_id = ? `
+  if(run_category_id){
+    const tmp = await helperService.getByQuery('event_category', `${query} AND type = 'run'`, [event_id, run_category_id]);
+    if(tmp.error) return tmp
+    data.push(tmp.data)
+  }
+
+  if(ride_category_id){
+    const tmp = await helperService.getByQuery('event_category', `${query} AND type = 'ride'`, [event_id, ride_category_id]);
+    if(tmp.error) return tmp
+    data.push(tmp.data)
+  }
+
+  if(data.length === 0) return { error: responseMsg('Run and Ride Categories').NOT_EXIST }
+  return data;
+}
+
+const setRaceParams = ({ categories, eventRegId }) => {
+  let races = [], error = []
+  categories.forEach(category => {
+    let { type, distance } = category;
+    const race = new Race({ event_registration_id: eventRegId, type, goal: distance }).validateInsert()
+    if(race.error.length > 0) error = [...error, ...race.error]
+    delete race.error;
+    races.push(race)
+  });
+
+  return { data: races, error }
 }
