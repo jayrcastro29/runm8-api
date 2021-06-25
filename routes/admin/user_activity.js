@@ -4,6 +4,8 @@ const isAuth = require('../../services/isAuth')
 const userActivities = require('../../controller/admin/user_activity')
 
 module.exports = (() => {
+  route.post('/event/:event_id/register/:user_id', isAuth.authenticated, isAuth.authorized(['admin']), userActivities.registerUserEvent )
+
   route.get('/submissions', isAuth.authenticated, isAuth.authorized(['admin']), userActivities.getAllSubmission )
   
   route.post('/submissions/:id', isAuth.authenticated, isAuth.authorized(['admin']), userActivities.approvedRunSubmission )
