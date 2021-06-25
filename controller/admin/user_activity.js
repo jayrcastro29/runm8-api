@@ -7,6 +7,7 @@ const Validation = require('../../helper/validation')
 const helperService = require('../../services/helperService')
 const activityService = require('../../services/activityService')
 const activityController = require('../../controller/activity')
+const registrationController = require('../../controller/registration')
 
 exports.getAllSubmission = async (req, res) => {
   let { status, user } = req.query
@@ -69,6 +70,28 @@ exports.insertUserSprint = async (req, res) => {
   const sprintRes = await activityService.createSprint(sprint, raceSprints.data)
   if(sprintRes.error) return res.status(sprintRes.error.status).send(sprintRes)
   res.status(sprintRes.status).send(sprintRes)
+}
+
+exports.registerUserEvent = async (req, res) => {
+  let { user_id } = req.params;
+  let { event_category_id, package_id } = req.body;
+  let temp = {};
+
+  const user = await helperService.getByField('user', 'id', user_id);
+  if(user.error) return res.status(user.error.status).send(user);
+
+  const person = await helperService.getByField('person', 'user_id', user_id);
+  if(person.error) return res.status(person.error.status).send(person);
+
+  const address = await helperService.getByField('address', 'user_id', user_id);
+  if(address.error) return res.status(address.error.status).send(address);
+
+  temp = req;
+  temp.params = { ...req.params, category_id: event_category_id, package_id }
+  temp.currentUser = user.data
+
+  temp.body = {...req.body, ...person.data, ...address.data }
+  await registrationController.joinEvent(temp, res)
 }
 
 const setManualSprintParams = (submission) => {
