@@ -235,9 +235,18 @@ const getCategoriesByEventId = async (eventId) => {
                   SELECT ec.id, event_id, distance, src, ec.type FROM event_category ec
                   LEFT JOIN image_relation ir ON ir.primary_ref_id = ec.id AND ir.secondary_ref_id = @eventId
                   LEFT JOIN image i ON i.id = ir.image_id
-                  WHERE ec.event_id = @eventId AND i.type = 'badge';`
+                  WHERE ec.event_id = @eventId AND ec.type = 'run' AND i.type = 'badge';
+                  
+                  SELECT ec.id, event_id, distance, src, ec.type FROM event_category ec
+                  LEFT JOIN image_relation ir ON ir.primary_ref_id = ec.id AND ir.secondary_ref_id = @eventId
+                  LEFT JOIN image i ON i.id = ir.image_id
+                  WHERE ec.event_id = @eventId AND ec.type = 'ride' AND i.type = 'badge';`
     const data = await pool.query(query, [eventId])
-    return { data: data[1], status: 200, total_count: data[1].length }
+    return {
+      status: 200,
+      data: { run: data[1], ride: data[2] },
+      total_count: data[1].length + data[2].length
+    }
   } catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }
   }
