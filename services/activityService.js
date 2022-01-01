@@ -32,11 +32,12 @@ exports.createSprint = async (sprint, raceSprints) => {
 }
 
 exports.getAllSprints = async (userId, limit, offset) => {
+  const currentYear = new Date().getFullYear();
   try {
     const query = `SET @userId = ?;
                   SELECT * FROM sprint WHERE user_id = @userId ORDER BY created_at DESC LIMIT ? OFFSET ?;
-                  SELECT COUNT(id) as total_count FROM sprint WHERE user_id = @userId;`
-    const data = await pool.query(query, [userId, limit, offset]);
+                  SELECT COUNT(id) as total_count FROM sprint WHERE user_id = @userId AND YEAR(created_at) = ? ;`
+    const data = await pool.query(query, [userId, limit, offset, currentYear]);
     return { status: 200, data: data[1], page_count: data[1].length, total_count: data[2][0].total_count }
   } catch (error) {
 		return { error: { message: error.sqlMessage, status: 500 } }
