@@ -409,6 +409,7 @@ exports.getBlacklist = async (authUserId, limit, offset) => {
 }
 
 const getGlobalRanking = async (userId, limit, offset, filters) => {
+	let currentYear = new Date().getFullYear();
 	let { category, gender } = filters;
 	let sort = category == 'average_pacing' ? 'IS NULL, average_pacing ASC' : 'DESC'
 	let filter = gender ? `WHERE p.gender = '${gender}' AND u.role = 'user'` : `WHERE u.role = 'user'`
@@ -418,7 +419,7 @@ const getGlobalRanking = async (userId, limit, offset, filters) => {
 										COALESCE(s.total_distance, 0) as distance, s.average_pacing as pacing,
 										p.avatar_url, p.first_name, p.last_name, IF(u.id = @user_id, 1, 0) AS is_me FROM user u
 									LEFT JOIN person p ON p.user_id = u.id
-									LEFT JOIN sprint_stats s ON s.user_id = u.id
+									LEFT JOIN sprint_stats s ON s.user_id = u.id AND s.year = ${currentYear}
 									${filter} WINDOW w AS (ORDER BY s.${category} ${sort}, p.created_at ASC) LIMIT ? OFFSET ?;
 
 									SELECT * FROM (
@@ -426,7 +427,7 @@ const getGlobalRanking = async (userId, limit, offset, filters) => {
 										COALESCE(s.total_distance, 0) as distance, s.average_pacing as pacing,
 										p.avatar_url, p.first_name, p.last_name, IF(u.id = @user_id, 1, 0) AS is_me FROM user u
 										LEFT JOIN person p ON p.user_id = u.id
-										LEFT JOIN sprint_stats s ON s.user_id = u.id
+										LEFT JOIN sprint_stats s ON s.user_id = u.id AND s.year = ${currentYear}
 										${filter} WINDOW w AS (ORDER BY s.${category} ${sort}, p.created_at ASC)
 									) ranking WHERE id = @user_id;`
 		const data = await pool.query(query, [userId, limit, offset])
@@ -437,6 +438,7 @@ const getGlobalRanking = async (userId, limit, offset, filters) => {
 }
 
 const getFriendsRanking = async (authUserId, limit, offset, filters) => {
+	let currentYear = new Date().getFullYear();
 	let { category, gender } = filters;
 	let sort = category == 'average_pacing' ? 'IS NULL, average_pacing ASC' : 'DESC'
 	let filter = gender ? `AND p.gender = '${gender}' AND u.role = 'user'` : `AND u.role = 'user'`
@@ -446,7 +448,7 @@ const getFriendsRanking = async (authUserId, limit, offset, filters) => {
 										COALESCE(s.total_distance, 0) as distance, s.average_pacing as pacing,
 										p.avatar_url, p.first_name, p.last_name, IF(u.id = @user_id, 1, 0) AS is_me FROM user u
 									LEFT JOIN person p ON p.user_id = u.id
-									LEFT JOIN sprint_stats s ON s.user_id = u.id
+									LEFT JOIN sprint_stats s ON s.user_id = u.id AND s.year = ${currentYear}
 									WHERE (
 										u.id = @user_id OR (
 											u.id IN (
@@ -463,7 +465,7 @@ const getFriendsRanking = async (authUserId, limit, offset, filters) => {
 											COALESCE(s.total_distance, 0) as distance, s.average_pacing as pacing,
 											p.avatar_url, p.first_name, p.last_name, IF(u.id = @user_id, 1, 0) AS is_me FROM user u
 										LEFT JOIN person p ON p.user_id = u.id
-										LEFT JOIN sprint_stats s ON s.user_id = u.id
+										LEFT JOIN sprint_stats s ON s.user_id = u.id AND s.year = ${currentYear}
 										WHERE (
 											u.id = @user_id OR (
 												u.id IN (

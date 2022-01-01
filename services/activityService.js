@@ -2,6 +2,7 @@ const pool = require('../config/db');
 const responseMsg = require('../helper/response');
 const BadgeList = require('../model/badge_list');
 const ActivityLog = require('../model/activity_log');
+const SprintStats = require('../model/sprint_stats');
 const helperService = require('./helperService')
 const pointService = require('./pointService')
 const CONSTANTS = require('../helper/constants');
@@ -234,13 +235,35 @@ const getFriendsMelogs = async (authUserId, limit, offset, type) => {
 const createSprint = async (sprint) => {
   const sprintRes = await helperService.singleInsert('sprint', sprint)
   if(sprintRes.error) return sprintRes;
-  let { distance, duration, user_id } = sprint
+  let { user_id } = sprint;
+  let summary = await checkSprintStats(user_id)
+  if(summary.error) return summary;
+
+  return await updateSprintStats(sprint)
+}
+
+//Checks if user has data row for yearly summary, otherwise insert one
+const checkSprintStats = async (user_id) => {
+  const currentYear = new Date().getFullYear();
+  const sprintStat = await helperService.getByQuery('sprint_stats', `WHERE user_id = ? AND year = ?`, [user_id, currentYear])
+  if(!sprintStat.error) return {}
+  if(sprintStat.error && sprintStat.error.status === 500) return sprintStat
+  const sprintSummary = new SprintStats({ user_id })
+  delete sprintSummary.error;
+  const saveSummary = await helperService.singleInsert('sprint_stats', sprintSummary)
+  if(saveSummary.error) return saveSummary;
+  return {}
+}
+
+const updateSprintStats = async ({ distance, duration, user_id }) => {
+  const currentYear = new Date().getFullYear();
+
   try {
     const query = `UPDATE sprint_stats SET total_distance = @distance:= total_distance + ?,
                   total_duration = @duration:= total_duration + ?,
                   total_runs = total_runs + 1, average_pacing = IF(@duration = 0 OR @distance = 0, NULL, SEC_TO_TIME((@duration / @distance) /1000) )
-                  WHERE user_id = ?;`
-    await pool.query(query, [distance, duration, user_id ])
+                  WHERE user_id = ? AND year = ?;`
+    await pool.query(query, [distance, duration, user_id, currentYear ])
     return { status: 200 }
   } catch (error) {
     return { error: { message: error.sqlMessage, status: 500 } }

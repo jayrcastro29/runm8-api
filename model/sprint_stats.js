@@ -6,6 +6,7 @@ const SprintSummary = function (sprintSummary){
   this.total_duration = sprintSummary.total_duration || 0
   this.total_runs = sprintSummary.total_runs || 0
   this.average_pacing = null
+  this.year = new Date().getFullYear();
   this.error = []
   validate(this)
 }
