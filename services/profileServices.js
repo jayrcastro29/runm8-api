@@ -75,8 +75,9 @@ exports.updateAvatar = async (userId, oldUrl, image) => {
 }
 
 exports.getStats = async (userId) => {
+  const currentYear = new Date().getFullYear()
   const fields = ['total_runs as total_count', 'total_distance', 'total_duration', 'average_pacing']
-  return await helperService.getByField('sprint_stats', 'user_id', userId, 'User statistics', fields);
+  return await helperService.getByQuery('sprint_stats', `WHERE user_id = ? AND year = ?`, [userId, currentYear], 'User statistics', fields);
 }
 
 exports.getEventBadges = async (userId, limit, offset) => {
