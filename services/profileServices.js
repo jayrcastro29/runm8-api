@@ -1,9 +1,11 @@
 const pool = require('../config/db')
 const responseMsg = require('../helper/response')
 const Person = require('../model/person')
+const SprintStats = require('../model/sprint_stats')
 const CONSTANTS = require('../helper/constants')
 const imageService = require('./imageService')
 const helperService = require('./helperService')
+
 
 exports.getProfile = async (userId) => {
   try {
@@ -77,7 +79,23 @@ exports.updateAvatar = async (userId, oldUrl, image) => {
 exports.getStats = async (userId) => {
   const currentYear = new Date().getFullYear()
   const fields = ['total_runs as total_count', 'total_distance', 'total_duration', 'average_pacing']
+  let summary = await checkSprintStats(userId);
+  if(summary.error) return summary;
+
   return await helperService.getByQuery('sprint_stats', `WHERE user_id = ? AND year = ?`, [userId, currentYear], 'User statistics', fields);
+}
+
+//Checks if user has data row for yearly summary, otherwise insert one
+const checkSprintStats = async (user_id) => {
+  const currentYear = new Date().getFullYear();
+  const sprintStat = await helperService.getByQuery('sprint_stats', `WHERE user_id = ? AND year = ?`, [user_id, currentYear])
+  if(!sprintStat.error) return {}
+  if(sprintStat.error && sprintStat.error.status === 500) return sprintStat
+  const sprintSummary = new SprintStats({ user_id })
+  delete sprintSummary.error;
+  const saveSummary = await helperService.singleInsert('sprint_stats', sprintSummary)
+  if(saveSummary.error) return saveSummary;
+  return {}
 }
 
 exports.getEventBadges = async (userId, limit, offset) => {

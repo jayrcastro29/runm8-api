@@ -235,24 +235,7 @@ const getFriendsMelogs = async (authUserId, limit, offset, type) => {
 const createSprint = async (sprint) => {
   const sprintRes = await helperService.singleInsert('sprint', sprint)
   if(sprintRes.error) return sprintRes;
-  let { user_id } = sprint;
-  let summary = await checkSprintStats(user_id)
-  if(summary.error) return summary;
-
   return await updateSprintStats(sprint)
-}
-
-//Checks if user has data row for yearly summary, otherwise insert one
-const checkSprintStats = async (user_id) => {
-  const currentYear = new Date().getFullYear();
-  const sprintStat = await helperService.getByQuery('sprint_stats', `WHERE user_id = ? AND year = ?`, [user_id, currentYear])
-  if(!sprintStat.error) return {}
-  if(sprintStat.error && sprintStat.error.status === 500) return sprintStat
-  const sprintSummary = new SprintStats({ user_id })
-  delete sprintSummary.error;
-  const saveSummary = await helperService.singleInsert('sprint_stats', sprintSummary)
-  if(saveSummary.error) return saveSummary;
-  return {}
 }
 
 const updateSprintStats = async ({ distance, duration, user_id }) => {
