@@ -32,12 +32,12 @@ exports.getFinishersInfo = async (eventId, limit, offset) => {
                     ) pr ON pr.reward_id = reward.id
                     GROUP by participant_id
                   ) pr ON pr.participant_id = p.id
-                  WHERE er.event_id = @eventId AND er.is_registered = 1 AND r.is_completed = 1
+                  WHERE er.event_id = @eventId AND er.is_registered = 1
                   ORDER BY p.first_name ASC, p.last_name ASC ${limits} ${offsets};
 
                   SELECT COUNT(*) as total_count, r.is_completed FROM event_registration er
                   LEFT JOIN race r ON r.event_registration_id = er.id
-                  WHERE er.event_id = @eventId AND er.is_registered = 1 AND r.is_completed = 1`
+                  WHERE er.event_id = @eventId AND er.is_registered = 1`
     const data = await pool.query(query, [eventId, limit, offset])
     return { data: data[1], status: 200, total_count: data[2][0].total_count }
   } catch (error) {
